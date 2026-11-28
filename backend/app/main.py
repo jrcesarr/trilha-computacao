@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import config
+from .rotas import eu
 
 
 def criar_app() -> FastAPI:
@@ -19,6 +20,8 @@ def criar_app() -> FastAPI:
     @app.get("/saude", tags=["infra"])
     def saude() -> dict[str, str]:
         return {"status": "ok"}
+
+    app.include_router(eu.router)
 
     return app
 

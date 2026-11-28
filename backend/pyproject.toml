@@ -25,6 +25,7 @@ dev = [
 [project.scripts]
 validar-conteudo = "app.conteudo.cli:main"
 sincronizar-conteudo = "app.conteudo.sincronizar:main"
+definir-papel = "app.auth:definir_papel_cli"
 
 [build-system]
 requires = ["hatchling"]
