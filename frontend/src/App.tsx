@@ -7,6 +7,7 @@ import { LinhasMetro } from './componentes/LinhasMetro'
 import { ErroApi } from './lib/api'
 import { Entrar } from './paginas/Entrar'
 import { Inicio } from './paginas/Inicio'
+import { Trilhas } from './paginas/Trilhas'
 
 const cliente = new QueryClient({
   defaultOptions: {
@@ -22,7 +23,10 @@ const roteador = createBrowserRouter([
   { path: '/entrar', element: <Entrar /> },
   {
     element: <RotaProtegida />,
-    children: [{ element: <Layout />, children: [{ index: true, element: <Inicio /> }] }],
+    children: [{ element: <Layout />, children: [
+          { index: true, element: <Inicio /> },
+          { path: 'trilhas', element: <Trilhas /> },
+        ], }],
   },
 ])
 
