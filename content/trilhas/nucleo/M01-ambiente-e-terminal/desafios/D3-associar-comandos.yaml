@@ -1,0 +1,11 @@
+id: nucleo.M01.D3
+titulo: O que cada comando faz
+tipo: associar
+enunciado: Associe cada comando ao que ele faz.
+pares:
+  - {esquerda: "pwd", direita: "Mostra a pasta atual"}
+  - {esquerda: "ls", direita: "Lista o conteúdo da pasta"}
+  - {esquerda: "cd", direita: "Entra numa pasta"}
+  - {esquerda: "mkdir", direita: "Cria uma pasta"}
+  - {esquerda: "rm", direita: "Apaga um arquivo, sem lixeira"}
+  - {esquerda: "cat", direita: "Mostra o conteúdo de um arquivo"}

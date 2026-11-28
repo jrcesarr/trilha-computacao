@@ -1,0 +1,13 @@
+id: nucleo.M01.D1
+titulo: Chegar até a pasta certa
+tipo: multipla_escolha
+enunciado: |
+  Você está em `/home/ana`. A pasta `projeto` está dentro de `/home/ana`.
+  Qual comando leva até `projeto/src/components`?
+alternativas:
+  - {id: a, texto: "cd /projeto/src/components"}
+  - {id: b, texto: "cd projeto/src/components"}
+  - {id: c, texto: "cd ../projeto/src/components"}
+corretas: [b]
+explicacao_pos: |
+  O caminho relativo parte da pasta atual. Com a barra no começo, o caminho passa a partir da raiz do sistema.

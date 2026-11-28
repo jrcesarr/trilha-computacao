@@ -1,0 +1,15 @@
+id: nucleo.M01.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+enunciado: Uma IA respondeu à pergunta abaixo. O que está errado na resposta?
+pergunta: Como eu apago a pasta node_modules do meu projeto?
+resposta_ia: |
+  É só rodar:
+      rm -rf /node_modules
+analise:
+  alternativas:
+    - {id: a, texto: "A barra no começo aponta para a raiz do sistema, não para a pasta do projeto"}
+    - {id: b, texto: "Falta o sudo"}
+    - {id: c, texto: "O rm não apaga pastas"}
+  corretas: [a]
+explicacao_pos: Um caractere muda o alvo do comando. O certo, de dentro do projeto, é `rm -rf node_modules`.

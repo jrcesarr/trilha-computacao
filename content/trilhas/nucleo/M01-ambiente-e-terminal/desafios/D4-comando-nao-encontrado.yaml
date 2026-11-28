@@ -1,0 +1,12 @@
+id: nucleo.M01.D4
+titulo: "uv: command not found"
+tipo: multipla_escolha
+multiplas: true
+enunciado: Apareceu "uv - command not found". Marque as duas causas mais prováveis.
+alternativas:
+  - {id: a, texto: "O uv não foi instalado"}
+  - {id: b, texto: "O uv foi instalado numa pasta que não está no PATH"}
+  - {id: c, texto: "A internet caiu"}
+  - {id: d, texto: "O arquivo .env está vazio"}
+corretas: [a, b]
+explicacao_pos: O terminal só acha programas que estão nas pastas do PATH. Rede e .env não têm nada a ver com isso.

@@ -1,0 +1,12 @@
+id: nucleo.M01.D2
+titulo: Criar a pasta e o arquivo
+tipo: ordenar
+depende_de: [nucleo.M01.D1]
+enunciado: Ordene os comandos que criam `trilha/m1`, entram nela e criam `notas.txt`.
+blocos:
+  - {id: a, texto: "mkdir -p trilha/m1"}
+  - {id: b, texto: "cd trilha/m1"}
+  - {id: c, texto: "touch notas.txt"}
+ordens_validas:
+  - [a, b, c]
+explicacao_pos: Primeiro a pasta precisa existir, depois você entra nela, e só então cria o arquivo ali.

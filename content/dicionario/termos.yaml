@@ -1,0 +1,36 @@
+- id: terminal
+  termo: Terminal
+  frase: Um programa onde você dá ordens ao computador digitando comandos.
+  analogia: Um balcão de atendimento. Você pede por escrito e recebe a resposta por escrito.
+  confunde_com:
+    - {termo: Git Bash, diferenca: "O Git Bash é um terminal específico, que traz os comandos do Linux para o Windows."}
+  modulo: nucleo.M01
+- id: caminho-absoluto
+  termo: Caminho absoluto
+  frase: O endereço completo de um arquivo, a partir da raiz do sistema.
+  analogia: O endereço com rua, número, cidade e CEP. Funciona de qualquer lugar.
+  confunde_com:
+    - {termo: Caminho relativo, diferenca: "O relativo parte da pasta onde você está agora."}
+  modulo: nucleo.M01
+- id: caminho-relativo
+  termo: Caminho relativo
+  frase: O caminho até um arquivo a partir da pasta atual.
+  analogia: '"Segunda porta à esquerda". Só faz sentido a partir de onde você está.'
+  modulo: nucleo.M01
+- id: path
+  termo: PATH
+  frase: A lista de pastas onde o sistema procura os programas que você digita.
+  analogia: A agenda de telefones do sistema. Se o nome não está lá, ele não sabe para onde ligar.
+  modulo: nucleo.M01
+- id: variavel-de-ambiente
+  termo: Variável de ambiente
+  frase: Um valor guardado fora do código, que o programa lê quando roda.
+  analogia: Um bilhete deixado na mesa para o programa, que não fica dentro dele.
+  modulo: nucleo.M01
+- id: env
+  termo: .env
+  frase: Um arquivo com variáveis de ambiente do projeto, que nunca vai para o Git.
+  analogia: O cofre do projeto. Fica em casa, não vai junto na mochila.
+  confunde_com:
+    - {termo: .env.example, diferenca: "O .env.example vai para o Git e mostra só os nomes das variáveis, sem os valores."}
+  modulo: nucleo.M01

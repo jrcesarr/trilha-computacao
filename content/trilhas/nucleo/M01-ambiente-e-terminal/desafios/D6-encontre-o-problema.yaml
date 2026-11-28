@@ -1,0 +1,23 @@
+id: nucleo.M01.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M01.D5]
+enunciado: Este script funciona, mas tem um problema sério. Marque a linha e escolha o motivo.
+linguagem: python
+codigo: |
+  import requests
+
+  API_KEY = "sk-live-9f8e7d6c5b4a"
+
+  def buscar_clima(cidade):
+      url = f"https://api.exemplo.com/clima?q={cidade}"
+      resposta = requests.get(url, headers={"Authorization": API_KEY})
+      return resposta.json()
+linhas_corretas: [3]
+motivo:
+  alternativas:
+    - {id: a, texto: "A chave vai parar no GitHub junto com o código"}
+    - {id: b, texto: "A variável deveria estar em minúsculas"}
+    - {id: c, texto: "Falta tratar o erro de rede"}
+  corretas: [a]
+explicacao_pos: Qualquer pessoa com acesso ao repositório vê a chave. Ela deveria vir de uma variável de ambiente.
