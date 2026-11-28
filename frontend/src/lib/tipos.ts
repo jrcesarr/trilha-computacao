@@ -1,0 +1,104 @@
+/** Tipos das respostas da API (backend/app/rotas). */
+
+export type Papel = 'bixo' | 'monitor' | 'tl'
+export type SituacaoModulo = 'liberado' | 'agendado' | 'fechado'
+export type EstadoDesafio = 'concluido' | 'disponivel' | 'bloqueado'
+
+export interface Perfil {
+  id: string
+  nome: string
+  github: string
+  papel: Papel
+}
+
+export interface ModuloResumo {
+  id: string
+  titulo: string
+  ordem: number
+  semana: string
+  duracao_min: number
+  situacao: SituacaoModulo
+  liberado_em: string | null
+  obrigatorios: number
+  obrigatorios_concluidos: number
+  concluido: boolean
+}
+
+export interface Trilha {
+  id: string
+  nome: string
+  descricao: string
+  modulos: ModuloResumo[]
+}
+
+export interface Alternativa {
+  id: string
+  texto: string
+}
+
+export interface Alternativas {
+  multiplas: boolean
+  alternativas: Alternativa[]
+}
+
+interface DesafioComum {
+  id: string
+  titulo: string | null
+  obrigatorio: boolean
+  dificuldade: 'facil' | 'media' | 'dificil'
+  depende_de: string[]
+  enunciado: string
+  tem_dica: boolean
+  suportado: boolean
+  explicacao_pos?: string | null
+}
+
+export type Desafio =
+  | (DesafioComum & { tipo: 'multipla_escolha' } & Alternativas)
+  | (DesafioComum & { tipo: 'critique_resposta'; pergunta: string; resposta_ia: string; analise: Alternativas })
+  | (DesafioComum & { tipo: 'ordenar'; blocos: { id: string; texto: string }[] })
+  | (DesafioComum & { tipo: 'associar'; esquerda: string[]; direita: string[] })
+  | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas })
+  | (DesafioComum & { tipo: 'numerica' })
+  | (DesafioComum & {
+      tipo: 'editor_codigo' | 'repositorio' | 'codigo_verificacao' | 'simulador_terminal'
+    })
+
+export type TipoDesafio = Desafio['tipo']
+
+export interface DesafioNoMapa {
+  estado: EstadoDesafio
+  tentativas: number
+  desafio: Desafio
+}
+
+export interface Termo {
+  id: string
+  termo: string
+  frase: string
+  analogia: string
+  confunde_com: { termo: string; diferenca: string }[]
+  modulo: string
+}
+
+export interface Modulo {
+  id: string
+  trilha_id: string
+  titulo: string
+  ordem: number
+  semana: string
+  duracao_min: number
+  texto: string
+  liberado: boolean
+  concluido: boolean
+  termos: Termo[]
+  desafios: DesafioNoMapa[]
+}
+
+export interface TentativaResultado {
+  correta: boolean
+  partes: Record<string, boolean>
+  explicacao_pos: string | null
+  estados: Record<string, EstadoDesafio>
+  modulo_concluido: boolean
+}

@@ -1,17 +1,38 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createBrowserRouter, RouterProvider } from 'react-router'
+import { ProvedorSessao } from './auth/sessao'
+import { RotaProtegida } from './auth/RotaProtegida'
+import { Layout } from './componentes/Layout'
 import { LinhasMetro } from './componentes/LinhasMetro'
-import { Marca } from './componentes/Marca'
+import { ErroApi } from './lib/api'
+import { Entrar } from './paginas/Entrar'
+import { Inicio } from './paginas/Inicio'
+
+const cliente = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      // Erro 4xx não melhora tentando de novo.
+      retry: (falhas, erro) => !(erro instanceof ErroApi && erro.status < 500) && falhas < 2,
+    },
+  },
+})
+
+const roteador = createBrowserRouter([
+  { path: '/entrar', element: <Entrar /> },
+  {
+    element: <RotaProtegida />,
+    children: [{ element: <Layout />, children: [{ index: true, element: <Inicio /> }] }],
+  },
+])
 
 export default function App() {
   return (
-    <>
-      <LinhasMetro />
-      <main className="mx-auto grid min-h-dvh max-w-xl place-content-center gap-4 p-6">
-        <Marca />
-        <section className="cartao">
-          <h1 className="text-3xl font-bold">Trilha Comp 2027</h1>
-          <p className="mt-2 text-suave">Esqueleto do site. As telas chegam nos próximos commits.</p>
-        </section>
-      </main>
-    </>
+    <QueryClientProvider client={cliente}>
+      <ProvedorSessao>
+        <LinhasMetro />
+        <RouterProvider router={roteador} />
+      </ProvedorSessao>
+    </QueryClientProvider>
   )
 }

@@ -1,0 +1,56 @@
+import { supabase } from './supabase'
+import type { Modulo, Perfil, Termo, Trilha, TentativaResultado } from './tipos'
+
+export class ErroApi extends Error {
+  readonly status: number
+  readonly detalhe: unknown
+
+  constructor(status: number, detalhe: unknown) {
+    super(typeof detalhe === 'string' ? detalhe : `erro ${status}`)
+    this.status = status
+    this.detalhe = detalhe
+  }
+}
+
+type ObterToken = () => Promise<string | null>
+
+/** Monta o cliente da API. Recebe de onde tirar o token para dar para testar sem o Supabase. */
+export function criarApi(obterToken: ObterToken, base: string, buscar: typeof fetch = fetch) {
+  async function pedir<T>(caminho: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+    const token = await obterToken()
+    const headers: Record<string, string> = {}
+    if (token) headers.Authorization = `Bearer ${token}`
+    if (init.body !== undefined) headers['Content-Type'] = 'application/json'
+
+    const r = await buscar(`${base}${caminho}`, {
+      method: init.method ?? 'GET',
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    })
+    const corpo = r.headers.get('content-type')?.includes('application/json') ? await r.json() : null
+    if (!r.ok) {
+      const detalhe = corpo && typeof corpo === 'object' && 'detail' in corpo ? corpo.detail : corpo
+      throw new ErroApi(r.status, detalhe)
+    }
+    return corpo as T
+  }
+
+  return {
+    eu: () => pedir<Perfil>('/eu'),
+    trilhas: () => pedir<Trilha[]>('/trilhas'),
+    modulo: (id: string) => pedir<Modulo>(`/modulos/${encodeURIComponent(id)}`),
+    dicionario: () => pedir<Termo[]>('/dicionario'),
+    tentar: (desafioId: string, resposta: unknown) =>
+      pedir<TentativaResultado>(`/desafios/${encodeURIComponent(desafioId)}/tentativas`, {
+        method: 'POST',
+        body: { resposta },
+      }),
+  }
+}
+
+export type Api = ReturnType<typeof criarApi>
+
+export const api = criarApi(
+  async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
+  import.meta.env.VITE_API_URL ?? 'http://localhost:8000',
+)
