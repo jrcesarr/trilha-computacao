@@ -1,0 +1,27 @@
+"""Configuração lida das variáveis de ambiente (ou do arquivo .env)."""
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+RAIZ_REPO = Path(__file__).resolve().parents[2]
+
+
+class Config(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres"
+    """Banco do Supabase. O padrão é o Postgres do `supabase start` local."""
+
+    supabase_url: str = "http://127.0.0.1:54321"
+    supabase_jwt_secret: str | None = None
+    """Segredo HS256 dos JWTs. Se ficar vazio, a API usa as chaves públicas (JWKS) do Supabase."""
+
+    cors_origens: list[str] = ["http://localhost:5173"]
+    pasta_conteudo: Path = RAIZ_REPO / "content"
+
+
+@lru_cache
+def config() -> Config:
+    return Config()
