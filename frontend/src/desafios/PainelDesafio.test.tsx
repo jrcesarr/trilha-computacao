@@ -1,0 +1,102 @@
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import type { Desafio, TentativaResultado } from '../lib/tipos'
+import { renderizar } from '../testes/renderizar'
+import { PainelDesafio } from './PainelDesafio'
+
+const comum = {
+  titulo: 'Um desafio',
+  obrigatorio: true,
+  dificuldade: 'facil' as const,
+  depende_de: [] as string[],
+  enunciado: 'Enunciado',
+  tem_dica: false,
+  suportado: true,
+}
+
+function resultado(extra: Partial<TentativaResultado> = {}): TentativaResultado {
+  return { correta: true, partes: {}, explicacao_pos: 'Porque sim.', estados: {}, modulo_concluido: false, ...extra }
+}
+
+function montar(desafio: Desafio, r = resultado()) {
+  const enviar = vi.fn().mockResolvedValue(r)
+  const aoCorrigir = vi.fn()
+  renderizar(<PainelDesafio desafio={desafio} termos={[]} enviar={enviar} aoCorrigir={aoCorrigir} />)
+  return { enviar, aoCorrigir }
+}
+
+describe('PainelDesafio', () => {
+  it('múltipla escolha envia a alternativa e mostra a explicação no acerto', async () => {
+    const { enviar, aoCorrigir } = montar({
+      ...comum,
+      id: 'nucleo.M01.D1',
+      tipo: 'multipla_escolha',
+      multiplas: false,
+      alternativas: [
+        { id: 'a', texto: 'cd /projeto' },
+        { id: 'b', texto: 'cd projeto' },
+      ],
+    })
+    const enviarBotao = screen.getByRole('button', { name: 'Enviar resposta' })
+    expect(enviarBotao).toBeDisabled()
+
+    await userEvent.click(screen.getByLabelText('cd projeto'))
+    await userEvent.click(enviarBotao)
+
+    expect(enviar).toHaveBeenCalledWith('nucleo.M01.D1', { escolhidas: ['b'] })
+    expect(await screen.findByText('Acertou!')).toBeInTheDocument()
+    expect(screen.getByText('Porque sim.')).toBeInTheDocument()
+    expect(aoCorrigir).toHaveBeenCalled()
+  })
+
+  it('ordenar envia a ordem depois de mover', async () => {
+    const { enviar } = montar({
+      ...comum,
+      id: 'd',
+      tipo: 'ordenar',
+      blocos: [
+        { id: 'b', texto: 'cd trilha' },
+        { id: 'a', texto: 'mkdir trilha' },
+      ],
+    })
+    await userEvent.click(screen.getByRole('button', { name: 'Subir mkdir trilha' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+    expect(enviar).toHaveBeenCalledWith('d', { ordem: ['a', 'b'] })
+  })
+
+  it('associar envia os pares escolhidos', async () => {
+    const { enviar } = montar({ ...comum, id: 'd', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['Lista', 'Mostra'] })
+    await userEvent.selectOptions(screen.getByLabelText('pwd'), 'Mostra')
+    await userEvent.selectOptions(screen.getByLabelText('ls'), 'Lista')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+    expect(enviar).toHaveBeenCalledWith('d', { pares: { pwd: 'Mostra', ls: 'Lista' } })
+  })
+
+  it('encontre o problema diz qual parte rever', async () => {
+    const { enviar } = montar(
+      {
+        ...comum,
+        id: 'd',
+        tipo: 'encontre_problema',
+        codigo: 'import x\nKEY = "sk"\n',
+        linguagem: 'python',
+        motivo: { multiplas: false, alternativas: [{ id: 'a', texto: 'Vaza a chave' }] },
+      },
+      resultado({ correta: false, partes: { linhas: true, motivo: false }, explicacao_pos: null }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'Linha 2' }))
+    await userEvent.click(screen.getByLabelText('Vaza a chave'))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+
+    expect(enviar).toHaveBeenCalledWith('d', { linhas: [2], motivo: ['a'] })
+    expect(await screen.findByText(/A linha está certa, reveja o motivo/)).toBeInTheDocument()
+    expect(screen.queryByText('Acertou!')).toBeNull()
+  })
+
+  it('tipo ainda não suportado avisa e não tem botão', () => {
+    montar({ ...comum, id: 'd', tipo: 'editor_codigo', suportado: false })
+    expect(screen.getByText(/chega numa próxima versão/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Enviar resposta' })).toBeNull()
+  })
+})
