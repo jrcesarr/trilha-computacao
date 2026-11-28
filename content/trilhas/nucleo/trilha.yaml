@@ -1,0 +1,5 @@
+id: nucleo
+nome: Núcleo
+descricao: A trilha principal do treinamento 2027, do terminal à segurança de aplicações.
+modulos:
+  - nucleo.M01

@@ -1,0 +1,163 @@
+import { useMutation } from '@tanstack/react-query'
+import { CircleCheck, CircleX } from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { ErroApi } from '../lib/api'
+import type { Desafio, TentativaResultado, Termo } from '../lib/tipos'
+import { codigoDoDesafio } from '../modulo/layoutMapa'
+import { Markdown } from '../modulo/Markdown'
+import { TIPOS } from '../modulo/tiposDesafio'
+import { Alternativas } from './Alternativas'
+import { Associar } from './Associar'
+import { CodigoMarcavel } from './Codigo'
+import { Ordenar } from './Ordenar'
+import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
+
+function mensagemDeErro(e: unknown): string {
+  if (e instanceof ErroApi && e.status === 409) return 'Conclua os desafios anteriores primeiro.'
+  if (e instanceof ErroApi && e.status === 401) return 'Sua sessão expirou. Entre de novo.'
+  return 'Não deu para enviar. Tente de novo em instantes.'
+}
+
+export function PainelDesafio({
+  desafio: d,
+  termos,
+  enviar,
+  aoCorrigir,
+}: {
+  desafio: Desafio
+  termos: Termo[]
+  enviar: (desafioId: string, resposta: unknown) => Promise<TentativaResultado>
+  aoCorrigir: (r: TentativaResultado) => void
+}) {
+  const [r, setR] = useState<Rascunho>(() => rascunhoInicial(d))
+  const mudar = (parte: Partial<Rascunho>) => setR((atual) => ({ ...atual, ...parte }))
+  const tentativa = useMutation({
+    mutationFn: (resposta: unknown) => enviar(d.id, resposta),
+    onSuccess: aoCorrigir,
+  })
+  const resposta = montarResposta(d, r)
+  const resultado = tentativa.data
+  // Já concluído antes: a explicação vem junto do desafio.
+  const explicacao = resultado?.correta ? resultado.explicacao_pos : d.explicacao_pos
+
+  function aoEnviar(ev: FormEvent) {
+    ev.preventDefault()
+    if (resposta !== null) tentativa.mutate(resposta)
+  }
+
+  return (
+    <form onSubmit={aoEnviar} className="cartao grid gap-5" aria-labelledby={`titulo-${d.id}`}>
+      <header>
+        <p className="text-sm text-apagado">
+          <span className="font-mono">{codigoDoDesafio(d.id)}</span> · {TIPOS[d.tipo].nome}
+          {!d.obrigatorio && ' · opcional'}
+        </p>
+        <h2 id={`titulo-${d.id}`} className="mt-1 text-[21px] font-bold">
+          {d.titulo ?? TIPOS[d.tipo].nome}
+        </h2>
+        <div className="text-suave">
+          <Markdown texto={d.enunciado} termos={termos} />
+        </div>
+      </header>
+
+      {d.tipo === 'multipla_escolha' && (
+        <Alternativas nome={d.id} legenda="Escolha" campos={d} escolhidas={r.escolhidas} aoMudar={(escolhidas) => mudar({ escolhidas })} />
+      )}
+
+      {d.tipo === 'critique_resposta' && (
+        <>
+          <div className="grid gap-3 rounded-xl bg-lateral p-4">
+            <p>
+              <b className="text-sm text-apagado">Pergunta</b>
+              <br />
+              {d.pergunta}
+            </p>
+            <div>
+              <b className="text-sm text-apagado">Resposta da IA</b>
+              <pre className="mt-1 font-mono text-[13.5px] whitespace-pre-wrap">{d.resposta_ia}</pre>
+            </div>
+          </div>
+          <Alternativas
+            nome={d.id}
+            legenda="O que está errado?"
+            campos={d.analise}
+            escolhidas={r.escolhidas}
+            aoMudar={(escolhidas) => mudar({ escolhidas })}
+          />
+        </>
+      )}
+
+      {d.tipo === 'ordenar' && <Ordenar blocos={d.blocos} ordem={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />}
+
+      {d.tipo === 'associar' && (
+        <Associar esquerda={d.esquerda} direita={d.direita} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
+      )}
+
+      {d.tipo === 'encontre_problema' && (
+        <>
+          <div>
+            <p className="mb-2 text-sm text-suave">Clique na linha (ou linhas) com o problema</p>
+            <CodigoMarcavel codigo={d.codigo} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
+          </div>
+          <Alternativas
+            nome={d.id}
+            legenda="Por que é um problema?"
+            campos={d.motivo}
+            escolhidas={r.escolhidas}
+            aoMudar={(escolhidas) => mudar({ escolhidas })}
+          />
+        </>
+      )}
+
+      {d.tipo === 'numerica' && (
+        <label className="grid max-w-xs gap-2 text-sm text-suave">
+          Sua resposta
+          <input
+            inputMode="decimal"
+            value={r.valor}
+            onChange={(e) => mudar({ valor: e.target.value })}
+            className="min-h-11 rounded-xl border border-linha-2 bg-lateral px-3 font-mono text-tinta"
+          />
+        </label>
+      )}
+
+      {!d.suportado ? (
+        <p className="rounded-xl bg-lateral p-4 text-suave">Este tipo de desafio chega numa próxima versão do site.</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className="botao-primario" disabled={resposta === null || tentativa.isPending}>
+            {tentativa.isPending ? 'Enviando…' : 'Enviar resposta'}
+          </button>
+          {tentativa.isError && (
+            <p role="alert" className="text-alerta">
+              {mensagemDeErro(tentativa.error)}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div aria-live="polite">
+        {resultado && !resultado.correta && (
+          <p className="flex items-start gap-2 rounded-xl border border-alerta/60 bg-alerta/10 p-4">
+            <CircleX aria-hidden className="mt-0.5 size-5 flex-none text-alerta" />
+            <span>
+              Ainda não.{' '}
+              {d.tipo === 'encontre_problema' && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
+              {d.tipo === 'encontre_problema' && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
+              {' '}Tente de novo.
+            </span>
+          </p>
+        )}
+        {explicacao && (resultado?.correta || !resultado) && (
+          <div className="flex items-start gap-2 rounded-xl border border-menta/60 bg-menta/10 p-4">
+            <CircleCheck aria-hidden className="mt-0.5 size-5 flex-none text-menta" />
+            <div>
+              <b>{resultado?.correta ? 'Acertou!' : 'Você já concluiu este desafio.'}</b>
+              <Markdown texto={explicacao} termos={termos} />
+            </div>
+          </div>
+        )}
+      </div>
+    </form>
+  )
+}

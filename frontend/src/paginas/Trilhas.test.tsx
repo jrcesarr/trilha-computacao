@@ -1,0 +1,56 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { api } from '../lib/api'
+import type { Trilha } from '../lib/tipos'
+import { renderizar } from '../testes/renderizar'
+import { Trilhas } from './Trilhas'
+
+vi.mock('../lib/api', () => ({ api: { trilhas: vi.fn() } }))
+
+const TRILHAS: Trilha[] = [
+  {
+    id: 'nucleo',
+    nome: 'Núcleo',
+    descricao: 'A trilha principal.',
+    modulos: [
+      {
+        id: 'nucleo.M01',
+        titulo: 'Ambiente e terminal',
+        ordem: 1,
+        semana: '1º bim · S4',
+        duracao_min: 60,
+        situacao: 'liberado',
+        liberado_em: '2027-03-01T12:00:00Z',
+        obrigatorios: 7,
+        obrigatorios_concluidos: 2,
+        concluido: false,
+      },
+      {
+        id: 'nucleo.M02',
+        titulo: 'Git e GitHub',
+        ordem: 2,
+        semana: '1º bim · S5',
+        duracao_min: 90,
+        situacao: 'fechado',
+        liberado_em: null,
+        obrigatorios: 5,
+        obrigatorios_concluidos: 0,
+        concluido: false,
+      },
+    ],
+  },
+]
+
+describe('Trilhas', () => {
+  it('módulo liberado é link, fechado não', async () => {
+    vi.mocked(api.trilhas).mockResolvedValue(TRILHAS)
+    renderizar(<Trilhas />)
+
+    const m01 = await screen.findByRole('link', { name: /Ambiente e terminal/ })
+    expect(m01).toHaveAttribute('href', '/modulos/nucleo.M01')
+    expect(screen.getByText('Em andamento')).toBeInTheDocument()
+
+    expect(screen.getByText('Git e GitHub').closest('a')).toBeNull()
+    expect(screen.getByText('Ainda fechado')).toBeInTheDocument()
+  })
+})

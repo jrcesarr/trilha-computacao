@@ -1,0 +1,79 @@
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from ..auth import Usuario
+from ..banco import modelos as db
+from ..banco.sessao import sessao
+from ..correcao import RespostaInvalida, TipoNaoCorrigidoNoServidor, corrigir
+from ..grafo import Estado
+from .consultas import concluidos_do_usuario, exigir_liberado
+from .modulos import mapa_do_modulo
+
+router = APIRouter(tags=["desafios"])
+
+
+class TentativaEntrada(BaseModel):
+    resposta: Any
+
+
+class TentativaSaida(BaseModel):
+    correta: bool
+    partes: dict[str, bool]
+    explicacao_pos: str | None
+    estados: dict[str, Estado]
+    """Estado novo de cada desafio do módulo, para o mapa atualizar sem outra requisição."""
+    modulo_concluido: bool
+
+
+@router.post("/desafios/{desafio_id}/tentativas", response_model=TentativaSaida)
+def enviar_tentativa(
+    desafio_id: str, entrada: TentativaEntrada, usuario: Usuario, db_: Annotated[Session, Depends(sessao)]
+):
+    d = db_.get(db.Desafio, desafio_id)
+    if d is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="desafio não encontrado")
+    liberado = exigir_liberado(db_, usuario, d.modulo_id)
+    if not liberado:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="o módulo ainda não foi liberado para a turma")
+
+    concluidos = concluidos_do_usuario(db_, usuario.id)
+    faltando = [dep for dep in d.dados.get("depende_de", []) if dep not in concluidos]
+    if faltando:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail={"mensagem": "conclua os desafios anteriores", "faltando": faltando},
+        )
+
+    try:
+        resultado = corrigir(d.tipo, d.dados, entrada.resposta)
+    except RespostaInvalida as e:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"resposta inválida: {e}") from e
+    except TipoNaoCorrigidoNoServidor as e:
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, detail="este tipo de desafio não é corrigido por aqui"
+        ) from e
+
+    db_.add(
+        db.Tentativa(
+            usuario_id=usuario.id, desafio_id=d.id, resposta=entrada.resposta, correta=resultado.correta
+        )
+    )
+    ja_tinha = db_.scalar(
+        select(db.Progresso).where(db.Progresso.usuario_id == usuario.id, db.Progresso.desafio_id == d.id)
+    )
+    if resultado.correta and ja_tinha is None:
+        db_.add(db.Progresso(usuario_id=usuario.id, desafio_id=d.id, usou_dica=False))
+    db_.commit()
+
+    mapa, concluido = mapa_do_modulo(db_, usuario, d.modulo_id, liberado)
+    return TentativaSaida(
+        correta=resultado.correta,
+        partes=resultado.partes,
+        explicacao_pos=d.dados.get("explicacao_pos") if resultado.correta else None,
+        estados={item.desafio["id"]: item.estado for item in mapa},
+        modulo_concluido=concluido,
+    )

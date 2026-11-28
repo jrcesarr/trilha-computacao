@@ -1,0 +1,61 @@
+"""O que o navegador pode ver de um desafio.
+
+A visão é montada por lista de campos permitidos, não removendo o gabarito:
+um campo novo no formato só aparece no front se for incluído aqui de propósito.
+"""
+
+from __future__ import annotations
+
+import random
+from typing import Any
+
+CAMPOS_COMUNS = ("id", "tipo", "titulo", "obrigatorio", "dificuldade", "depende_de", "enunciado")
+
+
+def _embaralhar(itens: list, semente: str) -> list:
+    """Embaralha sempre do mesmo jeito para a mesma pessoa e desafio, para a tela não mudar ao recarregar.
+
+    Se a ordem embaralhada sair igual à original (e houver mais de um item), gira uma posição,
+    para não entregar a resposta de um `ordenar`.
+    """
+    copia = list(itens)
+    random.Random(semente).shuffle(copia)
+    if len(copia) > 1 and copia == list(itens):
+        copia = copia[1:] + copia[:1]
+    return copia
+
+
+def _alternativas(campos: dict[str, Any]) -> dict[str, Any]:
+    return {"multiplas": campos.get("multiplas", False), "alternativas": campos["alternativas"]}
+
+
+def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False) -> dict[str, Any]:
+    """`semente` deve identificar a pessoa e o desafio (por exemplo, `usuario_id:desafio_id`)."""
+    tipo = dados["tipo"]
+    v: dict[str, Any] = {k: dados.get(k) for k in CAMPOS_COMUNS}
+    v["tem_dica"] = dados.get("dica") is not None
+    v["suportado"] = True
+
+    match tipo:
+        case "multipla_escolha":
+            v |= _alternativas(dados)
+        case "critique_resposta":
+            v |= {"pergunta": dados["pergunta"], "resposta_ia": dados["resposta_ia"]}
+            v["analise"] = _alternativas(dados["analise"])
+        case "ordenar":
+            v["blocos"] = _embaralhar(dados["blocos"], semente)
+        case "associar":
+            v["esquerda"] = [p["esquerda"] for p in dados["pares"]]
+            v["direita"] = _embaralhar([p["direita"] for p in dados["pares"]], semente)
+        case "encontre_problema":
+            v |= {"codigo": dados["codigo"], "linguagem": dados["linguagem"]}
+            v["motivo"] = _alternativas(dados["motivo"])
+        case "numerica":
+            pass
+        case _:
+            v["suportado"] = False  # editor, repositório, código e terminal: ficam para depois
+
+    # O porquê da resposta só aparece depois do acerto (seção 4).
+    if acertou:
+        v["explicacao_pos"] = dados.get("explicacao_pos")
+    return v

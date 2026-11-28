@@ -1,0 +1,10 @@
+id: nucleo.M01.D5
+titulo: Onde fica a chave da API
+tipo: multipla_escolha
+enunciado: Onde deve ficar a chave de uma API?
+alternativas:
+  - {id: a, texto: "No código, numa constante"}
+  - {id: b, texto: "Num .env que está no .gitignore"}
+  - {id: c, texto: "No README, para o time achar"}
+corretas: [b]
+explicacao_pos: O código e o README vão para o GitHub. O .env fora do Git fica só na sua máquina.

@@ -1,0 +1,255 @@
+"""Modelos Pydantic do formato do conteúdo (especificação v1, 28/11/2026).
+
+Cada arquivo de `content/` é lido e validado por um destes modelos.
+Um erro aqui faz o CI falhar no PR, antes de qualquer coisa ir para o ar.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+ID_TRILHA = r"^[a-z][a-z0-9_]*$"
+ID_MODULO = r"^[a-z][a-z0-9_]*\.(M\d{2}|E\d+)$"
+ID_DESAFIO = r"^[a-z][a-z0-9_]*\.(M\d{2}|E\d+)\.D\d+$"
+
+
+class Base(BaseModel):
+    # Campo desconhecido é erro: pega erro de digitação no YAML.
+    model_config = ConfigDict(extra="forbid")
+
+
+# ---------- Trilha, módulo e dicionário ----------
+
+
+class Trilha(Base):
+    id: Annotated[str, Field(pattern=ID_TRILHA)]
+    nome: str
+    descricao: str
+    modulos: list[Annotated[str, Field(pattern=ID_MODULO)]] = Field(
+        description="Ordem sugerida dos módulos (não é cadeado)."
+    )
+
+
+class CabecalhoModulo(Base):
+    id: Annotated[str, Field(pattern=ID_MODULO)]
+    titulo: str
+    trilha: Annotated[str, Field(pattern=ID_TRILHA)]
+    ordem: int
+    semana: str
+    duracao_min: Annotated[int, Field(gt=0)]
+    termos: list[str] = []
+
+    @model_validator(mode="after")
+    def _trilha_bate_com_id(self) -> CabecalhoModulo:
+        if self.id.split(".")[0] != self.trilha:
+            raise ValueError(f"o id {self.id} não começa com a trilha {self.trilha}")
+        return self
+
+
+class ConfundeCom(Base):
+    termo: str
+    diferenca: str
+
+
+class Termo(Base):
+    id: Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9_\-]*$")]
+    termo: str
+    frase: str
+    analogia: str
+    confunde_com: list[ConfundeCom] = []
+    modulo: Annotated[str, Field(pattern=ID_MODULO)]
+
+
+# ---------- Desafios: campos comuns ----------
+
+
+class Dica(Base):
+    texto: str
+    arquivo: str | None = None
+
+
+class DesafioBase(Base):
+    id: Annotated[str, Field(pattern=ID_DESAFIO)]
+    titulo: str | None = None
+    obrigatorio: bool = True
+    dificuldade: Literal["facil", "media", "dificil"] = "facil"
+    depende_de: list[Annotated[str, Field(pattern=ID_DESAFIO)]] = []
+    enunciado: str
+    dica: Dica | None = None
+    explicacao_pos: str | None = None
+
+
+class Alternativa(Base):
+    id: str
+    texto: str
+
+
+class MultiplaEscolhaCampos(Base):
+    """Campos de múltipla escolha, reaproveitados por encontre_problema e critique_resposta."""
+
+    multiplas: bool = False
+    alternativas: list[Alternativa]
+    corretas: list[str]
+
+    @model_validator(mode="after")
+    def _confere_alternativas(self):
+        ids = [a.id for a in self.alternativas]
+        if len(ids) != len(set(ids)):
+            raise ValueError("há alternativas com o mesmo id")
+        if len(ids) < 2:
+            raise ValueError("são precisas pelo menos 2 alternativas")
+        faltando = set(self.corretas) - set(ids)
+        if faltando:
+            raise ValueError(f"corretas citam alternativas que não existem: {sorted(faltando)}")
+        if not self.corretas:
+            raise ValueError("corretas não pode ser vazia")
+        if not self.multiplas and len(self.corretas) != 1:
+            raise ValueError("com multiplas: false, corretas deve ter exatamente 1 item")
+        return self
+
+
+# ---------- Tipos de desafio (seção 5 da especificação) ----------
+
+
+class MultiplaEscolha(DesafioBase, MultiplaEscolhaCampos):
+    tipo: Literal["multipla_escolha"]
+
+
+class Bloco(Base):
+    id: str
+    texto: str
+
+
+class Ordenar(DesafioBase):
+    tipo: Literal["ordenar"]
+    blocos: list[Bloco]
+    ordens_validas: list[list[str]]
+
+    @model_validator(mode="after")
+    def _confere_ordens(self) -> Ordenar:
+        ids = [b.id for b in self.blocos]
+        if len(ids) != len(set(ids)):
+            raise ValueError("há blocos com o mesmo id")
+        if not self.ordens_validas:
+            raise ValueError("ordens_validas não pode ser vazia")
+        for ordem in self.ordens_validas:
+            if sorted(ordem) != sorted(ids):
+                raise ValueError(f"a ordem {ordem} não usa cada bloco exatamente uma vez")
+        return self
+
+
+class Par(Base):
+    esquerda: str
+    direita: str
+
+
+class Associar(DesafioBase):
+    tipo: Literal["associar"]
+    pares: list[Par]
+
+    @model_validator(mode="after")
+    def _confere_pares(self) -> Associar:
+        if len(self.pares) < 2:
+            raise ValueError("são precisos pelo menos 2 pares")
+        esquerdas = [p.esquerda for p in self.pares]
+        direitas = [p.direita for p in self.pares]
+        if len(set(esquerdas)) != len(esquerdas) or len(set(direitas)) != len(direitas):
+            raise ValueError("os lados de cada par precisam ser únicos")
+        return self
+
+
+class EncontreProblema(DesafioBase):
+    tipo: Literal["encontre_problema"]
+    codigo: str
+    linguagem: str
+    linhas_corretas: list[Annotated[int, Field(ge=1)]]
+    motivo: MultiplaEscolhaCampos
+
+    @model_validator(mode="after")
+    def _linhas_existem(self) -> EncontreProblema:
+        total = len(self.codigo.rstrip("\n").split("\n"))
+        fora = [n for n in self.linhas_corretas if n > total]
+        if fora:
+            raise ValueError(f"linhas_corretas {fora} passam do fim do código ({total} linhas)")
+        if not self.linhas_corretas:
+            raise ValueError("linhas_corretas não pode ser vazia")
+        return self
+
+
+class CritiqueResposta(DesafioBase):
+    tipo: Literal["critique_resposta"]
+    pergunta: str
+    resposta_ia: str
+    analise: MultiplaEscolhaCampos
+
+
+class Numerica(DesafioBase):
+    tipo: Literal["numerica"]
+    valor: float
+    tolerancia: Annotated[float, Field(ge=0)] = 0
+
+
+class EditorCodigo(DesafioBase):
+    tipo: Literal["editor_codigo"]
+    linguagem: Literal["ts", "js", "html", "python", "sql"]
+    inicial: str = Field(description="Caminho do arquivo inicial, relativo a desafios/.")
+    testes: str = Field(description="Caminho dos testes escondidos, relativo a desafios/.")
+
+
+Verificacao = Literal["pr_aberto", "nao_da_main", "descricao_preenchida", "ci_verde", "protecao_main"]
+
+
+class Repositorio(DesafioBase):
+    tipo: Literal["repositorio"]
+    repositorio_modelo: str
+    verificacoes: list[Verificacao]
+
+
+class CodigoVerificacao(DesafioBase):
+    tipo: Literal["codigo_verificacao"]
+    como_obter: str
+
+
+class ErroComum(Base):
+    padrao: str
+    mensagem: str
+
+
+class PassoTerminal(Base):
+    aceita: list[str]
+    saida: str = ""
+    erro_comum: list[ErroComum] = []
+
+    @model_validator(mode="after")
+    def _regex_validas(self) -> PassoTerminal:
+        for padrao in [*self.aceita, *(e.padrao for e in self.erro_comum)]:
+            try:
+                re.compile(padrao)
+            except re.error as e:
+                raise ValueError(f"regex inválida {padrao!r}: {e}") from e
+        return self
+
+
+class SimuladorTerminal(DesafioBase):
+    tipo: Literal["simulador_terminal"]
+    cenario: list[PassoTerminal]
+
+
+Desafio = Annotated[
+    MultiplaEscolha
+    | Ordenar
+    | Associar
+    | EncontreProblema
+    | CritiqueResposta
+    | Numerica
+    | EditorCodigo
+    | Repositorio
+    | CodigoVerificacao
+    | SimuladorTerminal,
+    Field(discriminator="tipo"),
+]
+
+TIPOS_QUE_EXIGEM_DICA = {"editor_codigo", "repositorio"}

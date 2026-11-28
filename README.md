@@ -14,3 +14,53 @@ O bixo lê os módulos, resolve os desafios e acompanha o próprio progresso. O 
 | `docs/decisoes/` | Registros curtos das decisões de arquitetura |
 
 O conteúdo fica no Git e o estado (liberação, tentativas, progresso) fica no banco.
+
+## Como rodar no seu computador
+
+Precisa de: Docker, Node 22, [uv](https://docs.astral.sh/uv/) e a [CLI do Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started).
+
+**1. Supabase (login e banco)**
+
+1. Crie um OAuth App em github.com/settings/developers com o callback `http://127.0.0.1:54321/auth/v1/callback`.
+2. Copie `supabase/.env.example` para `supabase/.env` e preencha o id e o segredo do app.
+3. Rode `supabase start`. No fim ele mostra a chave anon e o JWT secret.
+
+**2. API**
+
+```bash
+cd backend
+cp .env.example .env              # cole o JWT secret em SUPABASE_JWT_SECRET
+uv sync
+uv run alembic upgrade head       # cria as tabelas
+uv run sincronizar-conteudo       # copia content/ para o banco
+uv run uvicorn app.main:app --reload
+```
+
+**3. Site**
+
+```bash
+cd frontend
+cp .env.example .env.local        # cole a chave anon em VITE_SUPABASE_ANON_KEY
+npm install
+npm run dev                       # http://localhost:5173
+```
+
+Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run definir-papel <seu-github> tl` e chame `PUT /tl/liberacoes/nucleo.M01` com `{"liberado_em": "<agora>"}` (a documentação da API fica em `http://localhost:8000/docs`).
+
+## Comandos
+
+| Onde | Comando | Para quê |
+|---|---|---|
+| `backend/` | `uv run pytest` | Testes da API, da correção e do validador |
+| `backend/` | `uv run ruff check . && uv run ruff format --check .` | Lint e formatação |
+| `backend/` | `uv run validar-conteudo` | Confere `content/` (o CI roda em todo PR) |
+| `backend/` | `uv run sincronizar-conteudo` | Copia `content/` para o banco (no deploy) |
+| `backend/` | `uv run definir-papel <github> <bixo\|monitor\|tl>` | Muda o papel de alguém |
+| `frontend/` | `npm test` | Testes com Vitest |
+| `frontend/` | `npm run lint && npm run typecheck` | Lint e tipos |
+
+## O que já existe e o que falta
+
+**Pronto no esqueleto:** formato do conteúdo e validador, módulo M01 de exemplo, banco com migrações, login com GitHub, correção no servidor de múltipla escolha, critique a resposta, ordenar, associar, encontre o problema e numérica, mapa de desafios, telas de Início, Trilhas, Módulo e Dicionário, API do painel do TL e CI.
+
+**Próximos passos:** editor de código (Monaco, Pyodide, PGlite), simulador de terminal, desafios de repositório e código de verificação, dica com registro de uso, telas de Progresso, Perfil e painel do TL, e a hospedagem.

@@ -1,0 +1,111 @@
+"""Testes do validador do conteúdo."""
+
+import shutil
+from pathlib import Path
+
+import pytest
+import yaml
+
+from app.conteudo.carregar import carregar, encontrar_ciclo
+
+CONTENT = Path(__file__).resolve().parents[2] / "content"
+M01 = "trilhas/nucleo/M01-ambiente-e-terminal"
+
+
+@pytest.fixture
+def copia(tmp_path: Path) -> Path:
+    destino = tmp_path / "content"
+    shutil.copytree(CONTENT, destino)
+    return destino
+
+
+def _editar_yaml(caminho: Path, **mudancas) -> None:
+    dados = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+    dados.update(mudancas)
+    caminho.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+
+
+def _tem_erro(c, trecho: str) -> bool:
+    return any(trecho in e for e in c.erros)
+
+
+def test_conteudo_do_repositorio_e_valido():
+    c = carregar(CONTENT)
+    assert c.erros == []
+    assert "nucleo.M01" in c.modulos
+
+
+def test_termo_inexistente_no_texto(copia):
+    md = copia / M01 / "modulo.md"
+    md.write_text(md.read_text(encoding="utf-8") + "\nVeja [[nao-existe]].\n", encoding="utf-8")
+    assert _tem_erro(carregar(copia), "[[nao-existe]]")
+
+
+def test_dependencia_inexistente(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", depende_de=["nucleo.M01.D99"])
+    assert _tem_erro(carregar(copia), "nucleo.M01.D99")
+
+
+def test_ciclo_no_grafo(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", depende_de=["nucleo.M01.D2"])
+    assert _tem_erro(carregar(copia), "ciclo")
+
+
+def test_correta_que_nao_existe(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", corretas=["z"])
+    assert _tem_erro(carregar(copia), "não existem")
+
+
+def test_varias_corretas_sem_multiplas(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", corretas=["a", "b"])
+    assert _tem_erro(carregar(copia), "exatamente 1")
+
+
+def test_ordem_valida_incompleta(copia):
+    _editar_yaml(copia / M01 / "desafios/D2-ordenar-comandos.yaml", ordens_validas=[["a", "b"]])
+    assert _tem_erro(carregar(copia), "exatamente uma vez")
+
+
+def test_campo_desconhecido(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", alternatvas=[])
+    assert _tem_erro(carregar(copia), "alternatvas")
+
+
+def test_tipo_desconhecido(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", tipo="texto_livre")
+    assert _tem_erro(carregar(copia), "D1-navegar.yaml")
+
+
+def test_linha_alem_do_codigo(copia):
+    _editar_yaml(copia / M01 / "desafios/D6-encontre-o-problema.yaml", linhas_corretas=[50])
+    assert _tem_erro(carregar(copia), "passam do fim")
+
+
+def test_editor_sem_dica(copia):
+    pasta = copia / M01 / "desafios"
+    (pasta / "D8").mkdir()
+    (pasta / "D8/inicial.ts").write_text("")
+    (pasta / "D8/testes.ts").write_text("")
+    (pasta / "D8-editor.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "id": "nucleo.M01.D8",
+                "tipo": "editor_codigo",
+                "enunciado": "x",
+                "linguagem": "ts",
+                "inicial": "D8/inicial.ts",
+                "testes": "D8/testes.ts",
+            }
+        )
+    )
+    assert _tem_erro(carregar(copia), "precisa de dica")
+
+
+def test_id_fora_do_modulo(copia):
+    _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", id="nucleo.M02.D1")
+    assert _tem_erro(carregar(copia), "deveria começar com nucleo.M01.")
+
+
+def test_encontrar_ciclo():
+    assert encontrar_ciclo({"a": ["b"], "b": []}) is None
+    assert encontrar_ciclo({"a": ["b"], "b": ["c"], "c": ["a"]}) == ["a", "b", "c", "a"]
