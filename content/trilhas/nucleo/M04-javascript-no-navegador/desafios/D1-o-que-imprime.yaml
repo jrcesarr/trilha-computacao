@@ -1,0 +1,14 @@
+id: nucleo.M04.D1
+titulo: O que aparece no Console?
+tipo: associar
+enunciado: Associe cada trecho ao que ele mostra no Console.
+pares:
+  - {esquerda: "console.log(1 === '1')", direita: "false"}
+  - {esquerda: "console.log(1 == '1')", direita: "true"}
+  - {esquerda: "console.log([1, 2, 3].map((n) => n * 2))", direita: "[2, 4, 6]"}
+  - {esquerda: "console.log([1, 2, 3, 4].filter((n) => n % 2 === 0))", direita: "[2, 4]"}
+  - {esquerda: "let x = 1; { let x = 2 }; console.log(x)", direita: "1"}
+explicacao_pos: |
+  - `===` compara valor **e** tipo: o número 1 e o texto "1" são diferentes. O `==` converte antes de comparar, e é por isso que a Comp só usa `===`.
+  - `map` transforma cada item; `filter` escolhe alguns. Os dois devolvem um array novo.
+  - O `let` dentro das chaves é outra variável, que só existe ali dentro. O `x` de fora continua 1.
