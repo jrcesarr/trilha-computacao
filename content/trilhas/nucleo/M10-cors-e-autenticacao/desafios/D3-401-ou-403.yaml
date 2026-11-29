@@ -1,0 +1,17 @@
+id: nucleo.M10.D3
+titulo: Autenticação ou autorização?
+tipo: associar
+direita_repete: true
+depende_de: [nucleo.M10.D1]
+enunciado: Em cada situação, a API recusou o pedido. A falha foi de autenticação ou de autorização, e qual é o status?
+pares:
+  - {esquerda: "A requisição chegou sem o header Authorization", direita: "Autenticação, 401"}
+  - {esquerda: "O token expirou há 10 minutos", direita: "Autenticação, 401"}
+  - {esquerda: "A Ana, logada, tenta apagar um item da Bia", direita: "Autorização, 403"}
+  - {esquerda: "Um membro, logado, tenta abrir a página de admin", direita: "Autorização, 403"}
+  - {esquerda: "Alguém trocou o sub dentro do token, e a assinatura não bate", direita: "Autenticação, 401"}
+  - {esquerda: "A Ana, logada, tenta mudar o papel dela para admin", direita: "Autorização, 403"}
+explicacao_pos: |
+  A pergunta é: a API sabe quem está chamando? Sem token, com token vencido ou com token adulterado, ela não sabe, e o certo é 401. O front, ao receber 401, manda a pessoa para o login.
+
+  Quando a API sabe quem é, e a pessoa só não pode fazer aquilo, é 403. Fazer login de novo não resolve.

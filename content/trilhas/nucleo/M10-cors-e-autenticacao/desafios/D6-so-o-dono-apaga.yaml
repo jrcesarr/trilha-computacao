@@ -1,0 +1,27 @@
+id: nucleo.M10.D6
+titulo: Só o dono apaga
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M10.D3, nucleo.M10.D5]
+repositorio_modelo: itajr-comp/trilha-fastapi-m10
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D6 só o dono apaga
+enunciado: |
+  No mesmo repositório do D5, hoje qualquer pessoa apaga qualquer item, até sem login. Confira: crie um item com o token da `ana` e apague pelo `/docs` sem token.
+
+  1. Atualize a `main` e crie a branch `fix/so-o-dono-apaga`.
+  2. Em `app/routers/itens.py`, faça o `DELETE /itens/{id}` pedir login, com a dependência `usuario_atual` que já existe em `app/auth.py`.
+  3. Se quem chamou não é o dono do item, responda 403.
+  4. Continue respondendo 404 para um item que não existe, e 204 quando o dono apaga.
+  5. Rode `uv run pytest tests/test_d6_apagar_so_o_dono.py`, faça o commit e abra o PR.
+
+  Quando o job **D6 só o dono apaga** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Veja como o `POST /itens` recebe o usuário: um parâmetro `usuario` com `Depends(usuario_atual)`. Faça o mesmo no `DELETE`.
+
+    O 401 você ganha de graça: a dependência já responde 401 quando falta o token, ele não vale ou expirou. A sua parte é o 403, comparando o `dono_id` do item com o `usuario.id`.
+explicacao_pos: |
+  Repare na ordem: primeiro o 404, depois o 403. Uma alternativa comum é responder 404 também para quem não é o dono, para não revelar que o item existe. As duas são aceitas: o importante é que o item da Ana nunca seja apagado pela Bia.
+
+  E o `dono_id` vem do token, nunca do corpo ou da URL. É o único dado sobre quem está chamando em que a API pode confiar.

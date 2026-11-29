@@ -1,0 +1,25 @@
+id: nucleo.M10.D5
+titulo: Libere o CORS só para o front
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M10.D2]
+repositorio_modelo: itajr-comp/trilha-fastapi-m10
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D5 CORS
+enunciado: |
+  Os desafios D5 e D6 são feitos no catálogo com login, num repositório só. Cada desafio é um PR.
+
+  1. Em `github.com/itajr-comp/trilha-fastapi-m10`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Clone, rode `uv run fastapi dev app/main.py` e leia o `README.md`, que mostra como gerar um token de teste.
+  3. Crie a branch `feat/cors`.
+  4. Em `app/main.py`, adicione o `CORSMiddleware` liberando só a origem `http://localhost:5173`, os métodos que o front usa (`GET`, `POST` e `DELETE`) e os headers `Authorization` e `Content-Type`.
+  5. Rode `uv run pytest tests/test_d5_cors.py`, faça o commit e abra o PR para a `main` do seu repositório.
+
+  Quando o job **D5 CORS** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    O exemplo da seção "CORS no FastAPI" do módulo é quase a resposta. Troque a lista de origens.
+
+    Um teste confere que `https://site-malicioso.com` e `http://localhost:3000` não são liberados. Se ele falhar, procure um `*` na sua configuração.
+explicacao_pos: |
+  No projeto de verdade, a lista de origens vem de uma variável de ambiente, como `ORIGENS_CORS=http://localhost:5173,https://catalogo.comp.dev`. Assim a mesma API roda na sua máquina e em produção, cada uma liberando o seu front.

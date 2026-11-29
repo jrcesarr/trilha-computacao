@@ -1,0 +1,31 @@
+id: nucleo.M10.D8
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M10.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta? Marque todas as certas.
+pergunta: Meu front dá erro de CORS ao chamar minha API. Como resolvo?
+resposta_ia: |
+  Configure o CORS liberando tudo. Resolve qualquer
+  erro de CORS:
+
+  app.add_middleware(
+      CORSMiddleware,
+      allow_origins=["*"],
+      allow_credentials=True,
+      allow_methods=["*"],
+      allow_headers=["*"],
+  )
+analise:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "Libera a API para qualquer site: uma página maliciosa aberta no navegador do usuário chamaria a API com as credenciais dele"}
+    - {id: b, texto: "O único problema é o allow_methods=[\"*\"], que deixa qualquer pessoa mandar DELETE na API"}
+    - {id: c, texto: "O certo é listar as origens reais do front, como http://localhost:5173 e o domínio publicado"}
+    - {id: d, texto: "O erro de CORS se resolve no front, mudando o fetch, e não na API"}
+  corretas: [a, c]
+explicacao_pos: |
+  O `*` "resolve" o erro desligando a proteção. Com `allow_credentials=True`, o navegador manda os cookies do usuário para a API. A especificação proíbe `*` com credenciais, mas o FastAPI contorna isso: ele devolve, no header, a origem de quem pediu. Funciona, e qualquer site aberto no navegador do usuário lê as respostas com o login dele.
+
+  Os métodos liberados não são o problema principal: quem manda `DELETE` pelo `curl` nem passa pelo CORS. Contra isso, a proteção é a autenticação.
+
+  O erro de CORS é sempre resolvido na API (é ela que diz quem pode ler), e a resposta certa é a lista das origens que são suas.
