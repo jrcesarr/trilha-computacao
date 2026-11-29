@@ -11,6 +11,7 @@ Alguns desafios da trilha são feitos num repositório de verdade no GitHub. O c
 | `trilha-fastapi-m10/` | M10 D5 e D6, CORS e só o dono apaga | Igual ao `trilha-fastapi-m9`: repositório público `trilha-fastapi-m10`, com `.github/`, marcado como template. |
 | `trilha-testes-m11/` | M11 D3 a D5, testes com mutantes | Repositório público `trilha-testes-m11`, com `.github/`, marcado como template. Sem a pasta `front/node_modules/`. |
 | `trilha-banco-m12/` | M12 D5 e D6, migration e injeção de SQL | Repositório público `trilha-banco-m12`, com `.github/`, marcado como template. O CI sobe um Postgres próprio, sem segredo nenhum. |
+| `trilha-docker-m13/` | M13 D5, Dockerfile e Compose | Repositório público `trilha-docker-m13`, com `.github/`, marcado como template. O CI usa o Docker que já vem no GitHub Actions. |
 
 O nome da organização aparece em `repositorio_modelo` nos desafios de repositório (`grep -rn repositorio_modelo content/`). Se a organização mudar, mude lá também.
 
