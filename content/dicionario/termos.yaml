@@ -689,3 +689,73 @@
   frase: "A camada com a regra de negócio, como só o dono pode apagar o pedido. Não sabe nada de HTTP: a rota chama o service e transforma o resultado em resposta."
   analogia: A cozinha do restaurante. O garçom (a rota) anota e entrega, e quem decide como fazer o prato é a cozinha.
   modulo: nucleo.M09
+- id: origem
+  termo: Origem
+  frase: O protocolo, o domínio e a porta de uma URL, juntos. http://localhost:5173 e http://localhost:8000 são origens diferentes, porque a porta muda.
+  analogia: O endereço completo do prédio, com rua, número e CEP. Mudou um, é outro prédio.
+  modulo: nucleo.M10
+- id: politica-de-mesma-origem
+  termo: Política de mesma origem
+  frase: A regra do navegador que só deixa uma página ler respostas da própria origem. Impede que um site aberto numa aba leia os seus dados de outro site.
+  analogia: O carteiro entrega a carta só para quem mora no endereço, mesmo que outra pessoa peça.
+  modulo: nucleo.M10
+- id: cors
+  termo: CORS
+  frase: 'O jeito de a API dizer, num header da resposta, quais outras origens podem ler. É uma regra do navegador: o curl e outros servidores ignoram.'
+  analogia: A lista de convidados na portaria. Vale para quem passa pela portaria, e não para quem pula o muro.
+  modulo: nucleo.M10
+- id: preflight
+  termo: Preflight
+  frase: 'A pergunta que o navegador faz antes de certas requisições, com o método OPTIONS: esta origem pode mandar este método e estes headers?'
+  analogia: Ligar antes de visitar alguém, para saber se pode ir.
+  modulo: nucleo.M10
+- id: autenticacao
+  termo: Autenticação
+  frase: Descobrir quem está chamando, pelo login ou pelo token. Se falha, a resposta é 401.
+  analogia: Mostrar o crachá na entrada da empresa.
+  modulo: nucleo.M10
+- id: autorizacao
+  termo: Autorização
+  frase: Conferir se quem está chamando pode fazer aquilo. Se a pessoa é conhecida, mas não pode, a resposta é 403.
+  analogia: O crachá abre a porta do prédio, mas não a sala da diretoria.
+  modulo: nucleo.M10
+- id: token
+  termo: Token
+  frase: Um texto que prova que a pessoa já fez login. Vai em cada requisição no lugar da senha, e vale até expirar.
+  analogia: 'A pulseira de um evento: mostrou, entrou, sem precisar do ingresso de novo.'
+  modulo: nucleo.M10
+- id: jwt
+  termo: JWT
+  frase: 'Um token em três partes separadas por pontos: cabeçalho, dados e assinatura. Os dados qualquer um lê, e a assinatura impede que alguém mude.'
+  analogia: Um documento com selo. Todo mundo lê, mas só o cartório faz o selo.
+  modulo: nucleo.M10
+- id: assinatura
+  termo: Assinatura
+  frase: A parte do JWT calculada com uma chave que só o servidor de autenticação tem. Se alguém muda os dados, a assinatura não bate e o token é recusado.
+  analogia: 'O lacre de um envelope: dá para ver se alguém abriu.'
+  modulo: nucleo.M10
+- id: expiracao
+  termo: Expiração
+  frase: O momento em que o token deixa de valer, no campo exp do JWT. Prazo curto limita o estrago se o token vazar.
+  analogia: A data de validade do ingresso.
+  modulo: nucleo.M10
+- id: bearer
+  termo: Bearer
+  frase: 'O formato do header que leva o token: Authorization, com o valor Bearer e o token. Quer dizer portador: quem tem o token, entra.'
+  analogia: 'Um cheque ao portador: vale para quem estiver com ele na mão.'
+  modulo: nucleo.M10
+- id: sessao
+  termo: Sessão
+  frase: O período em que a pessoa fica logada, do login até sair ou o token expirar. No front, o Supabase guarda a sessão e renova o token.
+  analogia: O tempo em que você está dentro do parque, com a pulseira no braço.
+  modulo: nucleo.M10
+- id: papel
+  termo: Papel
+  frase: O tipo de usuário, como admin ou membro, que decide o que ele pode fazer. Também chamado de role.
+  analogia: 'O cargo na empresa: estagiário e diretor entram no mesmo prédio, mas não nas mesmas salas.'
+  modulo: nucleo.M10
+- id: controle-de-acesso
+  termo: Controle de acesso
+  frase: 'O conjunto de regras sobre quem pode fazer o quê no sistema. Fica no back: esconder um botão no front não controla nada.'
+  analogia: As chaves de cada sala e quem recebe cada uma.
+  modulo: nucleo.M10

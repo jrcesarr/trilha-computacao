@@ -1,0 +1,22 @@
+id: nucleo.M10.D1
+titulo: Mesma origem ou não?
+tipo: associar
+direita_repete: true
+enunciado: |
+  Uma página aberta em `http://localhost:5173` faz um `fetch` para cada URL abaixo. Para cada uma, a URL é da mesma origem da página?
+pares:
+  - {esquerda: "http://localhost:5173/api/itens", direita: "Mesma origem"}
+  - {esquerda: "http://localhost:8000/itens", direita: "Origem diferente"}
+  - {esquerda: "https://localhost:5173/itens", direita: "Origem diferente"}
+  - {esquerda: "http://127.0.0.1:5173/itens", direita: "Origem diferente"}
+  - {esquerda: "http://localhost:5173/login?volta=/itens", direita: "Mesma origem"}
+  - {esquerda: "http://api.localhost:5173/itens", direita: "Origem diferente"}
+explicacao_pos: |
+  A origem é protocolo, domínio e porta. O caminho e a query não contam, então `/api/itens` e `/login?volta=...` são a mesma origem.
+
+  - `:8000` muda a porta.
+  - `https` muda o protocolo.
+  - `127.0.0.1` aponta para a mesma máquina que `localhost`, mas para o navegador é outro domínio.
+  - `api.localhost` é um subdomínio, e subdomínio também é outro domínio.
+
+  É por isso que o Vite e o FastAPI, na mesma máquina, precisam de CORS.
