@@ -1,0 +1,81 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '../lib/api'
+import type { ModuloTL, Perfil } from '../lib/tipos'
+import { renderizar } from '../testes/renderizar'
+import { PainelTL } from './PainelTL'
+
+vi.mock('../lib/api', () => ({
+  api: { eu: vi.fn(), tl: { turma: vi.fn(), modulos: vi.fn(), definirLiberacao: vi.fn() } },
+}))
+
+const TL: Perfil = { id: 'u1', nome: 'Cesinha', github: 'cesinha', papel: 'tl' }
+
+function modulo(extra: Partial<ModuloTL> = {}): ModuloTL {
+  return {
+    id: 'nucleo.M01',
+    titulo: 'Ambiente e terminal',
+    situacao: 'fechado',
+    liberado_em: null,
+    concluiram: 0,
+    desafios: [
+      { id: 'nucleo.M01.D1', titulo: 'Chegar até a pasta certa', obrigatorio: true, tentaram: 4, concluiram: 3, media_tentativas: 3.5, usaram_dica: 0 },
+    ],
+    ...extra,
+  }
+}
+
+beforeEach(() => {
+  vi.mocked(api.eu).mockResolvedValue(TL)
+  vi.mocked(api.tl.turma).mockResolvedValue({ bixos: 21, monitores: 2 })
+  vi.mocked(api.tl.definirLiberacao).mockResolvedValue(modulo())
+})
+
+describe('PainelTL', () => {
+  it('bixo vê um aviso em vez do painel', async () => {
+    vi.mocked(api.eu).mockResolvedValue({ ...TL, papel: 'bixo' })
+    renderizar(<PainelTL />)
+    expect(await screen.findByText('Só para o Tech Lead')).toBeInTheDocument()
+    expect(api.tl.modulos).not.toHaveBeenCalled()
+  })
+
+  it('libera agora', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo()])
+    renderizar(<PainelTL />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Liberar agora' }))
+    const [id, quando] = vi.mocked(api.tl.definirLiberacao).mock.calls[0]
+    expect(id).toBe('nucleo.M01')
+    expect(Date.now() - new Date(quando!).getTime()).toBeLessThan(5000)
+  })
+
+  it('fechar pede confirmação', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo({ situacao: 'liberado', liberado_em: '2027-03-01T11:00:00Z' })])
+    renderizar(<PainelTL />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Fechar' }))
+    expect(api.tl.definirLiberacao).not.toHaveBeenCalled()
+    expect(screen.getByText('Os bixos deixam de ver o módulo.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(api.tl.definirLiberacao).toHaveBeenCalledWith('nucleo.M01', null)
+  })
+
+  it('agenda com a data escolhida', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo()])
+    renderizar(<PainelTL />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Agendar' }))
+    const campo = screen.getByLabelText(/Data e hora para abrir/)
+    await userEvent.clear(campo)
+    await userEvent.type(campo, '2099-03-10T08:00')
+    await userEvent.click(screen.getByRole('button', { name: 'Agendar' }))
+    expect(api.tl.definirLiberacao).toHaveBeenCalledWith('nucleo.M01', new Date('2099-03-10T08:00').toISOString())
+  })
+
+  it('mostra onde a turma trava', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo({ concluiram: 12 })])
+    renderizar(<PainelTL />)
+    expect(await screen.findByText('12 de 21 bixos concluíram')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver desafios' }))
+    const linha = within(screen.getByRole('table')).getByText('Chegar até a pasta certa').closest('tr')!
+    expect(within(linha).getByText('3,5')).toHaveClass('text-alerta')
+  })
+})
