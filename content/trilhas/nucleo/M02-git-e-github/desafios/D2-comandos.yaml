@@ -1,0 +1,18 @@
+id: nucleo.M02.D2
+titulo: O que cada comando faz
+tipo: associar
+depende_de: [nucleo.M02.D1]
+enunciado: Associe cada comando ao que ele faz.
+pares:
+  - {esquerda: "git clone <url>", direita: "Baixa o repositório com todo o histórico"}
+  - {esquerda: "git status", direita: "Mostra a branch atual e o que mudou"}
+  - {esquerda: "git add <arquivo>", direita: "Coloca a mudança no staging"}
+  - {esquerda: "git diff", direita: "Mostra linha a linha o que mudou"}
+  - {esquerda: "git commit -m \"msg\"", direita: "Grava o staging no histórico local"}
+  - {esquerda: "git log --oneline", direita: "Lista os commits, com o hash de cada um"}
+  - {esquerda: "git push", direita: "Envia os commits locais para o GitHub"}
+  - {esquerda: "git pull", direita: "Traz os commits novos do GitHub"}
+  - {esquerda: "git switch -c <nome>", direita: "Cria uma branch e muda para ela"}
+  - {esquerda: "git stash", direita: "Guarda as mudanças não commitadas numa gaveta"}
+explicacao_pos: |
+  Repare que só `clone`, `push` e `pull` conversam com o GitHub. Todo o resto acontece na sua máquina, inclusive o `commit`: até o push, ninguém mais vê os seus commits.

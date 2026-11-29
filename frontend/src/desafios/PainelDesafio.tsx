@@ -2,19 +2,25 @@ import { useMutation } from '@tanstack/react-query'
 import { CircleCheck, CircleX } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ErroApi } from '../lib/api'
-import type { Desafio, TentativaResultado, Termo } from '../lib/tipos'
+import type { Desafio, Dica as TDica, TentativaResultado, Termo } from '../lib/tipos'
 import { codigoDoDesafio } from '../modulo/layoutMapa'
 import { Markdown } from '../modulo/Markdown'
 import { TIPOS } from '../modulo/tiposDesafio'
 import { Alternativas } from './Alternativas'
+import { Dica } from './Dica'
 import { Associar } from './Associar'
 import { CodigoMarcavel } from './Codigo'
 import { Ordenar } from './Ordenar'
+import { Repositorio, ResultadoRepositorio } from './Repositorio'
 import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
 
-function mensagemDeErro(e: unknown): string {
+function mensagemDeErro(e: unknown, tipo: Desafio['tipo']): string {
   if (e instanceof ErroApi && e.status === 409) return 'Conclua os desafios anteriores primeiro.'
   if (e instanceof ErroApi && e.status === 401) return 'Sua sessão expirou. Entre de novo.'
+  if (e instanceof ErroApi && e.status === 503) return 'O GitHub não respondeu agora. Tente de novo em instantes.'
+  // Só o desafio de repositório devolve mensagens escritas para o bixo ("cole o link do PR...").
+  if (tipo === 'repositorio' && e instanceof ErroApi && e.status === 422 && typeof e.detalhe === 'string')
+    return e.detalhe.replace(/^resposta inválida: /, '')
   return 'Não deu para enviar. Tente de novo em instantes.'
 }
 
@@ -22,11 +28,13 @@ export function PainelDesafio({
   desafio: d,
   termos,
   enviar,
+  abrirDica,
   aoCorrigir,
 }: {
   desafio: Desafio
   termos: Termo[]
   enviar: (desafioId: string, resposta: unknown) => Promise<TentativaResultado>
+  abrirDica: (desafioId: string) => Promise<TDica>
   aoCorrigir: (r: TentativaResultado) => void
 }) {
   const [r, setR] = useState<Rascunho>(() => rascunhoInicial(d))
@@ -46,7 +54,7 @@ export function PainelDesafio({
   }
 
   return (
-    <form onSubmit={aoEnviar} className="cartao grid gap-5" aria-labelledby={`titulo-${d.id}`}>
+    <form onSubmit={aoEnviar} className="cartao grid grid-cols-[minmax(0,1fr)] gap-5" aria-labelledby={`titulo-${d.id}`}>
       <header>
         <p className="text-sm text-apagado">
           <span className="font-mono">{codigoDoDesafio(d.id)}</span> · {TIPOS[d.tipo].nome}
@@ -90,22 +98,24 @@ export function PainelDesafio({
       {d.tipo === 'ordenar' && <Ordenar blocos={d.blocos} ordem={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />}
 
       {d.tipo === 'associar' && (
-        <Associar esquerda={d.esquerda} direita={d.direita} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
+        <Associar esquerda={d.esquerda} direita={d.direita} repete={d.direita_repete} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
       )}
 
       {d.tipo === 'encontre_problema' && (
         <>
           <div>
             <p className="mb-2 text-sm text-suave">Clique na linha (ou linhas) com o problema</p>
-            <CodigoMarcavel codigo={d.codigo} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
+            <CodigoMarcavel codigo={d.codigo} linguagem={d.linguagem} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
           </div>
-          <Alternativas
-            nome={d.id}
-            legenda="Por que é um problema?"
-            campos={d.motivo}
-            escolhidas={r.escolhidas}
-            aoMudar={(escolhidas) => mudar({ escolhidas })}
-          />
+          {d.motivo && (
+            <Alternativas
+              nome={d.id}
+              legenda="Por que é um problema?"
+              campos={d.motivo}
+              escolhidas={r.escolhidas}
+              aoMudar={(escolhidas) => mudar({ escolhidas })}
+            />
+          )}
         </>
       )}
 
@@ -121,6 +131,12 @@ export function PainelDesafio({
         </label>
       )}
 
+      {d.tipo === 'repositorio' && (
+        <Repositorio modelo={d.repositorio_modelo} verificacoes={d.verificacoes} url={r.url} aoMudar={(url) => mudar({ url })} />
+      )}
+
+      {d.tem_dica && <Dica desafioId={d.id} termos={termos} abrir={abrirDica} />}
+
       {!d.suportado ? (
         <p className="rounded-xl bg-lateral p-4 text-suave">Este tipo de desafio chega numa próxima versão do site.</p>
       ) : (
@@ -130,7 +146,7 @@ export function PainelDesafio({
           </button>
           {tentativa.isError && (
             <p role="alert" className="text-alerta">
-              {mensagemDeErro(tentativa.error)}
+              {mensagemDeErro(tentativa.error, d.tipo)}
             </p>
           )}
         </div>
@@ -138,15 +154,24 @@ export function PainelDesafio({
 
       <div aria-live="polite">
         {resultado && !resultado.correta && (
-          <p className="flex items-start gap-2 rounded-xl border border-alerta/60 bg-alerta/10 p-4">
+          <div className="flex items-start gap-2 rounded-xl border border-alerta/60 bg-alerta/10 p-4">
             <CircleX aria-hidden className="mt-0.5 size-5 flex-none text-alerta" />
-            <span>
-              Ainda não.{' '}
-              {d.tipo === 'encontre_problema' && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
-              {d.tipo === 'encontre_problema' && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
-              {' '}Tente de novo.
-            </span>
-          </p>
+            <div>
+              {d.tipo === 'repositorio' ? (
+                <>
+                  Ainda falta uma parte. Ajuste o PR e envie o link de novo.
+                  <ResultadoRepositorio partes={resultado.partes} />
+                </>
+              ) : (
+                <>
+                  Ainda não.{' '}
+                  {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
+                  {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
+                  {' '}Tente de novo.
+                </>
+              )}
+            </div>
+          </div>
         )}
         {explicacao && (resultado?.correta || !resultado) && (
           <div className="flex items-start gap-2 rounded-xl border border-menta/60 bg-menta/10 p-4">

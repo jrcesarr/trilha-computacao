@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import httpx
 import jwt
 import pytest
 from fastapi.testclient import TestClient
@@ -14,6 +15,7 @@ from sqlalchemy.pool import StaticPool
 from app.auth import Verificador, verificador
 from app.banco.modelos import Base
 from app.banco.sessao import sessao as sessao_dep
+from app.github import GitHub, github
 from app.main import criar_app
 
 CONTENT = Path(__file__).resolve().parents[2] / "content"
@@ -68,5 +70,8 @@ def cliente(fabrica) -> Iterator[TestClient]:
 
     app.dependency_overrides[sessao_dep] = _sessao
     app.dependency_overrides[verificador] = lambda: Verificador(SEGREDO_TESTE, "http://supabase.invalido")
+    # Nenhum teste fala com o GitHub de verdade: quem precisa troca por um GitHub simulado.
+    sem_rede = httpx.MockTransport(lambda _req: httpx.Response(500))
+    app.dependency_overrides[github] = lambda: GitHub(None, httpx.Client(transport=sem_rede))
     with TestClient(app) as c:
         yield c

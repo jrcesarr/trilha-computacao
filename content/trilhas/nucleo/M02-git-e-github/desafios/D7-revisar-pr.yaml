@@ -1,0 +1,32 @@
+id: nucleo.M02.D7
+titulo: Revise o PR do colega
+tipo: encontre_problema
+dificuldade: media
+depende_de: [nucleo.M02.D3]
+enunciado: |
+  Um colega abriu um PR que mexe na busca de endereço pelo CEP. O diff tem três problemas. Marque as linhas problemáticas: pelo menos duas, e a mais grave não pode faltar.
+linguagem: diff
+codigo: |
+  --- a/app/cep.py
+  +++ b/app/cep.py
+  @@ -1,8 +1,8 @@
+   import requests
+  -from app.config import CHAVE_CEP, URL_CEP
+  +from app.config import URL_CEP
+  +CHAVE_CEP = "cep-live-8f3a91c2d7e4b5a6"
+   def buscar_endereco(cep: str) -> dict:
+       url = f"{URL_CEP}/{cep}"
+       chave = {"X-Chave": CHAVE_CEP}
+  -    r = requests.get(url, headers=chave, timeout=5)
+  +    r = requests.get(url, headers=chave)
+  -    r.raise_for_status()
+       return r.json()
+linhas_corretas: [7, 11, 12, 13]
+minimo_linhas: 2
+linhas_obrigatorias: [7]
+explicacao_pos: |
+  - **Linha 7 (a mais grave):** a chave foi escrita no código. Ela vai para o GitHub e fica no histórico. Deveria continuar vindo da configuração, que lê o `.env`.
+  - **Linhas 11 e 12:** o `timeout=5` sumiu. Sem ele, se a API de CEP travar, o servidor fica esperando para sempre.
+  - **Linha 13:** o `raise_for_status()` foi apagado. Se a API responder com erro, o código segue em frente como se tivesse dado certo.
+
+  Num review de verdade, você comentaria em cada linha perguntando, por exemplo: "o timeout saiu de propósito?".

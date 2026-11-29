@@ -22,7 +22,7 @@ describe('mover', () => {
 
 describe('montarResposta', () => {
   it('associar só fica pronto com todos os pares', () => {
-    const d: Desafio = { ...comum, id: 'x', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['A', 'B'] }
+    const d: Desafio = { ...comum, id: 'x', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['A', 'B'], direita_repete: false }
     const r = rascunhoInicial(d)
     expect(montarResposta(d, { ...r, pares: { pwd: 'A' } })).toBeNull()
     expect(montarResposta(d, { ...r, pares: { pwd: 'A', ls: 'B' } })).toEqual({ pares: { pwd: 'A', ls: 'B' } })
@@ -53,6 +53,11 @@ describe('montarResposta', () => {
     const r = rascunhoInicial(d)
     expect(montarResposta(d, { ...r, linhas: [1] })).toBeNull()
     expect(montarResposta(d, { ...r, linhas: [1], escolhidas: ['a'] })).toEqual({ linhas: [1], motivo: ['a'] })
+  })
+
+  it('encontre o problema sem motivo só precisa das linhas', () => {
+    const d: Desafio = { ...comum, id: 'x', tipo: 'encontre_problema', codigo: 'a\nb', linguagem: 'diff', motivo: null }
+    expect(montarResposta(d, { ...rascunhoInicial(d), linhas: [2] })).toEqual({ linhas: [2] })
   })
 
   it('tipo ainda não suportado nunca fica pronto', () => {

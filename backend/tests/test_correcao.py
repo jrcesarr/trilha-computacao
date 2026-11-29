@@ -9,7 +9,16 @@ from app.publico import visao_publica
 from .conftest import CONTENT
 
 DESAFIOS = {d.id: d.model_dump(mode="json") for m in carregar(CONTENT).modulos.values() for d in m.desafios}
-CAMPOS_DE_GABARITO = {"corretas", "ordens_validas", "pares", "linhas_corretas", "valor", "tolerancia"}
+CAMPOS_DE_GABARITO = {
+    "corretas",
+    "ordens_validas",
+    "pares",
+    "linhas_corretas",
+    "linhas_obrigatorias",
+    "minimo_linhas",
+    "valor",
+    "tolerancia",
+}
 
 
 def _chaves(obj) -> set[str]:
@@ -111,3 +120,38 @@ def test_associar_embaralha_so_a_direita():
     assert v["esquerda"] == [p["esquerda"] for p in d["pares"]]
     assert sorted(v["direita"]) == sorted(p["direita"] for p in d["pares"])
     assert v["direita"] != [p["direita"] for p in d["pares"]]
+
+
+def test_associar_com_direita_repetida():
+    d = {
+        "tipo": "associar",
+        "direita_repete": True,
+        "pares": [
+            {"esquerda": "Commit errado já na main", "direita": "revert"},
+            {"esquerda": "Commit local com erro", "direita": "reset"},
+            {"esquerda": "Segredo já enviado", "direita": "revert"},
+        ],
+        **{k: None for k in ("id", "titulo", "dificuldade", "enunciado")},
+    }
+    certo = {p["esquerda"]: p["direita"] for p in d["pares"]}
+    assert corrigir("associar", d, {"pares": certo}).correta
+    assert not corrigir("associar", d, {"pares": dict(certo, **{"Segredo já enviado": "reset"})}).correta
+
+    v = visao_publica(d, "u1")
+    assert sorted(v["direita"]) == ["reset", "revert"]  # cada opção aparece uma vez
+    assert v["direita_repete"] is True
+
+
+def test_encontre_problema_sem_motivo_e_com_minimo():
+    d = {"linhas_corretas": [2, 5, 9], "minimo_linhas": 2, "linhas_obrigatorias": [5], "motivo": None}
+    ok = lambda linhas: corrigir("encontre_problema", d, {"linhas": linhas}).correta  # noqa: E731
+    assert ok([2, 5])
+    assert ok([5, 9, 2])
+    assert not ok([2, 9])  # falta a obrigatória
+    assert not ok([5])  # só uma
+    assert not ok([2, 5, 7])  # marcou uma linha sem problema
+    assert corrigir("encontre_problema", d, {"linhas": [2, 5]}).partes == {"linhas": True}
+
+    v = visao_publica({**d, "tipo": "encontre_problema", "codigo": "x", "linguagem": "diff"}, "s")
+    assert v["motivo"] is None
+    assert "minimo_linhas" not in v and "linhas_obrigatorias" not in v

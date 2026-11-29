@@ -1,0 +1,13 @@
+id: nucleo.M02.D11
+titulo: Sozinho no projeto
+tipo: multipla_escolha
+depende_de: [nucleo.M02.D3]
+enunciado: Você está sozinho num projeto pequeno. Vale a pena usar branch e PR mesmo assim?
+alternativas:
+  - {id: a, texto: "Não. Branch e PR só servem quando tem mais gente no projeto"}
+  - {id: b, texto: "Sim. A main fica sempre funcionando, o PR mostra o diff inteiro para você revisar e o CI roda antes do merge"}
+  - {id: c, texto: "Sim, porque o GitHub não deixa dar push na main"}
+  - {id: d, texto: "Não. Commitar direto na main deixa o histórico mais limpo"}
+corretas: [b]
+explicacao_pos: |
+  Mesmo sozinho, o PR é o momento de ler o próprio diff com calma, e é onde o CI roda antes de algo chegar na main. O GitHub só bloqueia push na main se alguém ativar a proteção. E commits na main não deixam o histórico mais limpo: só tiram o ponto de revisão.

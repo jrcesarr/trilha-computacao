@@ -1,0 +1,17 @@
+id: nucleo.M02.D8
+titulo: Alguém quebrou a main
+tipo: ordenar
+depende_de: [nucleo.M02.D4]
+enunciado: Alguém deu push direto na main e o site saiu do ar. Ordene os passos para desfazer do jeito certo.
+blocos:
+  - {id: a, texto: "git switch main e git pull"}
+  - {id: b, texto: "git log --oneline para achar o hash do commit que quebrou"}
+  - {id: c, texto: "git switch -c fix/desfaz-quebra"}
+  - {id: d, texto: "git revert <hash>"}
+  - {id: e, texto: "git push -u origin fix/desfaz-quebra"}
+  - {id: f, texto: "Abrir o PR, pedir review e fazer o merge"}
+ordens_validas:
+  - [a, b, c, d, e, f]
+  - [a, c, b, d, e, f]
+explicacao_pos: |
+  Primeiro você precisa da main atualizada, para o commit quebrado estar no seu histórico. O revert é feito numa branch e entra por PR, como qualquer mudança: a main é protegida até numa emergência. O `git log` pode vir antes ou depois de criar a branch, porque as duas têm o mesmo histórico nesse momento.

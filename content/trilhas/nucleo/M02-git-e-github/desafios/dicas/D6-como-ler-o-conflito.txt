@@ -1,0 +1,16 @@
+Um conflito em outro arquivo, só para mostrar o formato:
+
+<<<<<<< HEAD
+<p>Inscrições até sexta.</p>          <- a versão da sua branch
+=======
+<p>Inscrições até sábado.</p>          <- a versão que chega da main
+>>>>>>> main
+
+Resolvido (ficou a versão da main, e os marcadores sumiram):
+
+<p>Inscrições até sábado.</p>
+
+Depois:
+  git add <arquivo>
+  git commit
+  git push
