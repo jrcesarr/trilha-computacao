@@ -1,0 +1,28 @@
+id: nucleo.M12.D5
+titulo: A migration do prazo
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M12.D2]
+repositorio_modelo: itajr-comp/trilha-banco-m12
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D5 migration do prazo
+enunciado: |
+  Os desafios D5 e D6 são feitos no catálogo com banco, num repositório só. Cada desafio é um PR.
+
+  1. Em `github.com/itajr-comp/trilha-banco-m12`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Clone e rode `uv run alembic upgrade head`: ele cria as tabelas num SQLite local, sem instalar nada.
+  3. Crie a branch `feat/prazo`.
+  4. Em `app/modelos.py`, adicione ao `Item` a coluna `prazo`: só a data, e opcional, porque os itens que já existem não têm prazo.
+  5. Gere a migration com `uv run alembic revision --autogenerate -m "prazo em itens"`, **leia** o arquivo criado em `alembic/versions/` e rode `upgrade head`, `downgrade -1` e `upgrade head` de novo.
+  6. Rode `uv run pytest tests/test_d5_migration.py`, faça o commit (o modelo e a migration) e abra o PR.
+
+  No CI, os testes rodam num Postgres de verdade. Quando o job **D5 migration do prazo** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    No modelo, uma coluna opcional tem o tipo com `| None`: `Mapped[date | None]`, com `mapped_column(Date)`. O `date` vem do `datetime` do Python, e o `Date` do `sqlalchemy`.
+
+    Se a migration gerada vier vazia, o modelo não mudou, ou o arquivo não foi salvo.
+explicacao_pos: |
+  A coluna é opcional por um motivo prático: a tabela já tem itens. Uma coluna nova obrigatória, sem valor padrão, faria o `upgrade` falhar no banco de produção, que tem dados, mesmo passando no seu banco vazio.
+
+  O teste `test_a_migration_bate_com_o_modelo` roda o `alembic check`: ele falha se o modelo e as migrations disserem coisas diferentes. Vale pôr no CI de todo projeto.

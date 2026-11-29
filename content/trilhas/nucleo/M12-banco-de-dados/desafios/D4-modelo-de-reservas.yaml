@@ -1,0 +1,36 @@
+id: nucleo.M12.D4
+titulo: O modelo das reservas
+tipo: multipla_escolha
+multiplas: true
+depende_de: [nucleo.M12.D1]
+enunciado: |
+  Um hotel tem quartos. Um hóspede faz reservas, e cada reserva é de um quarto, com a data de entrada e a de saída. O mesmo hóspede pode reservar quartos diferentes, ou o mesmo quarto em datas diferentes.
+
+  ```
+  Modelo A
+  hospedes (id, nome, quarto_id, entrada, saida)
+  quartos  (id, numero)
+
+  Modelo B
+  hospedes (id, nome)
+  quartos  (id, numero)
+  reservas (id, hospede_id, quarto_id, entrada, saida)
+
+  Modelo C
+  hospedes (id, nome)
+  quartos  (id, numero, hospede_id, entrada, saida)
+  ```
+
+  Marque todas as frases certas.
+alternativas:
+  - {id: a, texto: "O modelo B está certo"}
+  - {id: b, texto: "O modelo A está certo"}
+  - {id: c, texto: "No A, cada hóspede tem um quarto_id e um par de datas: ele só consegue ter uma reserva"}
+  - {id: d, texto: "No C, a reserva fica no quarto: ele guarda uma reserva por vez, e a anterior se perde quando chega a próxima"}
+  - {id: e, texto: "O C está errado porque a tabela quartos não pode ter chave estrangeira"}
+  - {id: f, texto: "O B está errado porque uma tabela não pode ter duas chaves estrangeiras"}
+corretas: [a, c, d]
+explicacao_pos: |
+  Hóspedes e quartos têm uma relação N:N ao longo do tempo: um hóspede reserva vários quartos, e um quarto é reservado por vários hóspedes. A ligação vira uma tabela, `reservas`, que guarda o que é da reserva: as datas.
+
+  Uma tabela pode ter quantas chaves estrangeiras precisar. O erro do A e do C é pôr a reserva dentro de um dos lados, onde só cabe uma.
