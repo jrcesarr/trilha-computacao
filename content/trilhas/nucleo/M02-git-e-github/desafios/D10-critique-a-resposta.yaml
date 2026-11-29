@@ -1,0 +1,21 @@
+id: nucleo.M02.D10
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M02.D4]
+enunciado: Uma IA respondeu à pergunta abaixo. Marque tudo o que está errado na resposta.
+pergunta: Fiz um commit com a senha do banco e já dei push. Como resolvo?
+resposta_ia: |
+  Use:
+      git reset --hard HEAD~1
+      git push --force
+  Pronto, a senha sumiu.
+analise:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "A senha continua em qualquer clone, fork ou cache, então precisa ser trocada no serviço antes de tudo"}
+    - {id: b, texto: "reset com push --force reescreve o histórico de uma branch compartilhada e atrapalha quem já tinha o commit"}
+    - {id: c, texto: "Faltou rodar git add antes do reset"}
+    - {id: d, texto: "Bastava apagar o arquivo num commit novo que a senha some do histórico"}
+  corretas: [a, b]
+explicacao_pos: |
+  A senha precisa ser considerada vazada a partir do push: troque no serviço primeiro. Depois, tire do código com um commit novo (ou `revert`), por PR. Apagar o arquivo também não limpa o histórico, como diz a (d); por isso a troca vem antes.

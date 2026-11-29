@@ -1,0 +1,22 @@
+id: nucleo.M02.D9
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M02.D2]
+enunciado: Este `.gitignore` tem um erro que deixa um segredo ir para o GitHub. Marque a linha e escolha o motivo.
+linguagem: gitignore
+codigo: |
+  node_modules/
+  .venv/
+  dist/
+  env
+  *.log
+linhas_corretas: [4]
+motivo:
+  alternativas:
+    - {id: a, texto: "Sem o ponto, a regra não pega o arquivo .env, que continua indo para o Git"}
+    - {id: b, texto: "Arquivos de log não deveriam ser ignorados"}
+    - {id: c, texto: "Toda linha do .gitignore precisa terminar com barra"}
+    - {id: d, texto: "A linha deveria estar no topo do arquivo"}
+  corretas: [a]
+explicacao_pos: |
+  `env` ignora só o que se chama exatamente `env`. O arquivo de segredos se chama `.env`, com o ponto, então ele continua sendo versionado. Para conferir, rode `git status`: se o `.env` aparece lá, ele não está sendo ignorado.
