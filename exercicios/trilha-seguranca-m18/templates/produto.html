@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ produto.nome }}</title>
+  </head>
+  <body>
+    <h1>{{ produto.nome }}</h1>
+    <p>{{ produto.descricao }}</p>
+    <h2>Comentários</h2>
+    {% for nome, texto in comentarios %}
+    <article>
+      <b>{{ nome }}</b>
+      <p>{{ texto }}</p>
+    </article>
+    {% else %}
+    <p>Ninguém comentou ainda.</p>
+    {% endfor %}
+  </body>
+</html>

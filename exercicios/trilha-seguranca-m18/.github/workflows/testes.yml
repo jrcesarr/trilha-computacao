@@ -1,0 +1,38 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um job por desafio: no site, cada desafio confere só o seu.
+jobs:
+  d4:
+    name: D4 scanners
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Segredos no código (gitleaks)
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS}/gitleaks_${GITLEAKS}_linux_x64.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" dir . --redact --no-banner
+        env:
+          GITLEAKS: 8.28.0
+      - uses: astral-sh/setup-uv@v7
+      - name: Dependências com falha conhecida (pip-audit)
+        run: |
+          uv export --frozen --no-dev --no-hashes --no-emit-project -o "$RUNNER_TEMP/requisitos.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requisitos.txt" --no-deps --disable-pip --progress-spinner off
+
+  d5:
+    name: D5 dono do pedido
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run python scripts/mutacao.py app/routers/pedidos.py tests/test_dono.py mutantes/d5
