@@ -63,8 +63,10 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             v |= {k: dados[k] for k in ("linguagem", "codigo_inicial", "codigo_testes")}
             v["pagina"] = dados.get("codigo_pagina")
             v["suportado"] = dados["linguagem"] in LINGUAGENS_DO_EDITOR
+        case "codigo_verificacao":
+            v["como_obter"] = dados["como_obter"]
         case _:
-            v["suportado"] = False  # código de verificação e terminal: ficam para depois
+            v["suportado"] = False  # simulador de terminal: fica para depois
 
     # O porquê da resposta só aparece depois do acerto (seção 4).
     if acertou:

@@ -469,3 +469,98 @@
   frase: Um espaço no navegador para guardar textos que continuam lá depois de fechar a aba. Qualquer script da página consegue ler, então não é lugar de segredo.
   analogia: Um caderno deixado na mesa da sala. Fica lá de um dia para o outro, mas qualquer visita pode abrir.
   modulo: nucleo.M06
+- id: cliente
+  termo: Cliente
+  frase: O programa que faz o pedido numa conversa pela rede, como o navegador, o front ou o curl.
+  analogia: O cliente do restaurante. Ele pede, e a cozinha prepara.
+  modulo: nucleo.M07
+- id: servidor
+  termo: Servidor
+  frase: O programa que fica esperando pedidos e responde a cada um. Também se chama assim o computador onde ele roda.
+  analogia: A cozinha do restaurante. Não sai servindo ninguém, só prepara o que foi pedido.
+  modulo: nucleo.M07
+- id: url
+  termo: URL
+  frase: O endereço de um recurso na rede, com protocolo, domínio, porta, caminho e query string.
+  analogia: O endereço completo de uma carta, da cidade ao número do apartamento.
+  modulo: nucleo.M07
+- id: dominio
+  termo: Domínio
+  frase: O nome de um computador na internet, como comp.ita.br. O DNS o troca pelo IP.
+  analogia: O nome de uma pessoa na agenda. Fácil de lembrar, mas para ligar você precisa do número.
+  modulo: nucleo.M07
+- id: dns
+  termo: DNS
+  frase: O sistema que traduz um domínio no IP do servidor. É a primeira coisa que acontece quando você abre um site.
+  analogia: A agenda do celular, que troca o nome do contato pelo número de telefone.
+  modulo: nucleo.M07
+- id: ip
+  termo: IP
+  frase: O número que identifica um computador na rede, como 104.18.32.7. É por ele que os computadores se acham.
+  analogia: O número de telefone. É o que de fato faz a ligação.
+  modulo: nucleo.M07
+- id: porta
+  termo: Porta
+  frase: Um número que diz qual programa, dentro do computador, atende o pedido. O Vite usa a 5173, e a API do M09, a 8000.
+  analogia: O número da sala num prédio. O endereço leva ao prédio, e a sala diz quem atende.
+  modulo: nucleo.M07
+- id: http
+  termo: HTTP
+  frase: O protocolo da web. Uma conversa em texto em que o cliente manda uma requisição e o servidor devolve uma resposta.
+  analogia: O formulário padrão de um pedido. Todo mundo preenche nos mesmos campos, então todo mundo entende.
+  modulo: nucleo.M07
+- id: https
+  termo: HTTPS
+  frase: HTTP dentro de uma conexão criptografada. Ninguém no meio lê ou altera os dados, e o servidor prova quem é. Não diz se o site é confiável.
+  analogia: Uma carta em envelope lacrado, com o selo do remetente. Ninguém lê no caminho, mas o conteúdo ainda pode ser um golpe.
+  modulo: nucleo.M07
+- id: requisicao
+  termo: Requisição
+  frase: O pedido que o cliente manda ao servidor, com método, URL, headers e, às vezes, um corpo.
+  analogia: O pedido anotado pelo garçom, com o prato e as observações.
+  modulo: nucleo.M07
+- id: resposta
+  termo: Resposta
+  frase: O que o servidor devolve para uma requisição, com status code, headers e, normalmente, um corpo.
+  analogia: O prato que volta da cozinha, com um bilhete dizendo se deu certo.
+  modulo: nucleo.M07
+- id: metodo-http
+  termo: Método HTTP
+  frase: 'A palavra que diz a ação da requisição: GET lê, POST cria, PUT e PATCH alteram, DELETE apaga.'
+  analogia: O verbo do pedido. O mesmo prato pode ser pedido, trocado ou cancelado.
+  modulo: nucleo.M07
+- id: header
+  termo: Header
+  frase: Uma linha de informação sobre a requisição ou a resposta, no formato nome e valor, fora do corpo. Content-Type e Authorization são headers.
+  analogia: O que vai escrito no envelope, e não na carta. Remetente, urgência, tipo de conteúdo.
+  modulo: nucleo.M07
+- id: corpo
+  termo: Corpo
+  frase: O conteúdo de uma requisição ou resposta, depois dos headers. Numa API, quase sempre é JSON.
+  analogia: A carta dentro do envelope.
+  modulo: nucleo.M07
+- id: status-code
+  termo: Status code
+  frase: O número de três dígitos que resume a resposta. 2xx deu certo, 4xx o erro é de quem pediu, 5xx o erro é do servidor.
+  analogia: A luz do semáforo. Antes de ler os detalhes, você já sabe se pode seguir.
+  modulo: nucleo.M07
+- id: api
+  termo: API
+  frase: O conjunto de operações que um sistema oferece para outros programas usarem. Numa API web, cada operação é um endpoint.
+  analogia: O cardápio de um restaurante. Você pede o que está nele, sem entrar na cozinha.
+  modulo: nucleo.M07
+- id: rest
+  termo: REST
+  frase: Um jeito de organizar uma API. O caminho é o recurso, no plural, o método é a ação, e o status diz o resultado.
+  analogia: Um arquivo bem organizado, com pastas por assunto, em que todo mundo sabe onde procurar.
+  modulo: nucleo.M07
+- id: endpoint
+  termo: Endpoint
+  frase: Uma operação de uma API, formada por um método e um caminho, como GET /itens.
+  analogia: Um item do cardápio.
+  modulo: nucleo.M07
+- id: query-string
+  termo: Query string
+  frase: A parte da URL depois do ?, com opções do pedido no formato nome=valor, separadas por &. Fica gravada em logs, então nunca leva senha.
+  analogia: As observações do pedido, como "sem cebola". Ficam escritas na comanda que todo mundo vê.
+  modulo: nucleo.M07

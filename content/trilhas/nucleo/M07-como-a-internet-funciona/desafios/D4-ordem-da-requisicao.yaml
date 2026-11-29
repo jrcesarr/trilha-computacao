@@ -1,0 +1,18 @@
+id: nucleo.M07.D4
+titulo: Do Enter até a página
+tipo: ordenar
+depende_de: [nucleo.M07.D1]
+enunciado: Você digitou `https://comp.ita.br/vagas` e apertou Enter. Ordene o que acontece até a página aparecer.
+blocos:
+  - {id: a, texto: "O navegador separa as partes da URL: protocolo, domínio e caminho"}
+  - {id: b, texto: "O DNS troca o domínio comp.ita.br pelo IP do servidor"}
+  - {id: c, texto: "O navegador se conecta a esse IP na porta 443 e combina a criptografia do HTTPS"}
+  - {id: d, texto: "O navegador manda a requisição GET /vagas, com os headers"}
+  - {id: e, texto: "O servidor devolve a resposta: status 200, headers e o HTML no corpo"}
+  - {id: f, texto: "O navegador lê o HTML e faz novas requisições para o CSS, o JavaScript e as imagens"}
+ordens_validas:
+  - [a, b, c, d, e, f]
+explicacao_pos: |
+  Sem o IP, não há com quem se conectar, por isso o DNS vem antes da conexão. E a requisição só sai depois que a conexão segura está pronta: no HTTPS, até o caminho `/vagas` viaja criptografado.
+
+  Uma página de verdade faz dezenas de requisições. Abra a aba Network e veja.

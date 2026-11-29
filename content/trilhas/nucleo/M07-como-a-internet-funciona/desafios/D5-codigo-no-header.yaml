@@ -1,0 +1,23 @@
+id: nucleo.M07.D5
+titulo: O código no header
+tipo: codigo_verificacao
+dificuldade: media
+depende_de: [nucleo.M07.D4]
+exercicio: http
+enunciado: A API de exercício da trilha manda um código só seu, escondido num header da resposta. Faça a requisição com `curl -i` e ache o código.
+como_obter: |
+  1. Abra o Git Bash e rode:
+
+     ```bash
+     curl -i "{api}/exercicios/http?github={github}"
+     ```
+
+  2. Leia a resposta: primeiro vêm a linha do status e os headers, depois uma linha em branco e o corpo.
+  3. Ache o header `X-Codigo` e cole o valor dele aqui embaixo.
+dica:
+  texto: |
+    Sem o `-i`, o `curl` mostra só o corpo, e o código não está lá. Com o `-i`, os headers aparecem antes do corpo, um por linha, no formato `nome: valor`. Se der 422, confira se a URL foi inteira, com o `?github=` no fim.
+explicacao_pos: |
+  Headers carregam informação sobre a resposta, fora do corpo. Você vai usar isso o tempo todo: o `Content-Type` diz o formato, o `Authorization` leva o login, e o FastAPI do M09 manda headers como esse.
+
+  O código depende do seu usuário do GitHub, e o site confere com o seu login. Por isso o de um colega não vale para você.

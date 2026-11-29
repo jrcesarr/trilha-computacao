@@ -1,0 +1,18 @@
+id: nucleo.M07.D2
+titulo: Qual método e qual status?
+tipo: associar
+direita_repete: true
+minimo_certos: 7
+depende_de: [nucleo.M07.D1]
+enunciado: Para cada situação, escolha o método da requisição e o status que a API devolve. Vale acertar 7 das 8.
+pares:
+  - {esquerda: "Abrir a lista de pedidos", direita: "GET · 200"}
+  - {esquerda: "Ver os detalhes do pedido 42", direita: "GET · 200"}
+  - {esquerda: "Cadastrar um cliente novo", direita: "POST · 201"}
+  - {esquerda: "Apagar um comentário (a resposta vem sem corpo)", direita: "DELETE · 204"}
+  - {esquerda: "Mudar só o telefone de um cliente", direita: "PATCH · 200"}
+  - {esquerda: "Buscar o pedido 999, que não existe", direita: "GET · 404"}
+  - {esquerda: "Cadastrar um cliente com um e-mail que já está em uso", direita: "POST · 409"}
+  - {esquerda: "Abrir o próprio perfil sem estar logado", direita: "GET · 401"}
+explicacao_pos: |
+  O método vem da ação: ler é `GET`, criar é `POST`, alterar uma parte é `PATCH`, apagar é `DELETE`. O status vem do resultado: 201 quando cria, 204 quando dá certo sem corpo, 404 quando não existe, 409 quando choca com o que já está lá, 401 quando falta login.
