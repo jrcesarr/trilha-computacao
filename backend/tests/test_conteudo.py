@@ -184,3 +184,12 @@ def test_nomes_dos_testes_em_python():
         "@teste('Lista vazia dá 0')\ndef _():\n    pass\n"
     )
     assert nomes_dos_testes(testes) == ["Soma os preços", "Lista vazia dá 0"]
+
+
+def test_job_do_ci_so_com_ci_verde(copia):
+    arq = copia / "trilhas/nucleo/M03-html-css-tailwind/desafios/D5-landing-por-pr.yaml"
+    _editar_yaml(arq, job_do_ci="D5 landing")
+    assert _tem_erro(carregar(copia), "job_do_ci")
+
+    _editar_yaml(arq, verificacoes=["pr_aberto", "ci_verde"])
+    assert carregar(copia).erros == []
