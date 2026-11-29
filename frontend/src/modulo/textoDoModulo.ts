@@ -8,12 +8,27 @@ export const CAIXAS = {
 
 export type Caixa = keyof typeof CAIXAS
 
-const RE_TERMO = /\[\[([^[\]]+)\]\]/g
+const RE_TERMO = /\[\[([^[\]|]+)(?:\|([^[\]]+))?\]\]/g
 export const PREFIXO_TERMO = '#termo-'
 
-/** `[[path]]` vira um link `[PATH](#termo-path)`, que o componente de Markdown troca pelo verbete. */
+/**
+ * Como o nome do verbete aparece no meio da frase: "Caminho absoluto" vira "caminho absoluto",
+ * mas siglas e nomes com outra maiúscula ficam como estão ("PATH", "Pull Request", ".env").
+ */
+export function rotuloNoTexto(termo: string): string {
+  const resto = termo.slice(1)
+  return resto === resto.toLowerCase() ? termo.charAt(0).toLowerCase() + resto : termo
+}
+
+/**
+ * `[[path]]` vira um link `[PATH](#termo-path)`, que o componente de Markdown troca pelo verbete.
+ * `[[commit|commits]]` usa o texto depois da barra, para plural e flexões.
+ */
 export function trocarTermos(texto: string, rotulos: Record<string, string>): string {
-  return texto.replace(RE_TERMO, (_, id: string) => `[${rotulos[id] ?? id}](${PREFIXO_TERMO}${id})`)
+  return texto.replace(RE_TERMO, (_, id: string, texto?: string) => {
+    const rotulo = texto ?? (rotulos[id] ? rotuloNoTexto(rotulos[id]) : id)
+    return `[${rotulo}](${PREFIXO_TERMO}${id})`
+  })
 }
 
 interface No {

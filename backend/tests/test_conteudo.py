@@ -41,6 +41,16 @@ def test_termo_inexistente_no_texto(copia):
     assert _tem_erro(carregar(copia), "[[nao-existe]]")
 
 
+def test_termo_com_texto_alternativo(copia):
+    md = copia / M01 / "modulo.md"
+    md.write_text(
+        md.read_text(encoding="utf-8") + "\nOs [[path|PATHs]] e os [[sumiu|sumidos]].\n", encoding="utf-8"
+    )
+    c = carregar(copia)
+    assert _tem_erro(c, "[[sumiu]]")
+    assert not _tem_erro(c, "[[path")
+
+
 def test_dependencia_inexistente(copia):
     _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", depende_de=["nucleo.M01.D99"])
     assert _tem_erro(carregar(copia), "nucleo.M01.D99")
