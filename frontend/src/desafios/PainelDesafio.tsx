@@ -199,7 +199,7 @@ export function PainelDesafio({
         {explicacao && (resultado?.correta || !resultado) && (
           <div className="flex items-start gap-2 rounded-xl border border-menta/60 bg-menta/10 p-4">
             <CircleCheck aria-hidden className="mt-0.5 size-5 flex-none text-menta" />
-            <div>
+            <div className="min-w-0 flex-1">
               <b>{resultado?.correta ? 'Acertou!' : 'Você já concluiu este desafio.'}</b>
               <Markdown texto={explicacao} termos={termos} />
             </div>
