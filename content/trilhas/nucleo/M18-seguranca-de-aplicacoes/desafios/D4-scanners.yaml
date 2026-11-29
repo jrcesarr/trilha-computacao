@@ -1,0 +1,27 @@
+id: nucleo.M18.D4
+titulo: Scanners no CI
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M18.D3]
+repositorio_modelo: itajr-comp/trilha-seguranca-m18
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D4 scanners
+enunciado: |
+  O CI da loja tem um job que roda o gitleaks (segredos no código) e o `pip-audit` (dependências com falha conhecida). Hoje ele falha nos dois.
+
+  1. Em `github.com/itajr-comp/trilha-seguranca-m18`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Numa branch:
+     - tire a chave do admin de `app/config.py` e leia de uma variável de ambiente, com um exemplo sem valor no `.env.example`;
+     - atualize as dependências que o `pip-audit` apontar, no `pyproject.toml`, e rode `uv lock`.
+  3. Abra o PR para a `main` do seu repositório. Na descrição, diga o que mais você faria se essa chave tivesse vazado num projeto de verdade.
+
+  Cole o link do PR quando o job `D4 scanners` estiver verde.
+dica:
+  texto: |
+    Para a chave: `ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY", "")`. A rota do admin já recusa quando a chave está vazia.
+
+    Para as dependências, rode `uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requisitos.txt` e depois `uvx pip-audit -r /tmp/requisitos.txt --no-deps --disable-pip`. A última coluna diz a versão que corrige. Troque o `jinja2==3.1.2` por `jinja2>=` essa versão.
+explicacao_pos: |
+  O CI agora barra a próxima chave que alguém escrever no código e a próxima dependência com aviso. Mas repare: a chave antiga continua no histórico do Git, e o `gitleaks git .` acha. Num projeto de verdade, o primeiro passo seria trocar a chave no painel, para a antiga parar de funcionar.
+
+  No GitHub, ligue também o Dependabot e o secret scanning nos repositórios da Comp: eles avisam sozinhos, sem esperar o próximo PR.

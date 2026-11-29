@@ -1,0 +1,27 @@
+id: nucleo.M18.D5
+titulo: A não vê o pedido de B
+tipo: repositorio
+dificuldade: dificil
+depende_de: [nucleo.M18.D3]
+repositorio_modelo: itajr-comp/trilha-seguranca-m18
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D5 dono do pedido
+enunciado: |
+  As rotas de `app/routers/pedidos.py` conferem quem está logado, mas não conferem se o pedido é dessa pessoa.
+
+  1. No seu repositório da loja (o do D4 serve), numa branch nova:
+     - corrija o GET, o PUT e o DELETE de `/pedidos/{pedido_id}` para que o pedido de outra pessoa responda 404, sem ser alterado nem apagado;
+     - escreva em `tests/test_dono.py` os testes de que `voce` não vê, não edita e não cancela o pedido da `bia`, e de que a lista de `voce` só tem os pedidos dele.
+  2. Rode `uv run python scripts/mutacao.py app/routers/pedidos.py tests/test_dono.py mutantes/d5` até ele dizer que os seus testes pegaram todos os bugs.
+  3. Abra o PR para a `main` do seu repositório.
+
+  O job confere duas coisas: os seus testes passam no seu código, e falham em seis versões com bug das rotas. Cole o link do PR quando o job `D5 dono do pedido` estiver verde.
+dica:
+  texto: |
+    Na correção, mude o `_buscar` para receber o usuário e responder 404 quando `pedido.dono_id != usuario.id`. Os três usam ele.
+
+    Nos testes, o `entrar(cliente, "bia")` do `conftest.py` faz o login da Bia. Dois dos mutantes respondem 404 mas alteram o pedido antes de conferir: depois do PUT e do DELETE de `voce`, peça o pedido 2 como a Bia e confira que ele continua igual.
+explicacao_pos: |
+  Este é o teste que mais vale a pena escrever num projeto da Comp: ele é curto, pega a falha número 1 do OWASP, e impede que ela volte quando alguém refatorar a rota daqui a seis meses.
+
+  Os mutantes que alteram antes de conferir mostram por que o teste não pode olhar só o status. Um 404 depois de apagar o pedido é tão grave quanto um 200.
