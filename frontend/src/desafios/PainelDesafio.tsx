@@ -12,7 +12,7 @@ import { Associar } from './Associar'
 import { CodigoMarcavel } from './Codigo'
 import { Ordenar } from './Ordenar'
 import { Repositorio, ResultadoRepositorio } from './Repositorio'
-import { EditorHtml } from './editor/EditorHtml'
+import { EditorCodigo } from './editor/EditorCodigo'
 import { lerCodigoSalvo, salvarCodigo } from './editor/codigoSalvo'
 import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
 
@@ -138,16 +138,18 @@ export function PainelDesafio({
       )}
 
       {d.tipo === 'editor_codigo' && (
-        <EditorHtml
+        <EditorCodigo
+          linguagem={d.linguagem}
           codigo={r.codigo}
           codigoInicial={d.codigo_inicial}
           testes={d.codigo_testes}
-          resultados={r.testado?.codigo === r.codigo ? r.testado.resultados : null}
+          pagina={d.pagina}
+          execucao={r.testado?.codigo === r.codigo ? r.testado.execucao : null}
           aoMudar={(codigo) => {
             mudar({ codigo })
             salvarCodigo(d.id, codigo)
           }}
-          aoTestar={(codigo, resultados) => mudar({ testado: { codigo, resultados } })}
+          aoTestar={(codigo, execucao) => mudar({ testado: { codigo, execucao } })}
         />
       )}
 

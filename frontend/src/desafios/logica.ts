@@ -1,5 +1,5 @@
 import type { Desafio, Verificacao } from '../lib/tipos'
-import type { ResultadoTeste } from './editor/rodarTestes'
+import type { Execucao } from './editor/rodarTestes'
 
 /** Mesmo formato que a API aceita (backend/app/github.py). */
 export const RE_LINK_PR = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+(?:[/?#].*)?$/
@@ -22,7 +22,7 @@ export interface Rascunho {
   valor: string
   codigo: string
   /** Os testes rodados por último, e em qual versão do código. */
-  testado: { codigo: string; resultados: ResultadoTeste[] } | null
+  testado: { codigo: string; execucao: Execucao } | null
 }
 
 export function rascunhoInicial(d: Desafio, codigoSalvo: string | null = null): Rascunho {
@@ -56,8 +56,9 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
       return RE_LINK_PR.test(r.url.trim()) ? { url: r.url.trim() } : null
     case 'editor_codigo':
       // Só envia quando os testes do código que está no editor agora passaram todos.
-      return r.testado?.codigo === r.codigo && r.testado.resultados.length && r.testado.resultados.every((t) => t.passou)
-        ? { codigo: r.codigo, resultados: r.testado.resultados }
+      if (r.testado?.codigo !== r.codigo) return null
+      return r.testado.execucao.resultados.length && r.testado.execucao.resultados.every((t) => t.passou)
+        ? { codigo: r.codigo, resultados: r.testado.execucao.resultados }
         : null
     case 'numerica': {
       const v = Number(r.valor.replace(',', '.'))

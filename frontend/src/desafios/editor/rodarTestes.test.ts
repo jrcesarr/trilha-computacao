@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { montarDocumento } from './rodarTestes'
 
 describe('montarDocumento', () => {
-  it('põe o código do bixo primeiro e os testes num script no fim, com o nonce', () => {
+  it('em html, põe o código do bixo primeiro (antes dele, o navegador sairia do modo padrão)', () => {
     const doc = montarDocumento('<main>oi</main>', "teste('a', () => {})", 'n-123')
     expect(doc.startsWith('<main>oi</main>')).toBe(true)
     expect(doc).toContain("teste('a', () => {})")
@@ -12,7 +12,22 @@ describe('montarDocumento', () => {
 
   it('um </script> dentro dos testes não fecha a tag antes da hora', () => {
     const doc = montarDocumento('', "const s = '</script>'", 'n')
-    expect(doc.match(/<\/script>/g)).toHaveLength(1)
+    // Dois scripts: o preparo e os testes. O do texto não conta.
+    expect(doc.match(/<\/script>/g)).toHaveLength(2)
     expect(doc).toContain("'<\\/script>'")
+  })
+
+  it('em js, roda o código do bixo num script próprio, dentro da página do desafio, e sabe em que linha ele começa', () => {
+    const pagina = '<!doctype html>\n<body>\n<ul id="lista"></ul>\n</body>'
+    const doc = montarDocumento('const a = 1\nfalhar()', "teste('a', () => {})", 'n', 'js', pagina)
+    expect(doc.startsWith(pagina)).toBe(true)
+    const linhas = doc.split('\n')
+    const inicio = linhas.indexOf('const a = 1') + 1 // contando a partir de 1, como o navegador
+    expect(doc).toContain(`const linhaDoCodigo = ${inicio}`)
+    expect(doc.indexOf('const a = 1')).toBeLessThan(doc.indexOf("teste('a'"))
+  })
+
+  it('em js sem página, usa uma página em branco', () => {
+    expect(montarDocumento('x', '', 'n', 'js').startsWith('<!doctype html>')).toBe(true)
   })
 })

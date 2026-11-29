@@ -1,0 +1,20 @@
+id: nucleo.M04.D3
+titulo: Filtrar as tarefas
+tipo: editor_codigo
+depende_de: [nucleo.M04.D1]
+linguagem: js
+inicial: D3-filtrar/inicial.js
+testes: D3-filtrar/testes.js
+enunciado: |
+  Escreva `filtrarPorStatus(tarefas, status)`, que devolve só as tarefas com aquele status, na mesma ordem.
+
+  Se nenhuma tiver o status, devolve um array vazio. O array recebido não pode mudar.
+dica:
+  texto: Veja como o `filter` escolhe itens de um array, num exemplo com livros.
+  arquivo: D3-filtrar/dica.js
+explicacao_pos: |
+  ```js
+  const filtrarPorStatus = (tarefas, status) => tarefas.filter((t) => t.status === status)
+  ```
+
+  O `filter` já devolve um array novo, vazio quando ninguém passa, e não mexe no original. É essa função que o filtro da lista de tarefas usa no exemplo do módulo.

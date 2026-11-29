@@ -1,0 +1,32 @@
+id: nucleo.M04.D5
+titulo: Adicionar na lista
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M04.D3]
+linguagem: js
+inicial: D5-lista/inicial.js
+testes: D5-lista/testes.js
+pagina: D5-lista/pagina.html
+enunciado: |
+  A página tem um campo, o botão **Adicionar** e uma lista vazia. Escreva o JavaScript que, no clique do botão, coloca o texto do campo como um item novo (`<li>`) no fim da lista e limpa o campo.
+
+  Se o campo estiver vazio (ou só com espaços), não adiciona nada. E o texto tem que aparecer exatamente como foi digitado, mesmo com `<` e `>`.
+dica:
+  texto: |
+    É o ciclo do módulo: um `addEventListener` no botão, e dentro dele você cria o elemento, põe o texto e coloca na lista. Veja o ciclo num contador.
+
+    Para ignorar só espaços, `texto.trim()` tira os espaços das pontas.
+  arquivo: D5-lista/dica.js
+explicacao_pos: |
+  ```js
+  botao.addEventListener('click', () => {
+    const texto = campo.value.trim()
+    if (!texto) return
+    const li = document.createElement('li')
+    li.textContent = texto
+    lista.append(li)
+    campo.value = ''
+  })
+  ```
+
+  O `textContent` mostra o que a pessoa digitou como texto. Com `innerHTML`, um `<script>` digitado viraria código rodando na página.
