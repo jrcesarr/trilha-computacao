@@ -23,6 +23,7 @@ CAMPOS_DE_GABARITO = {
     "linhas_obrigatorias",
     "minimo_linhas",
     "minimo_certos",
+    "minimo_corretas",
     "valor",
     "tolerancia",
     "nomes_testes",
@@ -96,6 +97,24 @@ def test_numerica_com_tolerancia():
     assert not corrigir("numerica", d, {"valor": 0.52}).correta
     with pytest.raises(RespostaInvalida):
         corrigir("numerica", d, {"valor": float("nan")})
+
+
+def test_multipla_com_minimo_de_corretas():
+    d = {
+        "tipo": "multipla_escolha",
+        "multiplas": True,
+        "corretas": ["a", "b", "c", "d"],
+        "minimo_corretas": 3,
+    }
+
+    def certa(*ids: str) -> bool:
+        return corrigir("multipla_escolha", d, {"escolhidas": list(ids)}).correta
+
+    assert certa("a", "b", "c")
+    assert certa("a", "b", "c", "d")
+    assert not certa("a", "b")  # poucas
+    assert not certa("a", "b", "c", "e")  # uma errada estraga
+    assert not certa("a", "a", "b")  # repetida não conta duas vezes
 
 
 @pytest.mark.parametrize("resposta", [None, {}, {"escolhidas": "b"}, {"escolhidas": ["b"], "extra": 1}])

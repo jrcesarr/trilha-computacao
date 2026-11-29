@@ -219,3 +219,10 @@ def test_simulador_terminal(copia):
 
     _editar_yaml(arq, cenario=[])
     assert _tem_erro(carregar(copia), "cenario")
+
+
+def test_minimo_corretas_so_com_multiplas(copia):
+    arq = copia / M01 / "desafios"
+    alvo = next(p for p in sorted(arq.glob("*.yaml")) if "multipla_escolha" in p.read_text(encoding="utf-8"))
+    _editar_yaml(alvo, minimo_corretas=1)
+    assert _tem_erro(carregar(copia), "minimo_corretas só vale com multiplas")

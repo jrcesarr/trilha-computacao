@@ -116,6 +116,22 @@ class MultiplaEscolhaCampos(Base):
 
 class MultiplaEscolha(DesafioBase, MultiplaEscolhaCampos):
     tipo: Literal["multipla_escolha"]
+    minimo_corretas: Annotated[int, Field(ge=1)] | None = Field(
+        default=None,
+        description=(
+            "Com multiplas: quantas das corretas bastam (ex.: 3 de 5). Marcar uma errada nunca vale."
+            " Sem isto, todas as corretas."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _minimo_com_multiplas(self) -> MultiplaEscolha:
+        if self.minimo_corretas is not None:
+            if not self.multiplas:
+                raise ValueError("minimo_corretas só vale com multiplas: true")
+            if self.minimo_corretas > len(self.corretas):
+                raise ValueError("minimo_corretas é maior que o número de corretas")
+        return self
 
 
 class Bloco(Base):
