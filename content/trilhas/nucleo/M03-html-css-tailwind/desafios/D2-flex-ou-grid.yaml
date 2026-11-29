@@ -1,0 +1,27 @@
+id: nucleo.M03.D2
+titulo: Flexbox ou grid?
+tipo: multipla_escolha
+depende_de: [nucleo.M03.D1]
+enunciado: |
+  Você vai montar a vitrine de produtos abaixo. Os cards precisam ficar alinhados tanto nas linhas quanto nas colunas, mesmo com textos de tamanhos diferentes.
+
+  ```
+  +--------+  +--------+  +--------+
+  | card 1 |  | card 2 |  | card 3 |
+  +--------+  +--------+  +--------+
+  +--------+  +--------+  +--------+
+  | card 4 |  | card 5 |  | card 6 |
+  +--------+  +--------+  +--------+
+  ```
+
+  O que usar no elemento que contém os cards?
+alternativas:
+  - {id: a, texto: "display: flex, porque são vários itens lado a lado"}
+  - {id: b, texto: "display: grid com grid-template-columns: repeat(3, 1fr)"}
+  - {id: c, texto: "Uma tabela (<table>), porque são linhas e colunas"}
+  - {id: d, texto: "position: absolute em cada card, com top e left"}
+corretas: [b]
+explicacao_pos: |
+  São duas dimensões ao mesmo tempo (linhas e colunas), que é o caso do grid. O flexbox arruma uma direção só; com quebra de linha, cada linha se ajusta sozinha e as colunas não ficam alinhadas.
+
+  `<table>` é para dados em tabela, não para layout. E `position: absolute` quebra no primeiro texto mais longo ou na primeira tela de outro tamanho.

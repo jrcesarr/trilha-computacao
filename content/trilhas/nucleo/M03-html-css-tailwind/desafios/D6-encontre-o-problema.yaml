@@ -1,0 +1,25 @@
+id: nucleo.M03.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M03.D1]
+enunciado: Este formulário parece certo na tela, mas tem dois problemas que excluem parte das pessoas. Marque as duas linhas e escolha o motivo.
+linguagem: html
+codigo: |
+  <form class="grid gap-3">
+    <p>E-mail</p>
+    <input type="email" name="email" />
+    <div class="botao" onclick="enviar()">Enviar</div>
+  </form>
+linhas_corretas: [2, 4]
+motivo:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "O botão é uma div: não recebe foco com Tab nem funciona com Enter"}
+    - {id: b, texto: "O campo não tem label, então o leitor de tela não diz o que é para digitar"}
+    - {id: c, texto: "Falta o atributo required, então o formulário não é seguro"}
+    - {id: d, texto: "O type=\"email\" deveria ser type=\"text\""}
+  corretas: [a, b]
+explicacao_pos: |
+  Quem usa só o teclado nunca chega na `div`, e quem usa leitor de tela ouve "campo de edição" sem saber de quê. O certo é `<label for="email">E-mail</label>` ligado ao `<input id="email">`, e `<button type="submit">`.
+
+  O `required` ajuda quem preenche, mas não é segurança: qualquer um apaga pelo DevTools. A validação de verdade fica no back.
