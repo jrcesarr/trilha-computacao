@@ -81,8 +81,8 @@ Se algum comando der "command not found" logo depois de instalar, feche e abra o
 Uma [[variavel-de-ambiente]] é um valor que fica fora do código e que o programa lê quando roda. É onde ficam senhas, chaves de API e endereços que mudam entre a sua máquina e o servidor.
 
 ```bash
-export NOME=Ana      # cria a variável nesta janela do terminal
-echo $NOME           # mostra o valor: Ana
+export NOME=Ana   # cria a variável (só nesta janela)
+echo $NOME        # mostra: Ana
 ```
 
 Nos projetos, as variáveis ficam num arquivo [[env]] na raiz, uma por linha:
