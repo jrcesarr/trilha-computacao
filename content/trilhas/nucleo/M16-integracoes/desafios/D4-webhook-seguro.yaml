@@ -1,0 +1,25 @@
+id: nucleo.M16.D4
+titulo: Um webhook que não se deixa enganar
+tipo: repositorio
+dificuldade: dificil
+depende_de: [nucleo.M16.D3]
+repositorio_modelo: itajr-comp/trilha-integracoes-m16
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D4 webhook
+enunciado: |
+  A rota `POST /webhooks/pagamento` da loja acredita em qualquer um, e processa o mesmo evento de novo a cada entrega.
+
+  1. Em `github.com/itajr-comp/trilha-integracoes-m16`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Numa branch, mude `app/routers/webhook.py` para:
+     - conferir a assinatura do cabeçalho `X-Assinatura`, um HMAC-SHA256 do corpo com o `WEBHOOK_SEGREDO`, e responder 401 se faltar ou não bater;
+     - processar cada evento uma vez só, gravando o id dele na tabela `eventos_processados`, e responder 200 ao repetido.
+  3. Rode `uv run pytest tests/test_webhook.py` até passar, e abra o PR para a `main` do seu repositório.
+
+  Cole aqui o link do PR quando o job `D4 webhook` do CI estiver verde.
+dica:
+  texto: |
+    Leia o corpo com `await request.body()`, que devolve os bytes exatos, calcule a assinatura com `hmac.new(segredo, corpo, hashlib.sha256).hexdigest()` e compare com `hmac.compare_digest`. Só depois transforme o corpo em JSON, com `json.loads`.
+
+    Para o repetido, siga a seção Idempotência: grave o `EventoProcessado` e chame `db.flush()` dentro de um `try`. Se vier `IntegrityError`, faça `db.rollback()` e responda sem processar.
+explicacao_pos: |
+  Agora um `curl` com um JSON qualquer não marca pedido nenhum como pago, e o serviço pode reenviar quantas vezes quiser. Essa é a rota de webhook que vai para qualquer projeto com pagamento da Comp.

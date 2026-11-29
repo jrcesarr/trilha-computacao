@@ -1,0 +1,30 @@
+id: nucleo.M16.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M16.D3]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta? Marque todas.
+pergunta: Como recebo o webhook do Mercado Pago no FastAPI?
+resposta_ia: |
+  É simples. Crie a rota e marque o pedido como pago:
+
+  @app.post("/webhooks/mercadopago")
+  async def webhook(request: Request, db: Sessao):
+      evento = await request.json()
+      if evento["action"] == "payment.updated":
+          pedido = buscar_pedido(db, evento)
+          pedido.status = "pago"
+          db.commit()
+          enviar_email_confirmacao(pedido)
+      return {"ok": True}
+analise:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "Não confere a assinatura: qualquer um manda um JSON parecido para essa rota e marca um pedido como pago"}
+    - {id: b, texto: "Não confere se o evento já foi processado: o webhook repetido manda o e-mail de novo"}
+    - {id: c, texto: "Webhook precisa ser GET, e não POST"}
+    - {id: d, texto: "A rota precisa responder 500 para o Mercado Pago saber que recebeu"}
+  corretas: [a, b]
+explicacao_pos: |
+  Os dois problemas são os do módulo. Falta conferir a assinatura do cabeçalho `x-signature` com o segredo do webhook, e de preferência consultar o pagamento na API do Mercado Pago pelo id. E falta gravar o id do evento numa tabela com `UNIQUE`, para processar cada um uma vez só.
+
+  Tem ainda um terceiro, mais sutil: "pagamento atualizado" não quer dizer "aprovado". O status que vale é o que a API devolve na consulta.

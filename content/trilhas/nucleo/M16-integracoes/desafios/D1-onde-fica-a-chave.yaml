@@ -1,0 +1,14 @@
+id: nucleo.M16.D1
+titulo: Onde fica a chave?
+tipo: multipla_escolha
+enunciado: O site precisa mandar um e-mail de confirmação por um serviço de e-mail, que dá uma chave de API. Qual desenho está certo?
+alternativas:
+  - {id: a, texto: "O front chama o serviço de e-mail direto, com a chave numa variável VITE_EMAIL_CHAVE do .env do front"}
+  - {id: b, texto: "O front chama a sua API, e a sua API chama o serviço de e-mail com a chave que está no .env do servidor"}
+  - {id: c, texto: "A chave fica escrita no config.py do back, que vai para o Git, e o back chama o serviço"}
+  - {id: d, texto: "Ao abrir a página, o front pede a chave à sua API, guarda na memória e chama o serviço direto"}
+corretas: [b]
+explicacao_pos: |
+  Tudo o que chega no navegador, qualquer um lê no DevTools: as variáveis `VITE_` vão escritas no `.js` do build, e uma chave pedida à API aparece na aba Network. Com ela, qualquer um manda e-mails na sua conta.
+
+  No back, a chave também não pode estar no código: no Git, ela fica no histórico para sempre. O lugar dela é a variável de ambiente do servidor.
