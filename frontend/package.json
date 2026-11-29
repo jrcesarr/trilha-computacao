@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "npm run runtime && vite",
+    "build": "npm run runtime && tsc -b && vite build",
+    "runtime": "vite build --config vite.runtime.config.ts --logLevel warn",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
@@ -25,7 +26,8 @@
     "react-markdown": "^10.1.0",
     "react-router": "^8.5.3",
     "remark-directive": "^4.0.0",
-    "remark-gfm": "^4.0.1"
+    "remark-gfm": "^4.0.1",
+    "typescript-navegador": "npm:typescript@^6.0.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

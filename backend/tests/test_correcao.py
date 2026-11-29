@@ -139,6 +139,7 @@ def test_visao_publica_do_editor():
         visao_publica(EDITOR | {"linguagem": "js", "codigo_pagina": "<ul></ul>"}, "u1:d")["pagina"]
         == "<ul></ul>"
     )
+    assert visao_publica(EDITOR | {"linguagem": "ts"}, "u1:d")["suportado"]
     assert not visao_publica(EDITOR | {"linguagem": "python"}, "u1:d")["suportado"]
 
 

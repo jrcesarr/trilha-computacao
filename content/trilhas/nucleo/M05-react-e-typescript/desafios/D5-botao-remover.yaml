@@ -1,0 +1,33 @@
+id: nucleo.M05.D5
+titulo: O botão Remover
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M05.D3]
+linguagem: ts
+inicial: D5-remover/inicial.tsx
+testes: D5-remover/testes.tsx
+enunciado: |
+  Coloque um botão **Remover** em cada item da lista. O clique tira aquele item da tela.
+
+  A regra do React: nunca altere o array que está no estado (nada de `splice` ou `push` nele). Crie um array novo e passe para o `setItens`.
+dica:
+  texto: |
+    `filter` devolve um array novo só com os itens que passam no teste. Veja como um exemplo parecido troca um item sem alterar o estado.
+  arquivo: D5-remover/dica.tsx
+explicacao_pos: |
+  ```tsx
+  function remover(id: number) {
+    setItens((anteriores) =>
+      anteriores.filter((item) => item.id !== id),
+    )
+  }
+
+  <button
+    type="button"
+    onClick={() => remover(item.id)}
+  >
+    Remover
+  </button>
+  ```
+
+  Com `splice`, o array continua sendo o mesmo objeto. O React compara o valor novo com o antigo, vê que é o mesmo, e não atualiza a tela. E, de quebra, você alterou o array de quem passou as props.

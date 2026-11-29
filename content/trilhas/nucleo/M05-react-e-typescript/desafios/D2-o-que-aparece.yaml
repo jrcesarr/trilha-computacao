@@ -1,0 +1,32 @@
+id: nucleo.M05.D2
+titulo: O que aparece na tela?
+tipo: associar
+direita_repete: true
+depende_de: [nucleo.M05.D1]
+enunciado: |
+  O componente abaixo começa mostrando `0 e 0`. O que a tela mostra depois de cada clique, na ordem?
+
+  ```tsx
+  function Contador() {
+    const [n, setN] = useState(0)
+    let m = 0
+    return (
+      <div>
+        <p>{n} e {m}</p>
+        <button onClick={() => setN(n + 1)}>A</button>
+        <button onClick={() => { m += 1 }}>B</button>
+        <button onClick={() => setN(0)}>C</button>
+      </div>
+    )
+  }
+  ```
+pares:
+  - {esquerda: "1. Clicou em A", direita: "1 e 0"}
+  - {esquerda: "2. Clicou em A de novo", direita: "2 e 0"}
+  - {esquerda: "3. Clicou em B", direita: "2 e 0"}
+  - {esquerda: "4. Clicou em A", direita: "3 e 0"}
+  - {esquerda: "5. Clicou em C", direita: "0 e 0"}
+explicacao_pos: |
+  Só o `setN` avisa o React que algo mudou, e aí ele chama `Contador()` de novo para desenhar a tela.
+
+  O `m` é uma variável comum: o clique em B muda o `m`, mas ninguém avisa o React, então a tela não muda. E, na próxima vez que o componente roda (clique em A), `let m = 0` cria o `m` de novo, zerado. Por isso o `m` nunca aparece diferente de 0. Tudo o que muda e aparece na tela é estado.

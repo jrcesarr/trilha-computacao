@@ -1,0 +1,13 @@
+id: nucleo.M05.D8
+titulo: Onde fica o estado dos favoritos?
+tipo: multipla_escolha
+depende_de: [nucleo.M05.D5]
+enunciado: Um colega quer guardar o estado de favorito dentro de cada `CartaoItem`, com um `useState` no próprio cartão. Quando isso funciona, e quando dá problema?
+alternativas:
+  - {id: a, texto: "Nunca funciona: estado só pode ficar no App"}
+  - {id: b, texto: "Funciona enquanto só o cartão precisa saber. Dá problema quando outra parte da tela também precisa, como o contador de favoritos no topo: aí o estado sobe para o pai"}
+  - {id: c, texto: "Sempre funciona, porque cada cartão é independente"}
+  - {id: d, texto: "Funciona, mas deixa a página lenta, porque cada useState é uma requisição"}
+corretas: [b]
+explicacao_pos: |
+  Estado fica no componente mais baixo que precisa dele. Se só o cartão usa, é dele. No catálogo do Entregável 1, o contador do topo também precisa saber quantos são favoritos, e o pai não consegue ler o estado de dentro dos filhos. Então o estado sobe para o `Catalogo`, que passa `favorito` e `aoFavoritar` para cada cartão.
