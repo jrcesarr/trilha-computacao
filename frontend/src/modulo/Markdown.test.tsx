@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import type { Termo } from '../lib/tipos'
 import { Markdown } from './Markdown'
-import { trocarTermos } from './markdown'
+import { trocarTermos } from './textoDoModulo'
 
 const PATH: Termo = {
   id: 'path',
