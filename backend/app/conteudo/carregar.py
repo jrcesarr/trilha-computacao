@@ -155,6 +155,14 @@ def _carregar_modulo(pasta: Path, trilha: Trilha, c: Conteudo) -> None:
             _carregar_desafio(arq_d, modulo, c)
 
 
+RE_TESTE = re.compile(r"""^\s*teste\(\s*(['"])(.+?)\1""", re.MULTILINE)
+
+
+def nomes_dos_testes(codigo: str) -> list[str]:
+    """Os nomes em `teste('nome', ...)`, na ordem. O servidor exige um resultado aprovado para cada um."""
+    return [m.group(2) for m in RE_TESTE.finditer(codigo)]
+
+
 def _carregar_desafio(arq: Path, modulo: Modulo, c: Conteudo) -> None:
     dados = _ler_yaml(arq, c)
     if dados is None:
@@ -179,6 +187,12 @@ def _carregar_desafio(arq: Path, modulo: Modulo, c: Conteudo) -> None:
     for rel in citados:
         if not (pasta_d / rel).is_file():
             c.erros.append(f"{arq}: arquivo citado não existe: {rel}")
+    if isinstance(d, EditorCodigo) and (pasta_d / d.testes).is_file():
+        nomes = nomes_dos_testes((pasta_d / d.testes).read_text(encoding="utf-8"))
+        if not nomes:
+            c.erros.append(f"{arq}: {d.testes} não tem nenhum teste('nome', ...)")
+        elif len(nomes) != len(set(nomes)):
+            c.erros.append(f"{arq}: {d.testes} tem testes com o mesmo nome")
 
     modulo.desafios.append(d)
 

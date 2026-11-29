@@ -1,0 +1,22 @@
+id: nucleo.M03.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M03.D4]
+enunciado: Uma IA respondeu ao pedido abaixo. Marque tudo o que está errado no menu que ela fez.
+pergunta: Faz um menu responsivo com Tailwind.
+resposta_ia: |
+  <nav class="hidden gap-6 p-4">
+    <div class="font-bold">Início</div>
+    <div class="font-bold">Projetos</div>
+    <div class="font-bold">Contato</div>
+  </nav>
+analise:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "O menu nunca aparece: tem hidden e nenhum md:flex para mostrar no desktop"}
+    - {id: b, texto: "Os itens são div, não links: não levam a lugar nenhum e não recebem foco"}
+    - {id: c, texto: "Falta o prefixo sm: em todas as classes"}
+    - {id: d, texto: "nav não pode ter padding"}
+  corretas: [a, b]
+explicacao_pos: |
+  `hidden` esconde em todas as larguras. O padrão é `hidden md:flex`: escondido no celular (onde entra um botão de menu) e em linha a partir de 768px. E cada item precisa ser `<a href="...">`, que funciona com teclado e leitor de tela.

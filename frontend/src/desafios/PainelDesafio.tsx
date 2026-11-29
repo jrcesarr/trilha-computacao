@@ -12,6 +12,8 @@ import { Associar } from './Associar'
 import { CodigoMarcavel } from './Codigo'
 import { Ordenar } from './Ordenar'
 import { Repositorio, ResultadoRepositorio } from './Repositorio'
+import { EditorHtml } from './editor/EditorHtml'
+import { lerCodigoSalvo, salvarCodigo } from './editor/codigoSalvo'
 import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
 
 function mensagemDeErro(e: unknown, tipo: Desafio['tipo']): string {
@@ -37,7 +39,7 @@ export function PainelDesafio({
   abrirDica: (desafioId: string) => Promise<TDica>
   aoCorrigir: (r: TentativaResultado) => void
 }) {
-  const [r, setR] = useState<Rascunho>(() => rascunhoInicial(d))
+  const [r, setR] = useState<Rascunho>(() => rascunhoInicial(d, d.tipo === 'editor_codigo' ? lerCodigoSalvo(d.id) : null))
   const mudar = (parte: Partial<Rascunho>) => setR((atual) => ({ ...atual, ...parte }))
   const tentativa = useMutation({
     mutationFn: (resposta: unknown) => enviar(d.id, resposta),
@@ -135,6 +137,20 @@ export function PainelDesafio({
         <Repositorio modelo={d.repositorio_modelo} verificacoes={d.verificacoes} url={r.url} aoMudar={(url) => mudar({ url })} />
       )}
 
+      {d.tipo === 'editor_codigo' && (
+        <EditorHtml
+          codigo={r.codigo}
+          codigoInicial={d.codigo_inicial}
+          testes={d.codigo_testes}
+          resultados={r.testado?.codigo === r.codigo ? r.testado.resultados : null}
+          aoMudar={(codigo) => {
+            mudar({ codigo })
+            salvarCodigo(d.id, codigo)
+          }}
+          aoTestar={(codigo, resultados) => mudar({ testado: { codigo, resultados } })}
+        />
+      )}
+
       {d.tem_dica && <Dica desafioId={d.id} termos={termos} abrir={abrirDica} />}
 
       {!d.suportado ? (
@@ -160,6 +176,11 @@ export function PainelDesafio({
               {d.tipo === 'repositorio' ? (
                 <>
                   Ainda falta uma parte. Ajuste o PR e envie o link de novo.
+                  <ResultadoRepositorio partes={resultado.partes} />
+                </>
+              ) : d.tipo === 'editor_codigo' ? (
+                <>
+                  Ainda não. Algum teste não passou.
                   <ResultadoRepositorio partes={resultado.partes} />
                 </>
               ) : (

@@ -5,6 +5,13 @@ import type { Desafio, TentativaResultado } from '../lib/tipos'
 import { renderizar } from '../testes/renderizar'
 import { PainelDesafio } from './PainelDesafio'
 
+vi.mock('./editor/rodarTestes', () => ({
+  rodarTestes: vi.fn().mockResolvedValue([
+    { nome: 'Fica no meio', passou: true },
+    { nome: 'Continua no meio', passou: true },
+  ]),
+}))
+
 const comum = {
   titulo: 'Um desafio',
   obrigatorio: true,
@@ -159,8 +166,58 @@ describe('PainelDesafio', () => {
   })
 
   it('tipo ainda não suportado avisa e não tem botão', () => {
-    montar({ ...comum, id: 'd', tipo: 'editor_codigo', suportado: false })
+    montar({ ...comum, id: 'd', tipo: 'simulador_terminal', suportado: false })
     expect(screen.getByText(/chega numa próxima versão/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Enviar resposta' })).toBeNull()
+  })
+
+  it('editor: roda os testes, mostra o resultado e só deixa enviar quando passam', async () => {
+    localStorage.clear()
+    const { enviar } = montar({
+      ...comum,
+      id: 'nucleo.M03.D3',
+      tipo: 'editor_codigo',
+      linguagem: 'html',
+      codigo_inicial: '<main></main>',
+      codigo_testes: "teste('Fica no meio', () => {})",
+    })
+    const campo = screen.getByRole('textbox', { name: /Seu código/ })
+    expect(campo).toHaveValue('<main></main>')
+    const enviarBotao = screen.getByRole('button', { name: 'Enviar resposta' })
+    expect(enviarBotao).toBeDisabled()
+
+    await userEvent.click(screen.getByRole('button', { name: /Rodar testes/ }))
+    const lista = await screen.findByRole('list', { name: 'Resultado dos testes' })
+    expect(lista).toHaveTextContent('Continua no meio')
+    expect(enviarBotao).toBeEnabled()
+
+    await userEvent.click(enviarBotao)
+    expect(enviar).toHaveBeenCalledWith('nucleo.M03.D3', {
+      codigo: '<main></main>',
+      resultados: [
+        { nome: 'Fica no meio', passou: true },
+        { nome: 'Continua no meio', passou: true },
+      ],
+    })
+  })
+
+  it('editor: mudar o código depois dos testes pede para rodar de novo, e o código fica salvo', async () => {
+    localStorage.clear()
+    montar({
+      ...comum,
+      id: 'nucleo.M03.D3',
+      tipo: 'editor_codigo',
+      linguagem: 'html',
+      codigo_inicial: '<main></main>',
+      codigo_testes: '',
+    })
+    await userEvent.click(screen.getByRole('button', { name: /Rodar testes/ }))
+    await screen.findByRole('list', { name: 'Resultado dos testes' })
+    const campo = screen.getByRole('textbox', { name: /Seu código/ })
+    await userEvent.type(campo, '{Tab}x')
+    expect(campo).toHaveValue('<main></main>  x')
+    expect(screen.queryByRole('list', { name: 'Resultado dos testes' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Enviar resposta' })).toBeDisabled()
+    expect(localStorage.getItem('trilha:codigo:nucleo.M03.D3')).toBe('<main></main>  x')
   })
 })

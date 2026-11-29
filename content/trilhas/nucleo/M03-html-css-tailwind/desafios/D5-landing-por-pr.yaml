@@ -1,0 +1,24 @@
+id: nucleo.M03.D5
+titulo: A landing page, entregue por PR
+tipo: repositorio
+dificuldade: dificil
+depende_de: [nucleo.M03.D4]
+repositorio_modelo: itajr-comp/trilha-landing-m3
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, aprovado_por_monitor]
+enunciado: |
+  Recrie a página de referência com HTML e Tailwind. As imagens dela, no celular e no desktop, estão na pasta `referencia/` do repositório.
+
+  1. Em `github.com/itajr-comp/trilha-landing-m3`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Crie a branch `feat/landing` e monte a página no `index.html`, que já carrega o Tailwind.
+  3. Abra o PR para a `main` do seu repositório, com o quê, por quê e como testar, e um print da página no celular e no desktop.
+  4. Peça o review do seu monitor, adicionando o usuário dele em **Reviewers**.
+
+  O monitor confere a semântica (as tags certas, `label` nos campos, `alt` na imagem), se a página funciona no celular e no desktop, e a descrição do PR. Quando ele aprovar, cole o link do PR aqui.
+dica:
+  texto: |
+    Comece pela estrutura, sem nenhuma classe: `header` com `nav`, `main` com as `section`, `footer`. Depois o celular, e só no fim os `md:` para o desktop.
+
+    Para conferir no celular, use o modo de dispositivo do DevTools. Para conferir a semântica, navegue pela página só com o Tab: todo link e botão precisa receber foco.
+  arquivo: D5-landing/dica-estrutura.html
+explicacao_pos: |
+  Essa página é a base do Entregável 1: na próxima semana, você vai transformar a seção de destaques num catálogo de verdade, com busca e filtro.
