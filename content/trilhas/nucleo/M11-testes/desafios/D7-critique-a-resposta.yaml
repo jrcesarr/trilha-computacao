@@ -1,0 +1,30 @@
+id: nucleo.M11.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M11.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Escreve testes para a minha função dividir(a, b).
+resposta_ia: |
+  Aqui estão os testes:
+
+  def test_dividir_inteiros():
+      assert dividir(10, 2) == 5
+
+  def test_dividir_com_resto():
+      assert dividir(7, 2) == 3.5
+
+  def test_dividir_numeros_grandes():
+      assert dividir(1_000_000, 4) == 250_000
+
+  Com esses testes, sua função está coberta.
+analise:
+  alternativas:
+    - {id: a, texto: "Os três testes são do caminho feliz, com números positivos. Falta o caso de borda mais óbvio, b = 0, e números negativos"}
+    - {id: b, texto: "Faltou um teste com dividir(10, 2) repetido, para garantir"}
+    - {id: c, texto: "Testes de divisão precisam usar mock"}
+    - {id: d, texto: "Está certo: os três testes cobrem todas as linhas da função"}
+  corretas: [a]
+explicacao_pos: |
+  O que acontece com `dividir(1, 0)`? Ninguém sabe, porque nenhum teste diz. Pode ser `ZeroDivisionError`, um `ValueError` da própria função, ou `None`: o teste é o lugar de decidir e registrar isso.
+
+  E "sua função está coberta" é a confusão da cobertura: as linhas rodaram, mas o comportamento que mais quebra não foi testado.

@@ -1,0 +1,24 @@
+id: nucleo.M11.D4
+titulo: Testes da rota que apaga
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M11.D3]
+repositorio_modelo: itajr-comp/trilha-testes-m11
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D4 testes do DELETE
+enunciado: |
+  No mesmo repositório do D3, com a `main` atualizada:
+
+  1. Crie a branch `test/apagar-item`.
+  2. Em `tests/test_apagar_item.py`, escreva os testes do `DELETE /itens/{id}`: 401 sem login, 403 para quem não é o dono, e 204 quando o dono apaga. Use o `criar_item` e o `cabecalho` que já estão lá.
+  3. Confira com o comando do `README.md`. Os seus testes precisam pegar três versões da rota com bug.
+  4. Faça o commit e abra o PR.
+
+  Quando o job **D4 testes do DELETE** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Não confira só o status. Depois do 403, o item ainda existe? Depois do 204, ele sumiu? Um `cliente.get(f"/itens/{id}")` responde as duas perguntas.
+explicacao_pos: |
+  Um dos bugs era uma rota que respondia 204 e não apagava nada. Só um teste que confere o efeito, e não só o status, pega esse.
+
+  E o teste do 403 é o teste de segurança da rota. Com ele no CI, ninguém tira a conferência do dono sem o PR ficar vermelho.
