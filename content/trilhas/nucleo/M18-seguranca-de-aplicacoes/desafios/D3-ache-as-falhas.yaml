@@ -1,0 +1,49 @@
+id: nucleo.M18.D3
+titulo: Ache as falhas da loja
+tipo: codigo_verificacao
+dificuldade: dificil
+depende_de: [nucleo.M18.D2]
+exercicio: seguranca
+falhas:
+  - {id: idor, nome: "Autorização quebrada nos pedidos"}
+  - {id: injecao_sql, nome: "Injeção de SQL na busca"}
+  - {id: xss, nome: "XSS nos comentários"}
+  - {id: segredo_no_codigo, nome: "Chave do admin no código"}
+  - {id: dependencia, nome: "Dependência com aviso de segurança"}
+  - {id: forca_bruta, nome: "Login sem rate limit"}
+minimo_certos: 4
+enunciado: |
+  A loja do M18 é uma API pequena com seis falhas de segurança plantadas. Cada falha explorada mostra um código do D3, que é só seu. Ache pelo menos 4 das 6.
+
+  Leia o código como um atacante leria: procurando a falha, e não a palavra "código". Dá para pegar os códigos sem achar falha nenhuma, e o site não tem como saber. Não faça isso: o que vale aqui é treinar o olho.
+como_obter: |
+  1. Clone o repositório `github.com/itajr-comp/trilha-seguranca-m18` e, dentro da pasta, crie o `.env`:
+
+     ```bash
+     cp .env.example .env
+     ```
+
+  2. No `.env`, preencha:
+
+     ```
+     GITHUB={github}
+     API_TRILHA={api}
+     ```
+
+  3. Suba o app e abra `http://localhost:8018/docs`:
+
+     ```bash
+     uv run --env-file .env uvicorn app.main:app --port 8018
+     ```
+
+  4. Entre com o usuário `voce` e o PIN `2468`. O README tem as pistas de onde olhar.
+  5. Cole aqui os códigos que achar, um por linha.
+dica:
+  texto: |
+    Comece pelas mais fáceis. Logado como `voce`, peça um pedido que não é seu, como o `2`. Na busca de produtos, tente um texto com aspas simples, como `x' OR 1=1 --`. Depois, leia `app/config.py` e o `AVISOS.md`.
+
+    Para o login da `bia`, o PIN tem 4 dígitos e o login deixa tentar à vontade: um `for` de 1000 a 9999 num script com `httpx` resolve.
+explicacao_pos: |
+  As seis falhas desta loja são as mais comuns em projetos de verdade, e nenhuma precisou de ferramenta de hacker: um navegador, o `curl` e um script de cinco linhas bastaram.
+
+  A correção de cada uma está no exemplo comentado do módulo. A do segredo e a da dependência são o D4, e a dos pedidos é o D5.

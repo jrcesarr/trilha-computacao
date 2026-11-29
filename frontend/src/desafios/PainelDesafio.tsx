@@ -32,6 +32,13 @@ function mensagemDeErro(e: unknown, tipo: Desafio['tipo']): string {
   return 'Não deu para enviar. Tente de novo em instantes.'
 }
 
+/** Só as falhas achadas aparecem: as que faltam são o que o bixo ainda tem que procurar. */
+function achadasTexto(achadas: number, minimo: number): string {
+  if (!achadas) return `Nenhum desses códigos é seu. Ache pelo menos ${minimo} falhas.`
+  const falta = minimo - achadas
+  return `Você achou ${achadas === 1 ? '1 falha' : `${achadas} falhas`}. Falta${falta === 1 ? '' : 'm'} ${falta} para chegar a ${minimo}.`
+}
+
 export function PainelDesafio({
   desafio: d,
   termos,
@@ -150,7 +157,14 @@ export function PainelDesafio({
       )}
 
       {d.tipo === 'codigo_verificacao' && (
-        <CodigoVerificacao comoObter={d.como_obter} termos={termos} codigo={r.valor} aoMudar={(valor) => mudar({ valor })} />
+        <CodigoVerificacao
+          comoObter={d.como_obter}
+          termos={termos}
+          quantos={d.quantos_codigos}
+          minimo={d.minimo_codigos}
+          codigo={r.valor}
+          aoMudar={(valor) => mudar({ valor })}
+        />
       )}
 
       {d.tipo === 'simulador_terminal' && (
@@ -198,6 +212,11 @@ export function PainelDesafio({
               {d.tipo === 'repositorio' ? (
                 <>
                   Ainda falta uma parte. Ajuste o PR e envie o link de novo.
+                  <ResultadoRepositorio partes={resultado.partes} />
+                </>
+              ) : d.tipo === 'codigo_verificacao' && d.quantos_codigos > 1 ? (
+                <>
+                  {achadasTexto(Object.keys(resultado.partes).length, d.minimo_codigos)}
                   <ResultadoRepositorio partes={resultado.partes} />
                 </>
               ) : d.tipo === 'editor_codigo' ? (

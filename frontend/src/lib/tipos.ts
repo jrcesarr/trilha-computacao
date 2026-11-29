@@ -79,6 +79,9 @@ export type Desafio =
       tipo: 'codigo_verificacao'
       /** Markdown com o passo a passo. {api} e {github} são trocados na tela. */
       como_obter: string
+      /** Quantos códigos o exercício esconde (1 na maioria) e quantos bastam. */
+      quantos_codigos: number
+      minimo_codigos: number
     })
   | (DesafioComum & { tipo: 'simulador_terminal'; cenario: PassoTerminal[] })
 

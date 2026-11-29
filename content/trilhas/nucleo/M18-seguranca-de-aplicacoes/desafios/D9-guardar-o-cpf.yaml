@@ -1,0 +1,15 @@
+id: nucleo.M18.D9
+titulo: Guardar o CPF de todo mundo?
+tipo: multipla_escolha
+depende_de: [nucleo.M18.D8]
+enunciado: O cliente pede para guardar o CPF de todos os usuários do app de agendamento, "porque pode ser útil um dia". O que você responde?
+alternativas:
+  - {id: a, texto: "Guardar, já que o cliente pediu, e criptografar a coluna do CPF no banco"}
+  - {id: b, texto: "Perguntar para que o CPF vai ser usado. Se não houver um uso concreto hoje, como emitir nota fiscal, não coletar; se houver, coletar só de quem precisa, proteger o acesso e dizer na política de privacidade por quê"}
+  - {id: c, texto: "Guardar, mas só mostrar os três primeiros dígitos na tela"}
+  - {id: d, texto: "Guardar e pedir no cadastro que a pessoa marque \"aceito os termos\", o que resolve a LGPD"}
+corretas: [b]
+explicacao_pos: |
+  A LGPD pede que cada dado pessoal tenha uma finalidade, e "pode ser útil um dia" não é uma. Dado que você não coletou não vaza, não precisa ser protegido e não entra num pedido de exclusão.
+
+  Criptografar e mascarar na tela são boas práticas para um dado que precisa existir, mas não justificam coletar. E um "aceito os termos" genérico não serve de consentimento para tudo. Na conversa com o cliente, a pergunta "para quê?" quase sempre resolve: ou aparece um uso real, ou o campo some.

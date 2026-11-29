@@ -53,6 +53,8 @@ describe('PainelDesafio', () => {
       id: 'nucleo.M07.D5',
       tipo: 'codigo_verificacao',
       como_obter: '```bash\ncurl -i "{api}/exercicios/http?github={github}"\n```',
+      quantos_codigos: 1,
+      minimo_codigos: 1,
     })
     expect(await screen.findByText('curl -i "https://api.trilha.test/exercicios/http?github=ana"')).toBeInTheDocument()
     const enviarBotao = screen.getByRole('button', { name: 'Enviar resposta' })
@@ -60,6 +62,26 @@ describe('PainelDesafio', () => {
     await userEvent.type(screen.getByLabelText('O código que você recebeu'), ' abcd-efgh ')
     await userEvent.click(enviarBotao)
     expect(enviar).toHaveBeenCalledWith('nucleo.M07.D5', { codigo: 'abcd-efgh' })
+  })
+
+  it('vários códigos: envia cada um uma vez e diz quantas falhas achou, sem listar as que faltam', async () => {
+    const { enviar } = montar(
+      {
+        ...comum,
+        id: 'nucleo.M18.D3',
+        tipo: 'codigo_verificacao',
+        como_obter: 'Rode o app.',
+        quantos_codigos: 6,
+        minimo_codigos: 4,
+      },
+      resultado({ correta: false, partes: { 'Pedido de outra pessoa': true }, explicacao_pos: null }),
+    )
+    const campo = screen.getByLabelText(/Os códigos que você achou.*pelo menos 4 de 6/)
+    await userEvent.type(campo, 'aaaa-bbbb{enter}cccc-dddd, aaaa-bbbb{enter}')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+    expect(enviar).toHaveBeenCalledWith('nucleo.M18.D3', { codigos: ['aaaa-bbbb', 'cccc-dddd'] })
+    expect(await screen.findByText(/Você achou 1 falha\. Faltam 3 para chegar a 4\./)).toBeInTheDocument()
+    expect(screen.getByText('Pedido de outra pessoa')).toBeInTheDocument()
   })
 
   it('simulador de terminal avança só com o comando do passo e envia os comandos aceitos', async () => {
