@@ -153,6 +153,9 @@ class Associar(DesafioBase):
         default=False,
         description="Classificar: várias da esquerda podem ter a mesma resposta (ex.: revert ou reset).",
     )
+    minimo_certos: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, description="Quantos pares certos bastam (ex.: 7 de 8). Sem isto, todos."
+    )
 
     @model_validator(mode="after")
     def _confere_pares(self) -> Associar:
@@ -166,6 +169,8 @@ class Associar(DesafioBase):
             raise ValueError("o lado direito repete; use direita_repete: true se for de propósito")
         if self.direita_repete and len(set(direitas)) < 2:
             raise ValueError("com direita_repete, são precisas pelo menos 2 respostas diferentes")
+        if self.minimo_certos is not None and self.minimo_certos > len(self.pares):
+            raise ValueError("minimo_certos é maior que o número de pares")
         return self
 
 
