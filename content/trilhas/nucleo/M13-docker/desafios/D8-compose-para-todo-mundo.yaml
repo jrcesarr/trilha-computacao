@@ -1,0 +1,15 @@
+id: nucleo.M13.D8
+titulo: Compose para todo mundo?
+tipo: multipla_escolha
+depende_de: [nucleo.M13.D7]
+enunciado: Vale a pena exigir o Docker Compose para rodar o projeto localmente, mesmo para quem só mexe no front?
+alternativas:
+  - {id: a, texto: "Não, quem mexe no front nunca precisa do back rodando"}
+  - {id: b, texto: "Sim: com um comando, qualquer pessoa sobe a API e o banco iguais aos de todo mundo, sem instalar Python nem Postgres, e o front fala com uma API de verdade"}
+  - {id: c, texto: "Não, porque o Docker deixa o computador lento demais para programar"}
+  - {id: d, texto: "Sim, porque sem o Compose o front não compila"}
+corretas: [b]
+explicacao_pos: |
+  O front precisa de uma API para chamar. Sem o Compose, quem é do front instala o Python, o uv e o Postgres, configura tudo e torce para ficar igual ao dos outros. Com ele, é um `docker compose up`.
+
+  Isso não impede quem prefere rodar o Vite fora do Docker, com o hot reload mais rápido, chamando a API que está no Compose. O Compose garante o que precisa ser igual para todos: o back e o banco.

@@ -1,0 +1,16 @@
+id: nucleo.M13.D4
+titulo: Qual porta abrir?
+tipo: associar
+depende_de: [nucleo.M13.D3]
+direita_repete: true
+enunciado: |
+  Em cada caso, a aplicação escuta a porta indicada dentro do container. Qual endereço você abre no navegador da sua máquina?
+pares:
+  - {esquerda: "docker run -p 8000:8000, com a API na 8000", direita: "localhost:8000"}
+  - {esquerda: "docker run -p 8080:8000, com a API na 8000", direita: "localhost:8080"}
+  - {esquerda: "docker run -p 3000:80, com o nginx na 80", direita: "localhost:3000"}
+  - {esquerda: "No Compose, ports \"5173:80\", com o nginx na 80", direita: "localhost:5173"}
+explicacao_pos: |
+  No `-p`, o primeiro número é a porta da sua máquina, e o segundo é a do container. O navegador roda na sua máquina, então usa sempre o primeiro.
+
+  Um serviço sem `ports`, como o banco, não tem endereço na sua máquina: só os outros containers do Compose chegam nele.

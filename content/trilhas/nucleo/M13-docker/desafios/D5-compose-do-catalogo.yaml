@@ -1,0 +1,26 @@
+id: nucleo.M13.D5
+titulo: O catálogo num docker compose up
+tipo: repositorio
+dificuldade: dificil
+depende_de: [nucleo.M13.D2, nucleo.M13.D4]
+repositorio_modelo: itajr-comp/trilha-docker-m13
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D5 compose sobe
+enunciado: |
+  O catálogo do M12 já funciona. Falta empacotar: o objetivo é subir a API, o banco e o front com um `docker compose up`.
+
+  1. Instale o Docker Desktop, se ainda não tem, e confira com `docker run hello-world`.
+  2. Em `github.com/itajr-comp/trilha-docker-m13`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  3. Crie a branch `feat/docker`.
+  4. Escreva o `Dockerfile`, o `.dockerignore` e o `compose.yaml`, seguindo o que o `README.md` pede para cada um.
+  5. Rode `cp .env.example .env`, `docker compose up -d --build` e `python3 scripts/conferir.py` até tudo dar certo.
+  6. Faça o commit (sem o `.env`) e abra o PR.
+
+  O CI faz o mesmo e confere, além do `/health`, que o banco não tem porta publicada e que o `.env` não entrou na imagem. Quando o job **D5 compose sobe** passar, cole aqui o link do PR.
+dica:
+  texto: |
+    Comece pelo `db` sozinho e confira com `docker compose ps`. Depois a `api`, e olhe os logs com `docker compose logs api` até ela subir.
+
+    Se a API não acha o banco, confira o host no `DATABASE_URL`: dentro do container é `db`, o nome do serviço, e não `localhost`. Se ela sobe antes de o banco estar pronto, use o `healthcheck` com `condition: service_healthy` do exemplo do módulo.
+explicacao_pos: |
+  Esse `compose.yaml` é o ponto de partida do deploy do M14: no servidor, o mesmo arquivo sobe o mesmo projeto. Só muda o `.env`, com as senhas de produção.

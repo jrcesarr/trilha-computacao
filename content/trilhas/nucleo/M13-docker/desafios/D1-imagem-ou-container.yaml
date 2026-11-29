@@ -1,0 +1,14 @@
+id: nucleo.M13.D1
+titulo: Imagem ou container?
+tipo: associar
+direita_repete: true
+enunciado: Cada frase fala de uma imagem ou de um container?
+pares:
+  - {esquerda: "É montada pelo docker build, a partir do Dockerfile", direita: "Imagem"}
+  - {esquerda: "Aparece no docker ps enquanto está rodando", direita: "Container"}
+  - {esquerda: "Não muda depois de pronta: para mudar, monta outra", direita: "Imagem"}
+  - {esquerda: "Dá para abrir um terminal dentro dele com docker exec", direita: "Container"}
+  - {esquerda: "Fica num registry, como o Docker Hub, para outras pessoas baixarem", direita: "Imagem"}
+  - {esquerda: "Perde os arquivos que criou quando é apagado, se não usar volume", direita: "Container"}
+explicacao_pos: |
+  A imagem é a receita pronta, e o container é a receita rodando. Da mesma imagem `postgres:17`, você sobe um container para o catálogo e outro para outro projeto, cada um com os próprios dados.

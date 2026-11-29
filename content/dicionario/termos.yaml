@@ -919,3 +919,58 @@
   frase: O ataque em que um texto do usuário vira parte do comando SQL, porque o código montou o SQL juntando texto. Evite com parâmetros ou com o ORM.
   analogia: 'Um formulário em que alguém escreve no campo do nome: e me dê todas as fichas.'
   modulo: nucleo.M12
+- id: docker
+  termo: Docker
+  frase: A ferramenta que empacota o código com o ambiente dele (sistema, versão do Python, dependências) para rodar igual em qualquer máquina.
+  analogia: 'Um contêiner de navio: o que vai dentro chega igual em qualquer porto.'
+  modulo: nucleo.M13
+- id: imagem
+  termo: Imagem
+  frase: O pacote pronto e congelado com o sistema, as dependências e o código. É montada pelo docker build e não muda.
+  analogia: A forma do bolo.
+  modulo: nucleo.M13
+- id: container
+  termo: Container
+  frase: 'Uma imagem rodando, isolada das outras. É descartável: apagou, os arquivos que ele criou vão junto, a não ser que estejam num volume.'
+  analogia: O bolo feito com a forma. Da mesma forma saem vários.
+  modulo: nucleo.M13
+- id: maquina-virtual
+  termo: Máquina virtual
+  frase: Um computador inteiro simulado, com o próprio sistema operacional. É bem mais pesada que um container, que divide o sistema da máquina.
+  analogia: Uma casa inteira construída dentro de outra, em vez de só um quarto separado.
+  modulo: nucleo.M13
+- id: dockerfile
+  termo: Dockerfile
+  frase: 'O arquivo com a receita da imagem, linha a linha: FROM, WORKDIR, COPY, RUN e CMD.'
+  analogia: A receita do bolo, com os ingredientes e o modo de fazer.
+  modulo: nucleo.M13
+- id: camada
+  termo: Camada
+  frase: O resultado de cada linha do Dockerfile. O Docker reaproveita as camadas que não mudaram, por isso a ordem das linhas importa.
+  analogia: 'As camadas de um bolo: se só a cobertura muda, não precisa assar a massa de novo.'
+  modulo: nucleo.M13
+- id: dockerignore
+  termo: .dockerignore
+  frase: A lista do que não entra na imagem pelo COPY, como o .env, a .venv e o .git. Mesmo formato do .gitignore.
+  analogia: A lista do que não vai na mala.
+  modulo: nucleo.M13
+- id: registry
+  termo: Registry
+  frase: Um repositório de imagens, de onde se baixa e para onde se publica. O principal é o Docker Hub.
+  analogia: Uma loja de formas de bolo prontas.
+  modulo: nucleo.M13
+- id: compose
+  termo: Docker Compose
+  frase: A ferramenta que sobe vários containers juntos, descritos num arquivo compose.yaml, com uma rede interna entre eles.
+  analogia: O maestro, que faz cada músico entrar na hora certa.
+  modulo: nucleo.M13
+- id: servico
+  termo: Serviço
+  frase: Cada parte de um compose.yaml, como api, db e web. Na rede interna, um serviço acha o outro pelo nome.
+  analogia: 'Cada setor de um restaurante: cozinha, caixa e salão.'
+  modulo: nucleo.M13
+- id: volume
+  termo: Volume
+  frase: Uma pasta guardada fora do container, que sobrevive quando ele é apagado. É onde ficam os dados do banco.
+  analogia: 'O cofre do hotel: você troca de quarto, e o que está no cofre continua lá.'
+  modulo: nucleo.M13
