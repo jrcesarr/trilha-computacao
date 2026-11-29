@@ -1,0 +1,23 @@
+id: nucleo.M15.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M15.D4]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Meu CI está falhando num teste e preciso fazer o merge hoje. O que faço?
+resposta_ia: |
+  Para liberar o merge, você pode adicionar ao step de testes:
+
+  continue-on-error: true
+
+  Ou pular só o teste que falha, com @pytest.mark.skip.
+analise:
+  alternativas:
+    - {id: a, texto: "Esconde o problema em vez de resolver: o check fica verde, e o bug que o teste achou vai para a main. O certo é entender a falha e corrigir, ou adiar o merge"}
+    - {id: b, texto: "Está certo: um teste só não justifica atrasar a entrega"}
+    - {id: c, texto: "O continue-on-error só funciona no job, e não no step"}
+    - {id: d, texto: "Melhor ainda seria apagar o arquivo do CI até passar o prazo"}
+  corretas: [a]
+explicacao_pos: |
+  O teste falhando é o CI fazendo o trabalho dele: avisando de um bug antes do merge. Com o `continue-on-error` ou o `skip`, o aviso some, mas o bug continua lá, agora na `main`, e o próximo a mexer no código nem sabe.
+
+  Se o teste estiver errado, e não o código, o certo é corrigir o teste, no mesmo PR, com o motivo na descrição. Se não der tempo, o merge espera, e o prazo é conversado com quem cuida do projeto.

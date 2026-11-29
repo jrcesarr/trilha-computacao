@@ -211,3 +211,75 @@ def test_sem_aprovacao_de_monitor(reviews):
     r = _conferir_aprovacao(reviews, frozenset({"bia"}))
     assert not r.correta
     assert r.partes["aprovado_por_monitor"] is False
+
+
+def test_ci_com_lista_de_jobs():
+    def runs(*jobs: tuple[str, str]) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={"check_runs": [{"name": n, "status": "completed", "conclusion": c} for n, c in jobs]},
+        )
+
+    gabarito = GABARITO | {"job_do_ci": ["back", "front"]}
+
+    def verde(resposta: httpx.Response) -> bool:
+        gh = github_falso(
+            {
+                "/repos/comp/trilha-git-m2/pulls/7": httpx.Response(200, json=pr()),
+                "/repos/comp/trilha-git-m2/commits/abc123/check-runs": resposta,
+            }
+        )
+        return verificar_repositorio(gabarito, {"url": URL}, "ana", gh).partes["ci_verde"]
+
+    assert verde(runs(("back", "success"), ("front", "success"), ("outro", "failure")))
+    assert not verde(runs(("back", "success"), ("front", "failure")))
+    # Faltar um dos jobs não vale: o CI precisa ter o back e o front.
+    assert not verde(runs(("back", "success")))
+
+
+def _conferir_regras(regras: list[dict]):
+    gabarito = {
+        **GABARITO,
+        "verificacoes": ["main_exige_review", "main_exige_ci", "main_sem_force_push"],
+    }
+    gh = github_falso(
+        {
+            "/repos/comp/trilha-git-m2/pulls/7": httpx.Response(200, json=pr()),
+            "/repos/comp/trilha-git-m2/rules/branches/main": httpx.Response(200, json=regras),
+        }
+    )
+    return verificar_repositorio(gabarito, {"url": URL}, "ana", gh)
+
+
+REGRAS_COMPLETAS = [
+    {"type": "deletion"},
+    {"type": "non_fast_forward"},
+    {"type": "pull_request", "parameters": {"required_approving_review_count": 1}},
+    {
+        "type": "required_status_checks",
+        "parameters": {"required_status_checks": [{"context": "back"}, {"context": "front"}]},
+    },
+]
+
+
+def test_regras_da_main_completas():
+    assert _conferir_regras(REGRAS_COMPLETAS).correta
+
+
+def test_regras_da_main_incompletas():
+    sem_review = [
+        r if r["type"] != "pull_request" else {**r, "parameters": {"required_approving_review_count": 0}}
+        for r in REGRAS_COMPLETAS
+    ]
+    partes = _conferir_regras(sem_review).partes
+    assert partes["main_exige_review"] is False
+    assert partes["main_exige_ci"] is True
+
+    so_pr = [{"type": "pull_request", "parameters": {"required_approving_review_count": 1}}]
+    partes = _conferir_regras(so_pr).partes
+    assert partes["main_exige_review"] is True
+    assert partes["main_exige_ci"] is False
+    assert partes["main_sem_force_push"] is False
+
+    # Sem nenhum ruleset, o GitHub responde uma lista vazia.
+    assert not any(_conferir_regras([]).partes[v] for v in ("main_exige_review", "main_exige_ci"))

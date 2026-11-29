@@ -1,0 +1,24 @@
+id: nucleo.M15.D4
+titulo: O CI do mural, por PR
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M15.D3]
+repositorio_modelo: itajr-comp/trilha-ci-m15
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: [back, front]
+enunciado: |
+  O mural de avisos tem back e front, com lint e testes, mas ainda não tem CI.
+
+  1. Em `github.com/itajr-comp/trilha-ci-m15`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Numa branch nova, crie o arquivo `.github/workflows/ci.yml` com dois jobs, chamados `back` e `front`. O `back` roda o `ruff check`, o `ruff format --check` e o `pytest`, na pasta `back/`. O `front` roda o `npm ci`, o lint e os testes, na pasta `front/`.
+  3. Abra o PR para a `main` do seu repositório, com uma descrição do que o CI faz.
+  4. Espere os dois checks ficarem verdes e cole o link do PR aqui.
+
+  Antes de abrir o PR, rode os mesmos comandos na sua máquina, como está no README do repositório.
+dica:
+  texto: |
+    Comece pelo job do back, que é o da seção Anatomia de um workflow, e abra o PR só com ele. Quando ficar verde, acrescente o do front e faça push na mesma branch: o CI roda de novo sozinho.
+
+    Se um check ficar vermelho, clique em **Details** e leia o fim do step vermelho. Um erro comum é esquecer o `working-directory`: sem ele, o `uv sync` roda na raiz, onde não há `pyproject.toml`.
+explicacao_pos: |
+  Daqui em diante, todo PR nesse repositório roda o lint e os testes sozinho. No próximo desafio, você faz a `main` exigir esses dois checks.

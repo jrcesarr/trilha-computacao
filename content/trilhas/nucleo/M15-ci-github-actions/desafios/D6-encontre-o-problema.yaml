@@ -1,0 +1,33 @@
+id: nucleo.M15.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M15.D3]
+enunciado: Este workflow tem dois problemas com segredos. Marque as duas linhas e escolha todos os motivos.
+linguagem: yaml
+codigo: |
+  jobs:
+    back:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v7
+        - uses: astral-sh/setup-uv@v7
+        - run: uv sync --locked
+        - name: Confere a chave
+          run: echo "Chave: ${{ secrets.API_KEY }}"
+        - name: Testes
+          env:
+            API_KEY: chave-de-producao-9f2c41
+          run: uv run pytest
+linhas_corretas: [9, 12]
+motivo:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "O echo manda o secret para o log, e a máscara do GitHub escapa com qualquer mudança no valor"}
+    - {id: b, texto: "A chave escrita no workflow fica no repositório, no histórico do Git, à vista de quem lê o código"}
+    - {id: c, texto: "O secret precisa ser escrito em letras minúsculas: secrets.api_key"}
+    - {id: d, texto: "O step de testes não pode ter env"}
+  corretas: [a, b]
+explicacao_pos: |
+  O `echo` de depuração é o jeito mais comum de vazar um secret. A máscara troca o valor exato por `***`, mas não pega o valor cortado, em base64 ou com um espaço a mais. Para conferir se o secret chegou, teste se ele está vazio, sem mostrar: `test -n "$API_KEY"`.
+
+  A chave escrita no arquivo é pior ainda: está no repositório e no histórico. A correção é criar o secret no GitHub, usar `${{ secrets.API_KEY }}` no `env`, e trocar a chave no serviço de pagamento, porque a antiga já vazou.
