@@ -7,7 +7,7 @@ O Supabase oferece login, banco e uma API REST pronta sobre o banco. Os desafios
 
 ## Decisão
 - O front fala com o Supabase só para entrar com GitHub (`signInWithOAuth`). Todo o resto passa pela nossa API FastAPI.
-- A API confere o JWT do Supabase em cada requisição: com `SUPABASE_JWT_SECRET` (HS256) ou, sem ele, pelas chaves públicas (JWKS) do projeto.
+- A API confere o JWT do Supabase em cada requisição: pelo algoritmo do próprio token, com as chaves públicas (JWKS) do projeto (ES256/RS256) ou com `SUPABASE_JWT_SECRET` nos projetos antigos (HS256).
 - O perfil é criado na primeira visita com papel `bixo`. Monitor e TL são definidos com `uv run definir-papel <github> <papel>`.
 - Todas as tabelas têm RLS ligado e sem políticas, e os papéis `anon` e `authenticated` não têm permissão nelas. Assim a API REST do Supabase não lê nada, mesmo com a chave pública que fica no navegador. A API conecta como dona das tabelas e não é afetada.
 

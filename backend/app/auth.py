@@ -4,8 +4,7 @@ A API confere a assinatura do JWT e cria o perfil na primeira visita, com papel 
 Quem vira monitor ou TL é decidido pelo comando `definir-papel`.
 
 Projetos Supabase antigos assinam com HS256 e um segredo compartilhado; os novos usam
-chaves assimétricas publicadas em JWKS. Com `SUPABASE_JWT_SECRET` preenchido, usa o segredo;
-sem ele, busca as chaves públicas.
+chaves assimétricas publicadas em JWKS. O `Verificador` aceita os dois.
 """
 
 from __future__ import annotations
@@ -27,15 +26,27 @@ AUDIENCIA = "authenticated"
 
 
 class Verificador:
+    """Confere o JWT pelo algoritmo que vem no cabeçalho do próprio token.
+
+    - HS256 (projetos antigos): segredo compartilhado, `SUPABASE_JWT_SECRET`.
+    - ES256 ou RS256 (projetos novos e `supabase start` recente): chaves públicas do JWKS.
+    Assim a API funciona com qualquer um dos dois, sem depender de configurar o campo certo.
+    """
+
     def __init__(self, segredo: str | None, supabase_url: str):
-        self.segredo = segredo
-        self._jwks = None if segredo else jwt.PyJWKClient(f"{supabase_url}/auth/v1/.well-known/jwks.json")
+        self.segredo = segredo or None
+        self._jwks = jwt.PyJWKClient(f"{supabase_url}/auth/v1/.well-known/jwks.json", cache_keys=True)
 
     def claims(self, token: str) -> dict[str, Any]:
-        if self.segredo:
+        algoritmo = jwt.get_unverified_header(token).get("alg")
+        if algoritmo == "HS256":
+            if not self.segredo:
+                raise jwt.InvalidTokenError("token HS256, mas SUPABASE_JWT_SECRET não está configurado")
             return jwt.decode(token, self.segredo, algorithms=["HS256"], audience=AUDIENCIA)
-        chave = self._jwks.get_signing_key_from_jwt(token)
-        return jwt.decode(token, chave, algorithms=["ES256", "RS256"], audience=AUDIENCIA)
+        if algoritmo in ("ES256", "RS256"):
+            chave = self._jwks.get_signing_key_from_jwt(token)
+            return jwt.decode(token, chave, algorithms=[algoritmo], audience=AUDIENCIA)
+        raise jwt.InvalidTokenError(f"algoritmo não aceito: {algoritmo}")
 
 
 @lru_cache
