@@ -5,11 +5,13 @@ import { ROTULOS_PARTES } from './logica'
 export function Repositorio({
   modelo,
   verificacoes,
+  jobDoCi = null,
   url,
   aoMudar,
 }: {
   modelo: string
   verificacoes: Verificacao[]
+  jobDoCi?: string | null
   url: string
   aoMudar: (url: string) => void
 }) {
@@ -28,7 +30,14 @@ export function Repositorio({
         <ul className="grid gap-1 text-sm">
           {(['autor', 'repositorio', ...verificacoes] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">
-              <i aria-hidden className="size-1.5 rounded-full bg-suave" /> {ROTULOS_PARTES[v]}
+              <i aria-hidden className="size-1.5 rounded-full bg-suave" />{' '}
+              {v === 'ci_verde' && jobDoCi ? (
+                <span>
+                  O job <code>{jobDoCi}</code> do CI passou
+                </span>
+              ) : (
+                ROTULOS_PARTES[v]
+              )}
             </li>
           ))}
         </ul>

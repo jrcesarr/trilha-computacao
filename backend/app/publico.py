@@ -58,6 +58,7 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             pass
         case "repositorio":
             v |= {"repositorio_modelo": dados["repositorio_modelo"], "verificacoes": dados["verificacoes"]}
+            v["job_do_ci"] = dados.get("job_do_ci")
         case "editor_codigo":
             # Os testes vão para o navegador, onde rodam (DECISÃO 2). Por enquanto: html, js e ts.
             v |= {k: dados[k] for k in ("linguagem", "codigo_inicial", "codigo_testes")}

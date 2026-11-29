@@ -1,0 +1,43 @@
+id: nucleo.M09.D7
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M09.D2]
+enunciado: O `banco.buscar_usuario` devolve tudo o que está guardado do usuário. Marque a linha com problema e escolha a correção.
+linguagem: python
+codigo: |
+  # banco.buscar_usuario devolve, por exemplo:
+  # {"id": 7, "nome": "Ana", "email": "ana@x.com",
+  #  "senha_hash": "$argon2id$...", "is_admin": False}
+
+  @app.get("/usuarios/{id}")
+  def buscar_usuario(id: int):
+      usuario = banco.buscar_usuario(id)
+      if usuario is None:
+          raise HTTPException(404, "Não encontrado")
+      return usuario
+linhas_corretas: [5, 10]
+minimo_linhas: 1
+motivo:
+  alternativas:
+    - {id: a, texto: "Faltou um modelo de saída: criar o UsuarioPublico com id, nome e email e usar response_model=UsuarioPublico na rota"}
+    - {id: b, texto: "Trocar o 404 por 403, para não dizer que o usuário não existe"}
+    - {id: c, texto: "Trocar o id: int por id: str, para aceitar qualquer id"}
+    - {id: d, texto: "Apagar a senha_hash do banco, para ela não aparecer"}
+  corretas: [a]
+explicacao_pos: |
+  A rota devolve o dicionário inteiro, então a `senha_hash` e o `is_admin` vão para qualquer um que pedir. Tanto a linha do decorador quanto a do `return` valem: o conserto é dizer, no decorador, o que pode sair.
+
+  ```python
+  class UsuarioPublico(BaseModel):
+      id: int
+      nome: str
+      email: str
+
+
+  @app.get(
+      "/usuarios/{id}",
+      response_model=UsuarioPublico,
+  )
+  ```
+
+  Apagar o `return usuario` e montar o dicionário na mão também funciona, mas é fácil esquecer numa rota nova. O modelo de saída diz em um lugar o que pode sair.

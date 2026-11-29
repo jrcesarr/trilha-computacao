@@ -629,3 +629,63 @@
   frase: O arquivo com a versão exata de cada dependência, como o uv.lock e o package-lock.json, para todo mundo instalar igual. Vai para o Git.
   analogia: A lista de compras com marca e tamanho, e não só "arroz".
   modulo: nucleo.M08
+- id: framework
+  termo: Framework
+  frase: Um código pronto que chama o seu. Você escreve as funções, e ele decide quando rodar cada uma, como o FastAPI e o React.
+  analogia: A cozinha de um restaurante, com fogão, pedidos e garçons. Você só faz os pratos.
+  modulo: nucleo.M09
+- id: decorador
+  termo: Decorador
+  frase: A linha com @ em cima de uma função, que muda ou registra a função. No FastAPI, @app.get("/") diz que aquela função responde ao GET /.
+  analogia: A etiqueta na porta da sala, que diz quem atende ali.
+  modulo: nucleo.M09
+- id: uvicorn
+  termo: Uvicorn
+  frase: O servidor que escuta a porta, recebe as requisições e entrega para o FastAPI. O fastapi dev sobe ele para você.
+  analogia: O porteiro, que atende a campainha e chama o morador certo.
+  modulo: nucleo.M09
+- id: openapi
+  termo: OpenAPI
+  frase: O padrão para descrever uma API, com as rotas, os parâmetros e as respostas. O FastAPI gera sozinho, e mostra no /docs (o Swagger).
+  analogia: O cardápio do restaurante, com cada prato, o que vem nele e o preço.
+  modulo: nucleo.M09
+- id: parametro-de-caminho
+  termo: Parâmetro de caminho
+  frase: Um pedaço variável do caminho da URL, como o 42 em /itens/42. No FastAPI, aparece entre chaves, em /itens/{id}.
+  analogia: O número do apartamento no endereço.
+  modulo: nucleo.M09
+- id: pydantic
+  termo: Pydantic
+  frase: A biblioteca que descreve o formato de um dado com uma classe e confere se o dado que chegou bate com ele. O FastAPI usa para validar a entrada e a saída.
+  analogia: O fiscal da alfândega, que confere cada mala com a lista do que pode entrar.
+  modulo: nucleo.M09
+- id: schema
+  termo: Schema
+  frase: A descrição do formato de um dado, com os campos, os tipos e as regras. No FastAPI, é um modelo Pydantic.
+  analogia: A planta da casa, que diz onde fica cada cômodo antes de construir.
+  modulo: nucleo.M09
+- id: validacao
+  termo: Validação
+  frase: Conferir se o dado que chegou tem o formato e os valores certos antes de usar. A do front ajuda quem usa, e a do back é a que protege.
+  analogia: O caixa que confere a nota antes de aceitar.
+  modulo: nucleo.M09
+- id: injecao-de-dependencia
+  termo: Injeção de dependência
+  frase: A função declara do que precisa, e quem chama entrega pronto. No FastAPI, é o Depends, usado para o usuário logado ou a sessão do banco.
+  analogia: O cirurgião que pede o bisturi e recebe na mão, sem ir buscar no armário.
+  modulo: nucleo.M09
+- id: middleware
+  termo: Middleware
+  frase: Um código que roda em toda requisição, antes e depois da rota. Usado para log, tempo de resposta, request id e CORS.
+  analogia: A portaria do prédio, por onde todo mundo passa na entrada e na saída.
+  modulo: nucleo.M09
+- id: request-id
+  termo: Request ID
+  frase: Um identificador único para cada requisição, que vai num header e aparece nos logs. Com ele, dá para seguir uma requisição do front ao back.
+  analogia: O número do protocolo de um atendimento.
+  modulo: nucleo.M09
+- id: service
+  termo: Service
+  frase: "A camada com a regra de negócio, como só o dono pode apagar o pedido. Não sabe nada de HTTP: a rota chama o service e transforma o resultado em resposta."
+  analogia: A cozinha do restaurante. O garçom (a rota) anota e entrega, e quem decide como fazer o prato é a cozinha.
+  modulo: nucleo.M09

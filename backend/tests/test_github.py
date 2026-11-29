@@ -102,6 +102,32 @@ def test_ci_vermelho_ou_rodando():
     assert conferir(pr(), httpx.Response(200, json={"check_runs": []})).partes["ci_verde"] is False
 
 
+def test_ci_so_do_job_do_desafio():
+    runs = httpx.Response(
+        200,
+        json={
+            "check_runs": [
+                {"name": "D3 POST /tarefas", "status": "completed", "conclusion": "success"},
+                {"name": "D4 GET /tarefas/{id}", "status": "completed", "conclusion": "failure"},
+            ]
+        },
+    )
+    gh = github_falso(
+        {
+            "/repos/comp/trilha-git-m2/pulls/7": httpx.Response(200, json=pr()),
+            "/repos/comp/trilha-git-m2/commits/abc123/check-runs": runs,
+        }
+    )
+
+    def com_job(job: str):
+        resultado = verificar_repositorio(GABARITO | {"job_do_ci": job}, {"url": URL}, "ana", gh)
+        return resultado.partes["ci_verde"]
+
+    assert com_job("D3 POST /tarefas") is True
+    assert com_job("D4 GET /tarefas/{id}") is False
+    assert com_job("D5 não existe") is False  # sem o job, não dá para dizer que passou
+
+
 def test_pr_de_outro_repositorio():
     outro = pr()
     outro["base"]["repo"] = {

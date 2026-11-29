@@ -60,7 +60,13 @@ export type Desafio =
   | (DesafioComum & { tipo: 'associar'; esquerda: string[]; direita: string[]; direita_repete: boolean })
   | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas | null })
   | (DesafioComum & { tipo: 'numerica' })
-  | (DesafioComum & { tipo: 'repositorio'; repositorio_modelo: string; verificacoes: Verificacao[] })
+  | (DesafioComum & {
+      tipo: 'repositorio'
+      repositorio_modelo: string
+      verificacoes: Verificacao[]
+      /** Com ci_verde: o job do CI deste desafio, quando o repositório tem vários. */
+      job_do_ci?: string | null
+    })
   | (DesafioComum & {
       tipo: 'editor_codigo'
       linguagem: 'html' | 'js' | 'ts' | 'python'

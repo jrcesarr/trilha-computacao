@@ -109,6 +109,9 @@ def verificar_repositorio(
                 partes[v] = len((pr.get("body") or "").strip()) >= TAMANHO_MINIMO_DESCRICAO
             case "ci_verde":
                 runs = gh.check_runs(base["owner"]["login"], base["name"], pr["head"]["sha"])
+                # Um repositório com vários desafios tem um job por desafio: só o deste precisa passar.
+                if gabarito.get("job_do_ci"):
+                    runs = [r for r in runs if r.get("name") == gabarito["job_do_ci"]]
                 partes[v] = bool(runs) and all(
                     r["status"] == "completed" and r["conclusion"] in CONCLUSOES_OK for r in runs
                 )

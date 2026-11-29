@@ -1,0 +1,15 @@
+id: nucleo.M09.D9
+titulo: Por que separar rota e service?
+tipo: multipla_escolha
+depende_de: [nucleo.M09.D4]
+enunciado: Dá para escrever toda a lógica dentro da função da rota. Por que a Comp separa a rota, que recebe e responde, do service, que tem a regra de negócio?
+alternativas:
+  - {id: a, texto: "Porque o FastAPI roda o service em outra thread, e a API fica mais rápida"}
+  - {id: b, texto: "Porque a regra fica num lugar que não depende de HTTP: dá para testar sem requisição, usar a mesma regra em outra rota ou num script, e trocar o banco sem mexer nas rotas"}
+  - {id: c, texto: "Porque o Pydantic só valida os dados que passam por um service"}
+  - {id: d, texto: "Porque arquivo com mais de 100 linhas deixa o Python mais lento"}
+corretas: [b]
+explicacao_pos: |
+  A rota sabe de HTTP: lê parâmetros, escolhe o status, transforma `None` em 404. O service sabe da regra: "só o dono apaga", "o estoque não fica negativo". Misturar os dois faz a regra ficar presa à requisição.
+
+  Na prática, você vai sentir isso no M12: o service troca o dicionário em memória pelo banco, e nenhuma rota muda. E nos testes, dá para conferir a regra chamando a função do service direto.
