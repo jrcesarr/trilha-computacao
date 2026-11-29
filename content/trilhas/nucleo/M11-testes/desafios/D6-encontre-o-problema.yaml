@@ -1,0 +1,29 @@
+id: nucleo.M11.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M11.D1]
+enunciado: Este teste passa sempre, até com o código errado. Marque a linha com o problema e escolha o motivo.
+linguagem: python
+codigo: |
+  def test_bixo10_da_dez_por_cento():
+      preco = 100
+      resultado = calcular_desconto(preco, "BIXO10")
+      esperado = calcular_desconto(preco, "BIXO10")
+      assert resultado == esperado
+linhas_corretas: [4, 5]
+minimo_linhas: 1
+motivo:
+  alternativas:
+    - {id: a, texto: "O valor esperado vem da própria função testada. O assert compara o resultado com ele mesmo, então passa com qualquer bug"}
+    - {id: b, texto: "Faltou o pytest.approx na comparação"}
+    - {id: c, texto: "O preço deveria ser um número com centavos"}
+    - {id: d, texto: "O nome do teste é longo demais para o pytest"}
+  corretas: [a]
+explicacao_pos: |
+  Se o `calcular_desconto` devolvesse 1000, os dois lados seriam 1000, e o teste passaria. O valor esperado precisa vir da regra, escrito à mão:
+
+  ```python
+  assert calcular_desconto(100, "BIXO10") == 90
+  ```
+
+  Esse erro é comum em teste escrito por IA: ela calcula o esperado chamando o próprio código. Um teste de mutação pega na hora, porque ele passa com todos os mutantes.

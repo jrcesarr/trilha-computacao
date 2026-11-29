@@ -1,0 +1,16 @@
+id: nucleo.M11.D1
+titulo: Unitário, integração ou ponta a ponta?
+tipo: associar
+direita_repete: true
+enunciado: Para cada teste descrito, diga de que tipo ele é.
+pares:
+  - {esquerda: "Chama calcular_desconto(200, \"COMP50\") e confere que deu 150", direita: "Unitário"}
+  - {esquerda: "Faz POST /itens pelo TestClient, com um token, e confere o 201 e o dono do item", direita: "Integração"}
+  - {esquerda: "Abre o Chrome, faz login, cria um item pela tela e confere que ele aparece na lista", direita: "Ponta a ponta"}
+  - {esquerda: "Renderiza o CartaoItem sozinho e confere o texto do botão depois do clique", direita: "Unitário"}
+  - {esquerda: "Chama o service de pedidos com um banco de teste de verdade e confere o que foi gravado", direita: "Integração"}
+  - {esquerda: "Abre o site publicado e confere que dá para pagar um pedido do começo ao fim", direita: "Ponta a ponta"}
+explicacao_pos: |
+  A pergunta é quanto do sistema o teste usa. Uma função ou um componente sozinho é unitário. Partes de verdade trabalhando juntas (rota, dependência, service, banco) é integração. O sistema inteiro, pelo navegador, como uma pessoa, é ponta a ponta.
+
+  A maior parte dos testes de um projeto é unitária, porque é rápida e aponta o erro exato. Os de ponta a ponta são poucos, só nos fluxos que não podem quebrar de jeito nenhum, como o pagamento.

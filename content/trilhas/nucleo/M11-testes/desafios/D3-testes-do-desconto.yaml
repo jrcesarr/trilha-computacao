@@ -1,0 +1,28 @@
+id: nucleo.M11.D3
+titulo: Testes que pegam bugs
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M11.D2]
+repositorio_modelo: itajr-comp/trilha-testes-m11
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D3 testes do desconto
+enunciado: |
+  Os desafios D3 a D5 são feitos num repositório em que o código já está certo. O que falta são os testes, e o CI confere se eles são bons: roda os seus testes no código certo, onde precisam passar, e em três versões com um bug plantado, onde precisam falhar.
+
+  1. Em `github.com/itajr-comp/trilha-testes-m11`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Crie a branch `test/desconto`.
+  3. Leia as regras de `calcular_desconto`, na docstring de `app/desconto.py`.
+  4. Escreva os testes em `tests/test_desconto.py`: o caminho feliz, os erros e os casos de borda de cada regra.
+  5. Confira com o comando do `README.md`, que roda os seus testes contra os bugs e diz quais escaparam.
+  6. Faça o commit e abra o PR para a `main` do seu repositório.
+
+  Quando o job **D3 testes do desconto** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Leia as regras uma por uma e escreva pelo menos um teste para cada. Uma regra com um limite ("a partir de R$ 200") pede um teste exatamente no limite.
+
+    Os bugs estão na pasta `mutantes/d3/`, mas tente primeiro sem olhar. Quando um escapar, compare o arquivo com o original e pense em qual regra você não testou.
+explicacao_pos: |
+  Os três bugs eram um caso de borda (`>` no lugar de `>=`), um erro esperado que sumiu (o cupom desconhecido passou a ser ignorado) e uma regra fácil de esquecer (o cupom em minúsculas). São exatamente os grupos de "O que testar": borda, erro e cada regra.
+
+  Repare que o teste que veio pronto, sem cupom, não pegou nenhum. Ele passa com qualquer um dos três bugs.
