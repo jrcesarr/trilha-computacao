@@ -1,0 +1,40 @@
+id: nucleo.M06.D2
+titulo: Este código quebra uma regra dos hooks?
+tipo: multipla_escolha
+depende_de: [nucleo.M06.D1]
+enunciado: |
+  Veja os três trechos. Quais quebram uma regra dos hooks?
+
+  ```tsx
+  // A
+  function Perfil({ logado }: Props) {
+    if (logado) {
+      const [nome, setNome] = useState('')
+    }
+  }
+
+  // B
+  function useBusca(texto: string) {
+    const [itens, setItens] = useState<Item[]>([])
+    useEffect(() => { /* busca */ }, [texto])
+    return itens
+  }
+
+  // C
+  function Lista({ itens }: Props) {
+    return itens.map((item) => {
+      const [aberto, setAberto] = useState(false)
+      return <li key={item.id}>{item.nome}</li>
+    })
+  }
+  ```
+alternativas:
+  - {id: a, texto: "Só o A"}
+  - {id: b, texto: "O A e o C"}
+  - {id: c, texto: "Os três. O B também, porque chama hooks fora de um componente"}
+  - {id: d, texto: "Nenhum. As regras só valem para o useEffect"}
+corretas: [b]
+explicacao_pos: |
+  O React guarda cada hook pela ordem em que ele é chamado. No A, o `useState` só roda quando `logado` é verdadeiro, então a ordem muda entre uma renderização e outra. No C, o número de `useState` muda com o tamanho da lista.
+
+  O B está certo: é um hook próprio. O nome começa com `use`, e os hooks ficam no topo dele. No C, o certo é criar um componente `ItemDaLista` com o próprio `useState`.
