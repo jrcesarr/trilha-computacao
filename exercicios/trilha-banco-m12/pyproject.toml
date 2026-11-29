@@ -1,0 +1,17 @@
+[project]
+name = "trilha-banco-m12"
+version = "0.1.0"
+description = "Exercício do M12 da Trilha Comp: o catálogo com banco de dados."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.115",
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
