@@ -174,7 +174,16 @@ class EncontreProblema(DesafioBase):
     codigo: str
     linguagem: str
     linhas_corretas: list[Annotated[int, Field(ge=1)]]
-    motivo: MultiplaEscolhaCampos
+    motivo: MultiplaEscolhaCampos | None = Field(
+        default=None, description="Sem motivo, o bixo só marca as linhas (ex.: revisar um diff)."
+    )
+    minimo_linhas: Annotated[int, Field(ge=1)] | None = Field(
+        default=None,
+        description="Quantas das linhas_corretas bastam. Sem isto, todas. Marcar linha errada nunca vale.",
+    )
+    linhas_obrigatorias: list[Annotated[int, Field(ge=1)]] = Field(
+        default=[], description="Linhas que precisam estar entre as marcadas mesmo com minimo_linhas."
+    )
 
     @model_validator(mode="after")
     def _linhas_existem(self) -> EncontreProblema:
@@ -184,6 +193,11 @@ class EncontreProblema(DesafioBase):
             raise ValueError(f"linhas_corretas {fora} passam do fim do código ({total} linhas)")
         if not self.linhas_corretas:
             raise ValueError("linhas_corretas não pode ser vazia")
+        if self.minimo_linhas is not None and self.minimo_linhas > len(self.linhas_corretas):
+            raise ValueError("minimo_linhas é maior que o número de linhas_corretas")
+        soltas = set(self.linhas_obrigatorias) - set(self.linhas_corretas)
+        if soltas:
+            raise ValueError(f"linhas_obrigatorias {sorted(soltas)} não estão em linhas_corretas")
         return self
 
 

@@ -97,15 +97,17 @@ export function PainelDesafio({
         <>
           <div>
             <p className="mb-2 text-sm text-suave">Clique na linha (ou linhas) com o problema</p>
-            <CodigoMarcavel codigo={d.codigo} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
+            <CodigoMarcavel codigo={d.codigo} linguagem={d.linguagem} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
           </div>
-          <Alternativas
-            nome={d.id}
-            legenda="Por que é um problema?"
-            campos={d.motivo}
-            escolhidas={r.escolhidas}
-            aoMudar={(escolhidas) => mudar({ escolhidas })}
-          />
+          {d.motivo && (
+            <Alternativas
+              nome={d.id}
+              legenda="Por que é um problema?"
+              campos={d.motivo}
+              escolhidas={r.escolhidas}
+              aoMudar={(escolhidas) => mudar({ escolhidas })}
+            />
+          )}
         </>
       )}
 
@@ -142,8 +144,8 @@ export function PainelDesafio({
             <CircleX aria-hidden className="mt-0.5 size-5 flex-none text-alerta" />
             <span>
               Ainda não.{' '}
-              {d.tipo === 'encontre_problema' && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
-              {d.tipo === 'encontre_problema' && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
+              {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
+              {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
               {' '}Tente de novo.
             </span>
           </p>

@@ -58,7 +58,7 @@ export type Desafio =
   | (DesafioComum & { tipo: 'critique_resposta'; pergunta: string; resposta_ia: string; analise: Alternativas })
   | (DesafioComum & { tipo: 'ordenar'; blocos: { id: string; texto: string }[] })
   | (DesafioComum & { tipo: 'associar'; esquerda: string[]; direita: string[]; direita_repete: boolean })
-  | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas })
+  | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas | null })
   | (DesafioComum & { tipo: 'numerica' })
   | (DesafioComum & {
       tipo: 'editor_codigo' | 'repositorio' | 'codigo_verificacao' | 'simulador_terminal'

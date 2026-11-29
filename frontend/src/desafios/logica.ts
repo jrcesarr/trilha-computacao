@@ -38,7 +38,9 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
     case 'associar':
       return Object.keys(r.pares).length === d.esquerda.length ? { pares: r.pares } : null
     case 'encontre_problema':
-      return r.linhas.length && r.escolhidas.length ? { linhas: r.linhas, motivo: r.escolhidas } : null
+      if (!r.linhas.length) return null
+      if (!d.motivo) return { linhas: r.linhas }
+      return r.escolhidas.length ? { linhas: r.linhas, motivo: r.escolhidas } : null
     case 'numerica': {
       const v = Number(r.valor.replace(',', '.'))
       return r.valor.trim() && Number.isFinite(v) ? { valor: v } : null
