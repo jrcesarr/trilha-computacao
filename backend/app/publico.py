@@ -66,8 +66,23 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             v["suportado"] = dados["linguagem"] in LINGUAGENS_DO_EDITOR
         case "codigo_verificacao":
             v["como_obter"] = dados["como_obter"]
+        case "simulador_terminal":
+            # O terminal roda no navegador, então os comandos aceitos vão junto (DECISÃO 2).
+            # A correção confere de novo, no servidor, os comandos que o bixo digitou.
+            v["cenario"] = [
+                {
+                    "objetivo": p["objetivo"],
+                    "prompt": p.get("prompt", "$"),
+                    "aceita": p["aceita"],
+                    "saida": p.get("saida", ""),
+                    "erro_comum": [
+                        {"padrao": e["padrao"], "mensagem": e["mensagem"]} for e in p.get("erro_comum", [])
+                    ],
+                }
+                for p in dados["cenario"]
+            ]
         case _:
-            v["suportado"] = False  # simulador de terminal: fica para depois
+            v["suportado"] = False
 
     # O porquê da resposta só aparece depois do acerto (seção 4).
     if acertou:

@@ -62,6 +62,53 @@ describe('PainelDesafio', () => {
     expect(enviar).toHaveBeenCalledWith('nucleo.M07.D5', { codigo: 'abcd-efgh' })
   })
 
+  it('simulador de terminal avança só com o comando do passo e envia os comandos aceitos', async () => {
+    const { enviar } = montar({
+      ...comum,
+      id: 'nucleo.M14.D5',
+      tipo: 'simulador_terminal',
+      cenario: [
+        { objetivo: 'Entre na VM', prompt: '$', aceita: ['^ssh ubuntu@1\\.2\\.3\\.4$'], saida: 'Bem-vindo', erro_comum: [] },
+        {
+          objetivo: 'Atualize a lista de pacotes',
+          prompt: 'ubuntu@vm:~$',
+          aceita: ['^sudo apt update$'],
+          saida: 'Lendo listas...',
+          erro_comum: [{ padrao: '^apt update$', mensagem: 'Faltou o sudo.' }],
+        },
+      ],
+    })
+    const enviarBotao = screen.getByRole('button', { name: 'Enviar resposta' })
+    const campo = screen.getByLabelText('Comando')
+    const terminal = screen.getByRole('log', { name: 'Terminal' })
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+
+    await userEvent.type(campo, 'ls{Enter}')
+    expect(terminal).toHaveTextContent('não cumpre o objetivo')
+    await userEvent.type(campo, 'ssh ubuntu@1.2.3.4{Enter}')
+    expect(terminal).toHaveTextContent('Bem-vindo')
+    expect(screen.getByText('Atualize a lista de pacotes')).toBeInTheDocument()
+
+    await userEvent.type(campo, 'apt update{Enter}')
+    expect(terminal).toHaveTextContent('Faltou o sudo.')
+    expect(enviarBotao).toBeDisabled()
+    // Seta para cima traz o último comando, para corrigir sem redigitar.
+    await userEvent.type(campo, '{ArrowUp}')
+    expect(campo).toHaveValue('apt update')
+    await userEvent.clear(campo)
+    await userEvent.type(campo, 'sudo apt update{Enter}')
+    expect(screen.getByText(/Cenário completo/)).toBeInTheDocument()
+    // Enter no terminal não envia a resposta sozinho.
+    expect(enviar).not.toHaveBeenCalled()
+
+    await userEvent.click(enviarBotao)
+    expect(enviar).toHaveBeenCalledWith('nucleo.M14.D5', { comandos: ['ssh ubuntu@1.2.3.4', 'sudo apt update'] })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Recomeçar' }))
+    expect(screen.getByText('Passo 1 de 2')).toBeInTheDocument()
+    expect(terminal).toBeEmptyDOMElement()
+  })
+
   it('múltipla escolha envia a alternativa e mostra a explicação no acerto', async () => {
     const { enviar, aoCorrigir } = montar({
       ...comum,
@@ -191,7 +238,7 @@ describe('PainelDesafio', () => {
   })
 
   it('tipo ainda não suportado avisa e não tem botão', () => {
-    montar({ ...comum, id: 'd', tipo: 'simulador_terminal', suportado: false })
+    montar({ ...comum, id: 'd', tipo: 'numerica', suportado: false })
     expect(screen.getByText(/chega numa próxima versão/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Enviar resposta' })).toBeNull()
   })

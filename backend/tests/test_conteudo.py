@@ -193,3 +193,29 @@ def test_job_do_ci_so_com_ci_verde(copia):
 
     _editar_yaml(arq, verificacoes=["pr_aberto", "ci_verde"])
     assert carregar(copia).erros == []
+
+
+def test_simulador_terminal(copia):
+    pasta = copia / M01 / "desafios"
+    base = {
+        "id": "nucleo.M01.D9",
+        "titulo": "Terminal",
+        "tipo": "simulador_terminal",
+        "dificuldade": "facil",
+        "enunciado": "Faça os passos.",
+        "explicacao_pos": "Pronto.",
+    }
+    arq = pasta / "D9-terminal.yaml"
+    passo = {"objetivo": "Liste a pasta", "aceita": ["^ls( -la)?$"], "saida": "a.txt"}
+    arq.write_text(yaml.safe_dump(base | {"cenario": [passo]}, allow_unicode=True), encoding="utf-8")
+    assert carregar(copia).erros == []
+
+    # A regex também roda no navegador: grupo nomeado do Python não serve.
+    _editar_yaml(arq, cenario=[passo | {"aceita": ["^(?P<cmd>ls)$"]}])
+    assert _tem_erro(carregar(copia), "JavaScript")
+
+    _editar_yaml(arq, cenario=[passo | {"aceita": []}])
+    assert _tem_erro(carregar(copia), "aceita")
+
+    _editar_yaml(arq, cenario=[])
+    assert _tem_erro(carregar(copia), "cenario")
