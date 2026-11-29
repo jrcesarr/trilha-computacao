@@ -4,7 +4,7 @@ import remarkDirective from 'remark-directive'
 import remarkGfm from 'remark-gfm'
 import { ShieldAlert, TriangleAlert, Lightbulb } from 'lucide-react'
 import type { Termo } from '../lib/tipos'
-import { CAIXAS, PREFIXO_TERMO, remarkCaixas, trocarTermos, type Caixa } from './markdown'
+import { CAIXAS, PREFIXO_TERMO, remarkCaixas, trocarTermos, type Caixa } from './textoDoModulo'
 
 const ICONE_CAIXA = { atencao: TriangleAlert, seguranca: ShieldAlert, exemplo: Lightbulb }
 const COR_CAIXA = { atencao: 'var(--color-dados)', seguranca: 'var(--color-produto)', exemplo: 'var(--color-front)' }
