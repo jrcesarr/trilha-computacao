@@ -10,6 +10,7 @@ import { Alternativas } from './Alternativas'
 import { Dica } from './Dica'
 import { Associar } from './Associar'
 import { CodigoMarcavel } from './Codigo'
+import { CodigoVerificacao } from './CodigoVerificacao'
 import { Ordenar } from './Ordenar'
 import { Repositorio, ResultadoRepositorio } from './Repositorio'
 import { EditorCodigo } from './editor/EditorCodigo'
@@ -19,9 +20,13 @@ import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
 function mensagemDeErro(e: unknown, tipo: Desafio['tipo']): string {
   if (e instanceof ErroApi && e.status === 409) return 'Conclua os desafios anteriores primeiro.'
   if (e instanceof ErroApi && e.status === 401) return 'Sua sessão expirou. Entre de novo.'
-  if (e instanceof ErroApi && e.status === 503) return 'O GitHub não respondeu agora. Tente de novo em instantes.'
-  // Só o desafio de repositório devolve mensagens escritas para o bixo ("cole o link do PR...").
-  if (tipo === 'repositorio' && e instanceof ErroApi && e.status === 422 && typeof e.detalhe === 'string')
+  if (e instanceof ErroApi && e.status === 503)
+    return tipo === 'repositorio'
+      ? 'O GitHub não respondeu agora. Tente de novo em instantes.'
+      : 'A conferência está fora do ar agora. Tente de novo mais tarde.'
+  // Só estes desafios devolvem mensagens escritas para o bixo ("cole o link do PR...").
+  const comMensagem = tipo === 'repositorio' || tipo === 'codigo_verificacao'
+  if (comMensagem && e instanceof ErroApi && e.status === 422 && typeof e.detalhe === 'string')
     return e.detalhe.replace(/^resposta inválida: /, '')
   return 'Não deu para enviar. Tente de novo em instantes.'
 }
@@ -137,6 +142,10 @@ export function PainelDesafio({
         <Repositorio modelo={d.repositorio_modelo} verificacoes={d.verificacoes} url={r.url} aoMudar={(url) => mudar({ url })} />
       )}
 
+      {d.tipo === 'codigo_verificacao' && (
+        <CodigoVerificacao comoObter={d.como_obter} termos={termos} codigo={r.valor} aoMudar={(valor) => mudar({ valor })} />
+      )}
+
       {d.tipo === 'editor_codigo' && (
         <EditorCodigo
           linguagem={d.linguagem}
@@ -187,7 +196,7 @@ export function PainelDesafio({
                 </>
               ) : (
                 <>
-                  Ainda não.{' '}
+                  {d.tipo === 'codigo_verificacao' ? 'Esse não é o seu código.' : 'Ainda não.'}{' '}
                   {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.linhas && 'A linha está certa, reveja o motivo.'}
                   {d.tipo === 'encontre_problema' && d.motivo && resultado.partes.motivo && 'O motivo está certo, reveja a linha.'}
                   {' '}Tente de novo.

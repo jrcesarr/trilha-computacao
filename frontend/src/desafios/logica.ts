@@ -60,6 +60,8 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
       return r.testado.execucao.resultados.length && r.testado.execucao.resultados.every((t) => t.passou)
         ? { codigo: r.codigo, resultados: r.testado.execucao.resultados }
         : null
+    case 'codigo_verificacao':
+      return r.valor.trim() ? { codigo: r.valor.trim() } : null
     case 'numerica': {
       const v = Number(r.valor.replace(',', '.'))
       return r.valor.trim() && Number.isFinite(v) ? { valor: v } : null

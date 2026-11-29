@@ -53,7 +53,10 @@ export function criarApi(obterToken: ObterToken, base: string, buscar: typeof fe
 
 export type Api = ReturnType<typeof criarApi>
 
+/** Endereço da API. Também aparece nos comandos dos desafios (como o curl do M07). */
+export const URL_API: string = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+
 export const api = criarApi(
   async () => (await supabase.auth.getSession()).data.session?.access_token ?? null,
-  import.meta.env.VITE_API_URL ?? 'http://localhost:8000',
+  URL_API,
 )

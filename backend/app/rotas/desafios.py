@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from ..auth import Usuario
 from ..banco import modelos as db
 from ..banco.sessao import sessao
+from ..codigos import SemSegredo, conferir_codigo
+from ..config import config
 from ..correcao import RespostaInvalida, TipoNaoCorrigidoNoServidor, corrigir
 from ..github import GitHub, GitHubIndisponivel, github, verificar_repositorio
 from ..grafo import Estado
@@ -68,6 +70,8 @@ def enviar_tentativa(
             resultado = verificar_repositorio(
                 d.dados, entrada.resposta, usuario.github, gh, _revisores(db_, d.dados["verificacoes"])
             )
+        elif d.tipo == "codigo_verificacao":
+            resultado = conferir_codigo(d.dados, entrada.resposta, usuario.github, config().segredo_codigos)
         else:
             resultado = corrigir(d.tipo, d.dados, entrada.resposta)
     except RespostaInvalida as e:
@@ -76,6 +80,10 @@ def enviar_tentativa(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="o GitHub não respondeu agora; tente de novo em instantes",
+        ) from e
+    except SemSegredo as e:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, detail="a conferência de códigos está indisponível agora"
         ) from e
     except TipoNaoCorrigidoNoServidor as e:
         raise HTTPException(

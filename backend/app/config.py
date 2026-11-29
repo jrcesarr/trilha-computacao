@@ -21,6 +21,10 @@ class Config(BaseSettings):
     github_token: str | None = None
     """Token só de leitura do GitHub, para os desafios de repositório. Sem ele: 60 consultas por hora."""
 
+    segredo_codigos: str | None = None
+    """Segredo dos códigos de verificação (desafios como o do curl, no M07). Sem ele, esses desafios
+    ficam indisponíveis. Gere com `python -c "import secrets; print(secrets.token_urlsafe(32))"`."""
+
     cors_origens: list[str] = ["http://localhost:5173"]
     pasta_conteudo: Path = RAIZ_REPO / "content"
 

@@ -249,7 +249,18 @@ class Repositorio(DesafioBase):
 
 class CodigoVerificacao(DesafioBase):
     tipo: Literal["codigo_verificacao"]
-    como_obter: str
+    como_obter: str = Field(
+        description="Markdown com o passo a passo. {api} vira o endereço da API e {github}, o login do bixo."
+    )
+    exercicio: str = Field(description="Qual exercício gera o código (app/codigos.py, EXERCICIOS).")
+
+    @model_validator(mode="after")
+    def _exercicio_existe(self) -> CodigoVerificacao:
+        from ..codigos import EXERCICIOS
+
+        if self.exercicio not in EXERCICIOS:
+            raise ValueError(f"exercicio {self.exercicio!r} não existe; os que existem: {sorted(EXERCICIOS)}")
+        return self
 
 
 class ErroComum(Base):

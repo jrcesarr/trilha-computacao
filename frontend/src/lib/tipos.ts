@@ -69,7 +69,12 @@ export type Desafio =
       /** Em js e ts: a página fixa onde o código roda. */
       pagina: string | null
     })
-  | (DesafioComum & { tipo: 'codigo_verificacao' | 'simulador_terminal' })
+  | (DesafioComum & {
+      tipo: 'codigo_verificacao'
+      /** Markdown com o passo a passo. {api} e {github} são trocados na tela. */
+      como_obter: string
+    })
+  | (DesafioComum & { tipo: 'simulador_terminal' })
 
 export type TipoDesafio = Desafio['tipo']
 
