@@ -90,7 +90,7 @@ export function PainelDesafio({
       {d.tipo === 'ordenar' && <Ordenar blocos={d.blocos} ordem={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />}
 
       {d.tipo === 'associar' && (
-        <Associar esquerda={d.esquerda} direita={d.direita} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
+        <Associar esquerda={d.esquerda} direita={d.direita} repete={d.direita_repete} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
       )}
 
       {d.tipo === 'encontre_problema' && (

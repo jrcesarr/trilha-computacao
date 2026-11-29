@@ -111,3 +111,23 @@ def test_associar_embaralha_so_a_direita():
     assert v["esquerda"] == [p["esquerda"] for p in d["pares"]]
     assert sorted(v["direita"]) == sorted(p["direita"] for p in d["pares"])
     assert v["direita"] != [p["direita"] for p in d["pares"]]
+
+
+def test_associar_com_direita_repetida():
+    d = {
+        "tipo": "associar",
+        "direita_repete": True,
+        "pares": [
+            {"esquerda": "Commit errado já na main", "direita": "revert"},
+            {"esquerda": "Commit local com erro", "direita": "reset"},
+            {"esquerda": "Segredo já enviado", "direita": "revert"},
+        ],
+        **{k: None for k in ("id", "titulo", "dificuldade", "enunciado")},
+    }
+    certo = {p["esquerda"]: p["direita"] for p in d["pares"]}
+    assert corrigir("associar", d, {"pares": certo}).correta
+    assert not corrigir("associar", d, {"pares": dict(certo, **{"Segredo já enviado": "reset"})}).correta
+
+    v = visao_publica(d, "u1")
+    assert sorted(v["direita"]) == ["reset", "revert"]  # cada opção aparece uma vez
+    assert v["direita_repete"] is True

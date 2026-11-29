@@ -46,7 +46,10 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             v["blocos"] = _embaralhar(dados["blocos"], semente)
         case "associar":
             v["esquerda"] = [p["esquerda"] for p in dados["pares"]]
-            v["direita"] = _embaralhar([p["direita"] for p in dados["pares"]], semente)
+            # Sem repetir as opções: com direita_repete, "revert" aparece uma vez só.
+            direita = list(dict.fromkeys(p["direita"] for p in dados["pares"]))
+            v["direita"] = _embaralhar(direita, semente)
+            v["direita_repete"] = dados.get("direita_repete", False)
         case "encontre_problema":
             v |= {"codigo": dados["codigo"], "linguagem": dados["linguagem"]}
             v["motivo"] = _alternativas(dados["motivo"])

@@ -149,6 +149,10 @@ class Par(Base):
 class Associar(DesafioBase):
     tipo: Literal["associar"]
     pares: list[Par]
+    direita_repete: bool = Field(
+        default=False,
+        description="Classificar: várias da esquerda podem ter a mesma resposta (ex.: revert ou reset).",
+    )
 
     @model_validator(mode="after")
     def _confere_pares(self) -> Associar:
@@ -156,8 +160,12 @@ class Associar(DesafioBase):
             raise ValueError("são precisos pelo menos 2 pares")
         esquerdas = [p.esquerda for p in self.pares]
         direitas = [p.direita for p in self.pares]
-        if len(set(esquerdas)) != len(esquerdas) or len(set(direitas)) != len(direitas):
-            raise ValueError("os lados de cada par precisam ser únicos")
+        if len(set(esquerdas)) != len(esquerdas):
+            raise ValueError("o lado esquerdo dos pares precisa ser único")
+        if not self.direita_repete and len(set(direitas)) != len(direitas):
+            raise ValueError("o lado direito repete; use direita_repete: true se for de propósito")
+        if self.direita_repete and len(set(direitas)) < 2:
+            raise ValueError("com direita_repete, são precisas pelo menos 2 respostas diferentes")
         return self
 
 

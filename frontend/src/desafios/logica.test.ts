@@ -22,7 +22,7 @@ describe('mover', () => {
 
 describe('montarResposta', () => {
   it('associar só fica pronto com todos os pares', () => {
-    const d: Desafio = { ...comum, id: 'x', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['A', 'B'] }
+    const d: Desafio = { ...comum, id: 'x', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['A', 'B'], direita_repete: false }
     const r = rascunhoInicial(d)
     expect(montarResposta(d, { ...r, pares: { pwd: 'A' } })).toBeNull()
     expect(montarResposta(d, { ...r, pares: { pwd: 'A', ls: 'B' } })).toEqual({ pares: { pwd: 'A', ls: 'B' } })

@@ -66,11 +66,28 @@ describe('PainelDesafio', () => {
   })
 
   it('associar envia os pares escolhidos', async () => {
-    const { enviar } = montar({ ...comum, id: 'd', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['Lista', 'Mostra'] })
+    const { enviar } = montar({ ...comum, id: 'd', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['Lista', 'Mostra'], direita_repete: false })
     await userEvent.selectOptions(screen.getByLabelText('pwd'), 'Mostra')
     await userEvent.selectOptions(screen.getByLabelText('ls'), 'Lista')
     await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
     expect(enviar).toHaveBeenCalledWith('d', { pares: { pwd: 'Mostra', ls: 'Lista' } })
+  })
+
+  it('associar com respostas repetidas deixa usar a mesma opção de novo', async () => {
+    const { enviar } = montar({
+      ...comum,
+      id: 'd',
+      tipo: 'associar',
+      esquerda: ['Commit errado já na main', 'Segredo já enviado'],
+      direita: ['revert', 'reset'],
+      direita_repete: true,
+    })
+    await userEvent.selectOptions(screen.getByLabelText('Commit errado já na main'), 'revert')
+    await userEvent.selectOptions(screen.getByLabelText('Segredo já enviado'), 'revert')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+    expect(enviar).toHaveBeenCalledWith('d', {
+      pares: { 'Commit errado já na main': 'revert', 'Segredo já enviado': 'revert' },
+    })
   })
 
   it('encontre o problema diz qual parte rever', async () => {
