@@ -13,6 +13,8 @@
  *   React de public/editor/runtime-react.js. Os testes ganham renderizar(), clicar(), digitar()
  *   e texto().
  * - `python`: o Pyodide roda no iframe, e os testes são em Python (ver python/rodarPython.ts).
+ * - `sql`: as consultas rodam num SQLite, pelo mesmo Pyodide, e os testes são em Python
+ *   (ver sql/harnessSql.ts). O resultado de cada consulta aparece no console.
  *
  * Formato do arquivo de testes:
  *
@@ -25,8 +27,12 @@
  */
 
 import { documentoPython, entregarAtivos, PEDE_PYODIDE, PYODIDE_PRONTO } from './python/rodarPython'
+import { HARNESS_SQL } from './sql/harnessSql'
 
-export type LinguagemEditor = 'html' | 'js' | 'ts' | 'python'
+export type LinguagemEditor = 'html' | 'js' | 'ts' | 'python' | 'sql'
+
+/** As linguagens que rodam no Pyodide. */
+export const usaPyodide = (linguagem: LinguagemEditor) => linguagem === 'python' || linguagem === 'sql'
 
 export interface ResultadoTeste {
   nome: string
@@ -46,7 +52,7 @@ export const NOME_ERRO_DE_TIPO = 'O TypeScript não aponta nenhum erro'
 // Os testes com dados de API esperam a tela mudar (aguardar, no runtime do React). Num notebook lento,
 // 5 s ficavam no limite; 10 s ainda param um laço infinito sem deixar o bixo esperando demais.
 const TEMPO_LIMITE_MS = 10_000
-// Em Python, o relógio dos testes só começa depois que o Pyodide carregou (a primeira vez baixa ~13 MB).
+// Em Python e em SQL, o relógio dos testes só começa depois que o Pyodide carregou (a primeira vez baixa ~13 MB).
 const TEMPO_CARREGAR_PYTHON_MS = 60_000
 const PAGINA_EM_BRANCO = '<!doctype html>\n<html lang="pt-BR">\n<head><meta charset="utf-8" /></head>\n<body></body>\n</html>'
 
@@ -163,6 +169,7 @@ export function montarDocumento(
     return documentoTs(ts, nonce, pagina)
   }
   if (linguagem === 'python') return documentoPython(codigo, testes, nonce, TIPO_MENSAGEM, NOME_ERRO_DO_CODIGO)
+  if (linguagem === 'sql') return documentoPython(codigo, testes, nonce, TIPO_MENSAGEM, NOME_ERRO_DO_CODIGO, HARNESS_SQL)
   const fim = `<script>${protegerScript(executor(testes, nonce))}</script>\n`
   // Em html, nada pode vir antes do <!doctype> do bixo (o navegador entraria no modo de compatibilidade).
   if (linguagem === 'html') return `${codigo}\n<script>${protegerScript(preparo(null))}</script>\n${fim}`
@@ -215,14 +222,14 @@ export async function rodarTestes(
     function aoReceber(ev: MessageEvent) {
       const dados = ev.data as { tipo?: string; nonce?: string; resultados?: unknown; console?: unknown } | null
       if (ev.source !== iframe.contentWindow || dados?.nonce !== nonce) return
-      if (linguagem === 'python' && dados.tipo === PEDE_PYODIDE && ev.source) {
+      if (usaPyodide(linguagem) && dados.tipo === PEDE_PYODIDE && ev.source) {
         marcarTempo(TEMPO_CARREGAR_PYTHON_MS)
         entregarAtivos(ev.source as Window, nonce).catch((e: unknown) =>
           terminar({ resultados: [{ nome: 'O Python carregou', passou: false, erro: String(e instanceof Error ? e.message : e) }], console: [] }),
         )
         return
       }
-      if (linguagem === 'python' && dados.tipo === PYODIDE_PRONTO) {
+      if (usaPyodide(linguagem) && dados.tipo === PYODIDE_PRONTO) {
         marcarTempo(TEMPO_LIMITE_MS)
         return
       }

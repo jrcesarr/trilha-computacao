@@ -152,7 +152,8 @@ def test_visao_publica_do_editor():
     )
     assert visao_publica(EDITOR | {"linguagem": "ts"}, "u1:d")["suportado"]
     assert visao_publica(EDITOR | {"linguagem": "python"}, "u1:d")["suportado"]
-    assert not visao_publica(EDITOR | {"linguagem": "sql"}, "u1:d")["suportado"]
+    assert visao_publica(EDITOR | {"linguagem": "sql"}, "u1:d")["suportado"]
+    assert not visao_publica(EDITOR | {"linguagem": "cobol"}, "u1:d")["suportado"]
 
 
 # ---------- visão pública ----------

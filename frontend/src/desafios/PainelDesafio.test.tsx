@@ -6,6 +6,7 @@ import { renderizar } from '../testes/renderizar'
 import { PainelDesafio } from './PainelDesafio'
 
 vi.mock('./editor/rodarTestes', () => ({
+  usaPyodide: () => false,
   rodarTestes: vi.fn().mockResolvedValue({
     resultados: [
       { nome: 'Fica no meio', passou: true },
