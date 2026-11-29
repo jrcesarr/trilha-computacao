@@ -1,0 +1,27 @@
+id: nucleo.M07.D1
+titulo: As partes da URL
+tipo: associar
+direita_repete: true
+enunciado: |
+  Cada pedaço da esquerda saiu de uma destas URLs. Diga qual parte da URL ele é.
+
+  ```
+  https://api.comp.dev:8000/pedidos?status=aberto
+  http://localhost:5173/itens/42
+  https://www.google.com/search?q=dns
+  ```
+pares:
+  - {esquerda: "https", direita: "Protocolo"}
+  - {esquerda: "http", direita: "Protocolo"}
+  - {esquerda: "api.comp.dev", direita: "Domínio"}
+  - {esquerda: "www.google.com", direita: "Domínio"}
+  - {esquerda: "8000", direita: "Porta"}
+  - {esquerda: "5173", direita: "Porta"}
+  - {esquerda: "/itens/42", direita: "Caminho"}
+  - {esquerda: "/search", direita: "Caminho"}
+  - {esquerda: "status=aberto", direita: "Query string"}
+  - {esquerda: "q=dns", direita: "Query string"}
+explicacao_pos: |
+  A ordem é sempre a mesma: `protocolo://domínio:porta/caminho?query`. A porta só aparece quando não é a padrão (443 no `https`, 80 no `http`), por isso o Google não mostra a sua.
+
+  O `localhost` também é um domínio: o nome do seu próprio computador.

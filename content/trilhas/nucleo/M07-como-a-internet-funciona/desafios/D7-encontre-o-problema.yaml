@@ -1,0 +1,23 @@
+id: nucleo.M07.D7
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M07.D6]
+enunciado: Estes são os endpoints de uma API. Marque a linha com problema e escolha todos os motivos.
+linguagem: text
+codigo: |
+  GET    /itens        lista os itens
+  POST   /itens        cria um item
+  GET    /itens/42     mostra o item 42
+  GET    /login?usuario=ana&senha=123
+  DELETE /itens/42     apaga o item 42
+linhas_corretas: [4]
+motivo:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "O método está errado. Entrar cria uma sessão no servidor, e um GET pode ser repetido e guardado em cache sem ninguém pedir"}
+    - {id: b, texto: "A senha vai na URL, e a URL fica gravada em logs do servidor, no histórico do navegador e em prints"}
+    - {id: c, texto: "Faltou a porta no caminho"}
+    - {id: d, texto: "O caminho deveria ser /logins, no plural"}
+  corretas: [a, b]
+explicacao_pos: |
+  O certo é `POST /login`, com o usuário e a senha no corpo, em JSON. Mesmo com HTTPS, que esconde a URL de quem está no meio do caminho, a URL inteira fica gravada no servidor e no navegador.

@@ -1,0 +1,15 @@
+id: nucleo.M07.D3
+titulo: 401 ou 403?
+tipo: associar
+direita_repete: true
+depende_de: [nucleo.M07.D2]
+enunciado: Em cada situação, a API devolve 401 ou 403?
+pares:
+  - {esquerda: "Pediu a lista de pedidos sem mandar o token", direita: "401 Unauthorized"}
+  - {esquerda: "Mandou um token que venceu ontem", direita: "401 Unauthorized"}
+  - {esquerda: "Um bixo logado tenta abrir o painel do TL", direita: "403 Forbidden"}
+  - {esquerda: "Um usuário logado tenta apagar o pedido de outra pessoa", direita: "403 Forbidden"}
+explicacao_pos: |
+  401 é "não sei quem é você": falta o login, ou ele não vale mais. Entrar de novo resolve.
+
+  403 é "sei quem é você, mas você não pode". Entrar de novo não muda nada: falta permissão.

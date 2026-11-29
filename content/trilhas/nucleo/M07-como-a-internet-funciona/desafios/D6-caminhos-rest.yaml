@@ -1,0 +1,15 @@
+id: nucleo.M07.D6
+titulo: Os caminhos REST
+tipo: multipla_escolha
+depende_de: [nucleo.M07.D2]
+enunciado: Uma loja precisa de três operações na API, nesta ordem, listar os pedidos, ver um pedido e cancelar um pedido. Qual opção segue o REST?
+alternativas:
+  - {id: a, texto: "GET /pedidos, GET /pedidos/42 e PATCH /pedidos/42 com {\"status\": \"cancelado\"} no corpo"}
+  - {id: b, texto: "GET /listarPedidos, GET /verPedido?id=42 e POST /cancelarPedido"}
+  - {id: c, texto: "POST /pedidos, GET /pedidos?id=42 e DELETE /pedidos"}
+  - {id: d, texto: "GET /pedido, GET /pedido/42 e GET /pedido/42/cancelar"}
+corretas: [a]
+explicacao_pos: |
+  No REST, o caminho é o recurso, no plural, e o método é a ação. Cancelar muda o estado do pedido, que continua existindo para o histórico, então é um `PATCH` no pedido.
+
+  A opção d tem um problema a mais: um `GET` que cancela. Um buscador ou um recarregar de página cancelaria pedidos.
