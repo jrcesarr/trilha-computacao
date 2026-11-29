@@ -66,7 +66,12 @@ def enviar_tentativa(
         select(db.Progresso).where(db.Progresso.usuario_id == usuario.id, db.Progresso.desafio_id == d.id)
     )
     if resultado.correta and ja_tinha is None:
-        db_.add(db.Progresso(usuario_id=usuario.id, desafio_id=d.id, usou_dica=False))
+        abriu_dica = db_.scalar(
+            select(db.DicaAberta.id).where(
+                db.DicaAberta.usuario_id == usuario.id, db.DicaAberta.desafio_id == d.id
+            )
+        )
+        db_.add(db.Progresso(usuario_id=usuario.id, desafio_id=d.id, usou_dica=abriu_dica is not None))
     db_.commit()
 
     mapa, concluido = mapa_do_modulo(db_, usuario, d.modulo_id, liberado)
@@ -77,3 +82,39 @@ def enviar_tentativa(
         estados={item.desafio["id"]: item.estado for item in mapa},
         modulo_concluido=concluido,
     )
+
+
+class ArquivoDica(BaseModel):
+    nome: str
+    conteudo: str
+
+
+class DicaSaida(BaseModel):
+    texto: str
+    arquivo: ArquivoDica | None
+
+
+@router.post("/desafios/{desafio_id}/dica", response_model=DicaSaida)
+def abrir_dica(desafio_id: str, usuario: Usuario, db_: Annotated[Session, Depends(sessao)]):
+    """Mostra a dica e registra que a pessoa abriu. O TL vê quantos precisaram dela em cada desafio."""
+    d = db_.get(db.Desafio, desafio_id)
+    if d is None or not d.dados.get("dica"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="este desafio não tem dica")
+    exigir_liberado(db_, usuario, d.modulo_id)
+
+    ja_abriu = db_.scalar(
+        select(db.DicaAberta.id).where(
+            db.DicaAberta.usuario_id == usuario.id, db.DicaAberta.desafio_id == d.id
+        )
+    )
+    if ja_abriu is None:
+        db_.add(db.DicaAberta(usuario_id=usuario.id, desafio_id=d.id))
+        db_.commit()
+
+    dica = d.dados["dica"]
+    arquivo = (
+        ArquivoDica(nome=dica["arquivo"].rsplit("/", 1)[-1], conteudo=dica.get("conteudo", ""))
+        if dica.get("arquivo")
+        else None
+    )
+    return DicaSaida(texto=dica["texto"], arquivo=arquivo)

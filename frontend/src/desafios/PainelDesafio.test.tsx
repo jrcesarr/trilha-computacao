@@ -22,8 +22,11 @@ function resultado(extra: Partial<TentativaResultado> = {}): TentativaResultado 
 function montar(desafio: Desafio, r = resultado()) {
   const enviar = vi.fn().mockResolvedValue(r)
   const aoCorrigir = vi.fn()
-  renderizar(<PainelDesafio desafio={desafio} termos={[]} enviar={enviar} aoCorrigir={aoCorrigir} />)
-  return { enviar, aoCorrigir }
+  const abrirDica = vi.fn().mockResolvedValue({ texto: 'Veja o exemplo.', arquivo: { nome: 'dica.sh', conteudo: 'cd ..' } })
+  renderizar(
+    <PainelDesafio desafio={desafio} termos={[]} enviar={enviar} abrirDica={abrirDica} aoCorrigir={aoCorrigir} />,
+  )
+  return { enviar, aoCorrigir, abrirDica }
 }
 
 describe('PainelDesafio', () => {
@@ -109,6 +112,21 @@ describe('PainelDesafio', () => {
     expect(enviar).toHaveBeenCalledWith('d', { linhas: [2], motivo: ['a'] })
     expect(await screen.findByText(/A linha está certa, reveja o motivo/)).toBeInTheDocument()
     expect(screen.queryByText('Acertou!')).toBeNull()
+  })
+
+  it('dica só abre quando a pessoa pede', async () => {
+    const { abrirDica } = montar({ ...comum, id: 'd', tipo: 'numerica', tem_dica: true })
+    expect(abrirDica).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver dica' }))
+    expect(abrirDica).toHaveBeenCalledWith('d')
+    const dica = await screen.findByRole('complementary', { name: 'Dica' })
+    expect(dica).toHaveTextContent('Veja o exemplo.')
+    expect(dica).toHaveTextContent('dica.sh')
+  })
+
+  it('sem dica, sem botão', () => {
+    montar({ ...comum, id: 'd', tipo: 'numerica' })
+    expect(screen.queryByRole('button', { name: 'Ver dica' })).toBeNull()
   })
 
   it('tipo ainda não suportado avisa e não tem botão', () => {

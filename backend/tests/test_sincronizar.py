@@ -53,3 +53,21 @@ def test_recusa_conteudo_invalido(sessao):
 
 def test_ordem_pelo_numero():
     assert ordem_do_desafio("nucleo.M01.D10") == 10
+
+
+def test_conteudo_do_arquivo_da_dica_vai_junto(sessao, tmp_path):
+    import shutil
+
+    import yaml
+
+    destino = tmp_path / "content"
+    shutil.copytree(CONTENT, destino)
+    pasta = next((destino / "trilhas" / "nucleo").glob("M01*")) / "desafios"
+    (pasta / "D1-dica.sh").write_text("cd ..\n", encoding="utf-8")
+    arq = pasta / "D1-navegar.yaml"
+    dados = yaml.safe_load(arq.read_text(encoding="utf-8"))
+    dados["dica"] = {"texto": "Veja o exemplo.", "arquivo": "D1-dica.sh"}
+    arq.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+
+    sincronizar(carregar(destino), sessao)
+    assert sessao.get(db.Desafio, "nucleo.M01.D1").dados["dica"]["conteudo"] == "cd ..\n"

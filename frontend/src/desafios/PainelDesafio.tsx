@@ -2,11 +2,12 @@ import { useMutation } from '@tanstack/react-query'
 import { CircleCheck, CircleX } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { ErroApi } from '../lib/api'
-import type { Desafio, TentativaResultado, Termo } from '../lib/tipos'
+import type { Desafio, Dica as TDica, TentativaResultado, Termo } from '../lib/tipos'
 import { codigoDoDesafio } from '../modulo/layoutMapa'
 import { Markdown } from '../modulo/Markdown'
 import { TIPOS } from '../modulo/tiposDesafio'
 import { Alternativas } from './Alternativas'
+import { Dica } from './Dica'
 import { Associar } from './Associar'
 import { CodigoMarcavel } from './Codigo'
 import { Ordenar } from './Ordenar'
@@ -22,11 +23,13 @@ export function PainelDesafio({
   desafio: d,
   termos,
   enviar,
+  abrirDica,
   aoCorrigir,
 }: {
   desafio: Desafio
   termos: Termo[]
   enviar: (desafioId: string, resposta: unknown) => Promise<TentativaResultado>
+  abrirDica: (desafioId: string) => Promise<TDica>
   aoCorrigir: (r: TentativaResultado) => void
 }) {
   const [r, setR] = useState<Rascunho>(() => rascunhoInicial(d))
@@ -122,6 +125,8 @@ export function PainelDesafio({
           />
         </label>
       )}
+
+      {d.tem_dica && <Dica desafioId={d.id} termos={termos} abrir={abrirDica} />}
 
       {!d.suportado ? (
         <p className="rounded-xl bg-lateral p-4 text-suave">Este tipo de desafio chega numa próxima versão do site.</p>

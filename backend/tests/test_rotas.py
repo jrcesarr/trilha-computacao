@@ -160,3 +160,39 @@ def test_tl_fecha_de_novo(api):
 def test_dicionario(api):
     termos = api.get("/dicionario", headers=ANA).json()
     assert "terminal" in {t["id"] for t in termos}
+
+
+def _com_dica(sessao, desafio_id: str = f"{M01}.D1") -> None:
+    d = sessao.get(db.Desafio, desafio_id)
+    d.dados = {
+        **d.dados,
+        "dica": {"texto": "Pense em onde você está.", "arquivo": "D1/dica.sh", "conteudo": "cd .."},
+    }
+    sessao.commit()
+
+
+def test_dica_registra_uso_e_vai_para_o_progresso(api, sessao):
+    liberar(api)
+    _com_dica(sessao)
+
+    v = api.get(f"/modulos/{M01}", headers=ANA).json()["desafios"][0]["desafio"]
+    assert v["tem_dica"] is True
+    assert "dica" not in v  # o texto só vem quando a pessoa pede
+
+    r = api.post(f"/desafios/{M01}.D1/dica", headers=ANA)
+    assert r.json() == {
+        "texto": "Pense em onde você está.",
+        "arquivo": {"nome": "dica.sh", "conteudo": "cd .."},
+    }
+    api.post(f"/desafios/{M01}.D1/dica", headers=ANA)  # abrir de novo não duplica
+    assert sessao.query(db.DicaAberta).count() == 1
+
+    tentar(api, f"{M01}.D1", {"escolhidas": ["b"]})
+    assert sessao.query(db.Progresso).one().usou_dica is True
+    assert api.get("/tl/modulos", headers=TL).json()[0]["desafios"][0]["usaram_dica"] == 1
+
+
+def test_dica_de_desafio_sem_dica_ou_modulo_fechado(api, sessao):
+    assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 404
+    _com_dica(sessao)
+    assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 403

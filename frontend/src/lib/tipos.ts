@@ -95,6 +95,11 @@ export interface Modulo {
   desafios: DesafioNoMapa[]
 }
 
+export interface Dica {
+  texto: string
+  arquivo: { nome: string; conteudo: string } | null
+}
+
 export interface TentativaResultado {
   correta: boolean
   partes: Record<string, boolean>

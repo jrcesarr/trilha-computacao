@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Modulo, Perfil, Termo, Trilha, TentativaResultado } from './tipos'
+import type { Dica, Modulo, Perfil, Termo, Trilha, TentativaResultado } from './tipos'
 
 export class ErroApi extends Error {
   readonly status: number
@@ -40,6 +40,9 @@ export function criarApi(obterToken: ObterToken, base: string, buscar: typeof fe
     trilhas: () => pedir<Trilha[]>('/trilhas'),
     modulo: (id: string) => pedir<Modulo>(`/modulos/${encodeURIComponent(id)}`),
     dicionario: () => pedir<Termo[]>('/dicionario'),
+    /** Mostra a dica e registra que a pessoa abriu. */
+    dica: (desafioId: string) =>
+      pedir<Dica>(`/desafios/${encodeURIComponent(desafioId)}/dica`, { method: 'POST' }),
     tentar: (desafioId: string, resposta: unknown) =>
       pedir<TentativaResultado>(`/desafios/${encodeURIComponent(desafioId)}/tentativas`, {
         method: 'POST',
