@@ -54,7 +54,7 @@ export function PainelDesafio({
   }
 
   return (
-    <form onSubmit={aoEnviar} className="cartao grid gap-5" aria-labelledby={`titulo-${d.id}`}>
+    <form onSubmit={aoEnviar} className="cartao grid grid-cols-[minmax(0,1fr)] gap-5" aria-labelledby={`titulo-${d.id}`}>
       <header>
         <p className="text-sm text-apagado">
           <span className="font-mono">{codigoDoDesafio(d.id)}</span> · {TIPOS[d.tipo].nome}
