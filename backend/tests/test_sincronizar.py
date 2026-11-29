@@ -11,10 +11,11 @@ from .conftest import CONTENT
 
 
 def test_sincroniza_o_conteudo_do_repositorio(sessao):
-    resumo = sincronizar(carregar(CONTENT), sessao)
+    conteudo = carregar(CONTENT)
+    resumo = sincronizar(conteudo, sessao)
     sessao.commit()
 
-    assert resumo.gravados["modulos"] == 1
+    assert resumo.gravados["modulos"] == len(conteudo.modulos)
     assert resumo.orfaos == []
     m01 = sessao.get(db.Modulo, "nucleo.M01")
     assert m01.titulo == "Ambiente e terminal"

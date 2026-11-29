@@ -117,7 +117,7 @@ def test_fluxo_de_tentativas(api, sessao):
 
 def test_concluir_o_modulo(api):
     liberar(api)
-    g = {d.id.rsplit(".", 1)[1]: d for m in carregar(CONTENT).modulos.values() for d in m.desafios}
+    g = {d.id.rsplit(".", 1)[1]: d for d in carregar(CONTENT).modulos[M01].desafios}
     respostas = {
         "D1": {"escolhidas": g["D1"].corretas},
         "D2": {"ordem": g["D2"].ordens_validas[0]},
