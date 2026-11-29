@@ -17,19 +17,19 @@ O conteúdo fica no Git e o estado (liberação, tentativas, progresso) fica no 
 
 ## Como rodar no seu computador
 
-Precisa de: Docker, Node 22, [uv](https://docs.astral.sh/uv/) e a [CLI do Supabase](https://supabase.com/docs/guides/local-development/cli/getting-started).
+Precisa de: Docker (aberto e rodando), Node 22 e [uv](https://docs.astral.sh/uv/). A CLI do Supabase roda pelo `npx supabase`, sem instalar nada a mais.
 
 **1. Supabase (login e banco)**
 
 1. Crie um OAuth App em github.com/settings/developers com o callback `http://127.0.0.1:54321/auth/v1/callback`.
 2. Copie `supabase/.env.example` para `supabase/.env` e preencha o id e o segredo do app.
-3. Rode `supabase start`. No fim ele mostra a chave anon e o JWT secret.
+3. Rode `npx supabase start`. No fim ele mostra as chaves. Guarde só a publishable (`sb_publishable_...`); a secret (`sb_secret_...`) não é usada pelo projeto e nunca vai para o front.
 
 **2. API**
 
 ```bash
 cd backend
-cp .env.example .env              # cole o JWT secret em SUPABASE_JWT_SECRET
+cp .env.example .env              # pode deixar SUPABASE_JWT_SECRET vazio
 uv sync
 uv run alembic upgrade head       # cria as tabelas
 uv run sincronizar-conteudo       # copia content/ para o banco
@@ -40,7 +40,7 @@ uv run uvicorn app.main:app --reload
 
 ```bash
 cd frontend
-cp .env.example .env.local        # cole a chave anon em VITE_SUPABASE_ANON_KEY
+cp .env.example .env.local        # cole a sb_publishable_... em VITE_SUPABASE_ANON_KEY
 npm install
 npm run dev                       # http://localhost:5173
 ```

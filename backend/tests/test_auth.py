@@ -53,3 +53,51 @@ def test_exigir_papel(cliente, sessao):
     c = TestClient(app)
     assert c.get("/so-tl", headers=cabecalho("u-tl", "tl")).status_code == 200
     assert c.get("/so-tl", headers=cabecalho("u-bixo", "bixo")).status_code == 403
+
+
+# ---------- chaves assimétricas (JWKS) ----------
+
+
+def _token_es256(chave_privada, **extra) -> str:
+    claims = {"sub": "u-es", "aud": "authenticated", "exp": datetime.now(UTC) + timedelta(hours=1), **extra}
+    return jwt.encode(claims, chave_privada, algorithm="ES256", headers={"kid": "k1"})
+
+
+def test_aceita_es256_pelo_jwks(monkeypatch):
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from app.auth import Verificador
+
+    privada = ec.generate_private_key(ec.SECP256R1())
+    ver = Verificador(None, "http://supabase.invalido")
+    monkeypatch.setattr(
+        ver._jwks, "get_signing_key_from_jwt", lambda _t: jwt.PyJWK.from_dict(_jwk_publica(privada))
+    )
+    assert ver.claims(_token_es256(privada))["sub"] == "u-es"
+
+    outra = ec.generate_private_key(ec.SECP256R1())
+    with pytest.raises(jwt.InvalidSignatureError):
+        ver.claims(_token_es256(outra))
+
+
+def _jwk_publica(privada) -> dict:
+    import json
+
+    from jwt.algorithms import ECAlgorithm
+
+    return {**json.loads(ECAlgorithm.to_jwk(privada.public_key())), "kid": "k1", "alg": "ES256"}
+
+
+def test_hs256_sem_segredo_e_recusado():
+    from app.auth import Verificador
+
+    with pytest.raises(jwt.InvalidTokenError, match="SUPABASE_JWT_SECRET"):
+        Verificador("", "http://supabase.invalido").claims(token())
+
+
+def test_alg_none_e_recusado():
+    from app.auth import Verificador
+
+    sem_assinatura = jwt.encode({"sub": "x", "aud": "authenticated"}, None, algorithm="none")
+    with pytest.raises(jwt.InvalidTokenError):
+        Verificador("qualquer-segredo-com-32-bytes-ou-mais!", "http://x").claims(sem_assinatura)
