@@ -1,0 +1,26 @@
+id: nucleo.M09.D3
+titulo: Criar tarefa, com POST
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M09.D1, nucleo.M09.D2]
+repositorio_modelo: itajr-comp/trilha-fastapi-m9
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D3 POST /tarefas
+enunciado: |
+  Os desafios D3 a D6 são feitos numa API de tarefas, num repositório só. Cada desafio é um PR.
+
+  1. Em `github.com/itajr-comp/trilha-fastapi-m9`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Clone o seu repositório, rode `uv run fastapi dev app/main.py` e abra o `/docs` para ver o que já existe.
+  3. Crie a branch `feat/criar-tarefa`.
+  4. Em `app/schemas/tarefa.py`, crie o modelo `TarefaCriar`, só com o `titulo`, que não pode ser vazio.
+  5. Em `app/routers/tarefas.py`, crie o `POST /tarefas`, que recebe um `TarefaCriar`, cria a tarefa pelo service e devolve a tarefa criada com status 201.
+  6. Rode `uv run pytest tests/test_d3_criar_tarefa.py` até passar, faça o commit e abra o PR para a `main` do seu repositório.
+
+  No PR, a aba **Checks** mostra um job por desafio. Só o **D3 POST /tarefas** precisa passar agora: os outros ficam vermelhos até você fazer os outros desafios. Quando ele passar, cole aqui o link do PR. Depois, faça o merge, porque o D4 usa esta rota.
+dica:
+  texto: |
+    O service já tem a função `criar(titulo)`, que escolhe o id e devolve a `Tarefa`. A rota só precisa chamar e devolver.
+
+    Para o título não poder ser vazio, use `Field(min_length=1)`. Para o 201, use `status_code=status.HTTP_201_CREATED` no decorador, e `response_model=Tarefa` para o `/docs` mostrar o formato da resposta.
+explicacao_pos: |
+  Repare no que o teste `test_o_cliente_nao_escolhe_o_id_nem_o_feita` conferiu: o cliente mandou `id` e `feita`, e nenhum dos dois entrou, porque o `TarefaCriar` não tem esses campos. O modelo de entrada é também uma lista do que o cliente pode mexer.

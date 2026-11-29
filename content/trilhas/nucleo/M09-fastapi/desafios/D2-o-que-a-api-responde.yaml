@@ -1,0 +1,32 @@
+id: nucleo.M09.D2
+titulo: O que a API responde?
+tipo: associar
+direita_repete: true
+enunciado: |
+  Esta é a rota, com o modelo do corpo:
+
+  ```python
+  class ItemCriar(BaseModel):
+      nome: str = Field(min_length=1)
+      preco: float = Field(gt=0)
+      categoria: str | None = None
+
+
+  @app.post("/itens", status_code=201)
+  def criar_item(dados: ItemCriar):
+      return dados
+  ```
+
+  Para cada corpo enviado no `POST /itens`, qual é o status da resposta?
+pares:
+  - {esquerda: '{"nome": "Caneta", "preco": 2.5}', direita: "201"}
+  - {esquerda: '{"nome": "Caneta", "preco": "2.5"}', direita: "201"}
+  - {esquerda: '{"nome": "Caneta"}', direita: "422"}
+  - {esquerda: '{"nome": "", "preco": 2.5}', direita: "422"}
+  - {esquerda: '{"nome": "Caneta", "preco": 2.5, "id": 7}', direita: "201"}
+  - {esquerda: '{"nome": "Caneta", "preco": -1}', direita: "422"}
+explicacao_pos: |
+  - O texto `"2.5"` dá 201: o Pydantic converte para número quando consegue. Já `"dois"` daria 422.
+  - Sem `preco` dá 422: o campo não tem valor padrão, então é obrigatório. A `categoria` tem `= None` e pode faltar.
+  - O nome vazio e o preço negativo dão 422 pelas regras do `Field`.
+  - O `id` extra dá 201, e o `id` some: campo que o modelo não conhece é ignorado. É por isso que o cliente não consegue escolher o `id`, nem mandar um `is_admin` que o modelo não tem.
