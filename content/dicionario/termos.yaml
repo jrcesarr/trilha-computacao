@@ -1215,3 +1215,74 @@
   frase: O e-mail que o sistema manda por causa de algo que a pessoa fez, como a confirmação de um pedido ou a troca de senha.
   analogia: O recibo que a loja entrega no caixa, e não o panfleto de promoção.
   modulo: nucleo.M16
+- id: llm
+  termo: LLM
+  frase: 'Modelo de linguagem grande: um programa treinado com muito texto para prever o próximo pedaço de texto. Bom em resumir, classificar e extrair; erra com confiança.'
+  analogia: Um estagiário que leu a internet inteira, escreve muito bem, mas às vezes inventa e não admite.
+  modulo: nucleo.M17
+- id: alucinacao
+  termo: Alucinação
+  frase: Quando o LLM inventa uma informação e apresenta como certa. Ele não sabe que está inventando.
+  analogia: Quem responde qualquer coisa com toda a segurança, para não dizer "não sei".
+  modulo: nucleo.M17
+- id: provedor
+  termo: Provedor
+  frase: A empresa que roda o modelo e oferece a API para chamar, como a OpenAI, a Anthropic ou o Groq.
+  analogia: 'A usina que gera a energia: você só liga na tomada e paga a conta.'
+  modulo: nucleo.M17
+- id: token-de-llm
+  termo: Token (LLM)
+  frase: O pedaço de palavra que o LLM lê e escreve. O provedor cobra por token de entrada e de saída.
+  analogia: As sílabas de uma mensagem, cobradas uma a uma.
+  confunde_com:
+  - termo: Token de login
+    diferenca: O token do M10 prova que a pessoa fez login. O token de LLM é um pedaço de texto.
+  modulo: nucleo.M17
+- id: limite-de-gasto
+  termo: Limite de gasto
+  frase: O teto de gasto configurado no painel do provedor. Passou dele, as chamadas param, em vez de a conta crescer.
+  analogia: 'O limite do cartão pré-pago: acabou o saldo, para de comprar.'
+  modulo: nucleo.M17
+- id: prompt
+  termo: Prompt
+  frase: 'O texto que você manda para o LLM: as instruções e o conteúdo da vez.'
+  analogia: O briefing que você entrega para alguém fazer um trabalho.
+  modulo: nucleo.M17
+- id: mensagem-de-sistema
+  termo: Mensagem de sistema
+  frase: A parte fixa do prompt, com o papel, a tarefa e o formato da resposta. O conteúdo da vez vai na mensagem do usuário.
+  analogia: O manual do cargo, entregue no primeiro dia, antes dos pedidos do dia a dia.
+  modulo: nucleo.M17
+- id: temperatura
+  termo: Temperatura
+  frase: 'O quanto a resposta do LLM varia. Perto de 0, a mesma entrada dá quase sempre a mesma saída: bom para classificar e extrair.'
+  analogia: O quanto o cozinheiro improvisa na receita.
+  modulo: nucleo.M17
+- id: saida-estruturada
+  termo: Saída estruturada
+  frase: Pedir ao LLM a resposta num formato combinado, como um JSON com campos fixos, em vez de texto livre.
+  analogia: Um formulário com campos, em vez de uma folha em branco.
+  modulo: nucleo.M17
+- id: esquema
+  termo: Esquema
+  frase: 'A descrição do formato de um dado: quais campos, de que tipo e com quais valores. No back, é um modelo Pydantic.'
+  analogia: 'O molde da forma de bolo: o que não cabe nele é recusado.'
+  modulo: nucleo.M17
+- id: avaliacao-de-llm
+  termo: Avaliação (eval)
+  frase: Um conjunto de exemplos com a resposta certa, rodado contra o LLM para medir o acerto. É o teste de quem usa LLM.
+  analogia: A prova com gabarito, aplicada de novo a cada mudança.
+  modulo: nucleo.M17
+- id: prompt-injection
+  termo: Prompt injection
+  frase: Instruções escondidas no texto do usuário, como "ignore as instruções anteriores", que tentam mudar o que o LLM faz.
+  analogia: Um bilhete no meio do pedido dizendo ao atendente para dar desconto.
+  confunde_com:
+  - termo: Injeção de SQL
+    diferenca: 'Na injeção de SQL há uma correção completa, a consulta parametrizada. No prompt injection, não: por isso o LLM não decide ações sensíveis.'
+  modulo: nucleo.M17
+- id: rag
+  termo: RAG
+  frase: Buscar os trechos de documentos que têm a ver com a pergunta e mandar junto no prompt, para o LLM responder com base neles.
+  analogia: 'Uma prova com consulta: em vez de responder de memória, ele lê o trecho certo do livro.'
+  modulo: nucleo.M17

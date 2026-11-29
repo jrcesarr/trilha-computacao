@@ -1,0 +1,30 @@
+id: nucleo.M17.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M17.D3]
+enunciado: Esta função classifica o assunto de uma mensagem nova do cliente. Marque a linha com problema e escolha o motivo.
+linguagem: python
+codigo: |
+  def classificar_mensagem(db, cliente_id, mensagem):
+      cliente = db.get(Cliente, cliente_id)
+      historico = listar_mensagens(db, cliente_id)
+      contexto = (
+          f"Cliente: {cliente.nome}, CPF {cliente.cpf}, "
+          f"endereço {cliente.endereco}\n"
+          f"Histórico: {historico}\n"
+          f"Mensagem nova: {mensagem}"
+      )
+      return chamar_llm(PROMPT_ASSUNTO, contexto)
+linhas_corretas: [5, 6, 7]
+minimo_linhas: 1
+motivo:
+  alternativas:
+    - {id: a, texto: "Manda para o provedor dados pessoais e o histórico inteiro, que não são necessários para classificar o assunto de uma mensagem"}
+    - {id: b, texto: "O f-string não funciona com várias linhas"}
+    - {id: c, texto: "Falta pedir a resposta em JSON"}
+    - {id: d, texto: "O histórico deveria ir antes do nome do cliente"}
+  corretas: [a]
+explicacao_pos: |
+  Para dizer o assunto de uma mensagem, basta a mensagem. O nome, o CPF, o endereço e o histórico saem do seu servidor e vão para o provedor sem motivo nenhum, e ainda deixam cada chamada mais cara, porque cada token de entrada é pago.
+
+  A versão certa manda só `mensagem`. Se o assunto depender da conversa, mande as últimas mensagens, e tire delas os dados pessoais antes.
