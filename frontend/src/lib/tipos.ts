@@ -69,7 +69,7 @@ export type Desafio =
     })
   | (DesafioComum & {
       tipo: 'editor_codigo'
-      linguagem: 'html' | 'js' | 'ts' | 'python' | 'sql'
+      linguagem: 'html' | 'js' | 'ts' | 'python' | 'sql' | 'texto'
       codigo_inicial: string
       codigo_testes: string
       /** Em js e ts: a página fixa onde o código roda. */

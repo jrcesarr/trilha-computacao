@@ -221,7 +221,7 @@ class Numerica(DesafioBase):
 
 class EditorCodigo(DesafioBase):
     tipo: Literal["editor_codigo"]
-    linguagem: Literal["ts", "js", "html", "python", "sql"]
+    linguagem: Literal["ts", "js", "html", "python", "sql", "texto"]
     inicial: str = Field(description="Caminho do arquivo inicial, relativo a desafios/.")
     testes: str = Field(description="Caminho dos testes escondidos, relativo a desafios/.")
     pagina: str | None = Field(

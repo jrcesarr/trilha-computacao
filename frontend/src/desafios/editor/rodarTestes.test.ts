@@ -67,4 +67,14 @@ describe('montarDocumento', () => {
     expect(doc).not.toContain('import desafio')
     expect(montarDocumento('print(1)', '', 'n', 'python')).toContain('import desafio')
   })
+
+  it('em texto, o arquivo do bixo vira uma string para os testes, e nunca roda', () => {
+    const conf = 'location /api/ {\n  proxy_pass http://127.0.0.1:8000/;\n}\n</script><script>alert(1)'
+    const doc = montarDocumento(conf, "teste('a', () => esperar(codigo.includes('proxy_pass'), 'x'))", 'n', 'texto')
+    expect(doc.startsWith('<!doctype html>')).toBe(true)
+    expect(doc).toContain('window.codigo = "location /api/ {\\n')
+    // Preparo, texto e testes: o </script> do bixo vai escapado dentro da string.
+    expect(doc.match(/<\/script>/g)).toHaveLength(3)
+    expect(doc.indexOf('window.codigo')).toBeLessThan(doc.indexOf("teste('a'"))
+  })
 })
