@@ -30,6 +30,16 @@ class TentativaSaida(BaseModel):
     modulo_concluido: bool
 
 
+def _revisores(db_: Session, verificacoes: list[str]) -> frozenset[str]:
+    """Quem pode aprovar o PR do bixo: monitores e TLs, pelo usuário do GitHub."""
+    if "aprovado_por_monitor" not in verificacoes:
+        return frozenset()
+    logins = db_.scalars(
+        select(db.Perfil.github).where(db.Perfil.papel.in_(("monitor", "tl")), db.Perfil.github != "")
+    )
+    return frozenset(g.lower() for g in logins)
+
+
 @router.post("/desafios/{desafio_id}/tentativas", response_model=TentativaSaida)
 def enviar_tentativa(
     desafio_id: str,
@@ -55,7 +65,9 @@ def enviar_tentativa(
 
     try:
         if d.tipo == "repositorio":
-            resultado = verificar_repositorio(d.dados, entrada.resposta, usuario.github, gh)
+            resultado = verificar_repositorio(
+                d.dados, entrada.resposta, usuario.github, gh, _revisores(db_, d.dados["verificacoes"])
+            )
         else:
             resultado = corrigir(d.tipo, d.dados, entrada.resposta)
     except RespostaInvalida as e:

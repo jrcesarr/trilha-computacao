@@ -4,7 +4,7 @@ O bixo cola o link do PR. A API confere, sem login no GitHub:
 - que o PR foi aberto pela conta do GitHub com que ele entrou no site (não vale o PR de outro);
 - que é no repositório do exercício (ou num repositório dele, criado a partir do modelo);
 - as verificações que o desafio pede (`pr_aberto`, `nao_da_main`, `descricao_preenchida`,
-  `ci_verde`, `protecao_main`).
+  `ci_verde`, `protecao_main`, `aprovado_por_monitor`).
 
 Sem `GITHUB_TOKEN`, o GitHub aceita só 60 consultas por hora vindas do servidor inteiro.
 """
@@ -58,6 +58,9 @@ class GitHub:
         dados = self._get(f"/repos/{dono}/{repo}/commits/{sha}/check-runs?per_page=100")
         return dados["check_runs"] if dados else []
 
+    def reviews(self, dono: str, repo: str, numero: int) -> list[dict[str, Any]]:
+        return self._get(f"/repos/{dono}/{repo}/pulls/{numero}/reviews?per_page=100") or []
+
     def branch(self, dono: str, repo: str, nome: str) -> dict[str, Any] | None:
         return self._get(f"/repos/{dono}/{repo}/branches/{nome}")
 
@@ -76,8 +79,13 @@ def ler_link_do_pr(resposta: Any) -> tuple[str, str, int]:
 
 
 def verificar_repositorio(
-    gabarito: dict[str, Any], resposta: Any, github_do_bixo: str, gh: GitHub
+    gabarito: dict[str, Any],
+    resposta: Any,
+    github_do_bixo: str,
+    gh: GitHub,
+    revisores: frozenset[str] = frozenset(),
 ) -> Resultado:
+    """`revisores`: logins do GitHub (minúsculos) de monitores e TLs, para `aprovado_por_monitor`."""
     dono, repo, numero = ler_link_do_pr(resposta)
     pr = gh.pr(dono, repo, numero)
     if pr is None:
@@ -103,6 +111,11 @@ def verificar_repositorio(
                 runs = gh.check_runs(base["owner"]["login"], base["name"], pr["head"]["sha"])
                 partes[v] = bool(runs) and all(
                     r["status"] == "completed" and r["conclusion"] in CONCLUSOES_OK for r in runs
+                )
+            case "aprovado_por_monitor":
+                reviews = gh.reviews(dono, repo, numero)
+                partes[v] = any(
+                    r["state"] == "APPROVED" and r["user"]["login"].lower() in revisores for r in reviews
                 )
             case "protecao_main":
                 principal = gh.branch(

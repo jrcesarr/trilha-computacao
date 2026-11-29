@@ -65,7 +65,13 @@ export type Desafio =
 
 export type TipoDesafio = Desafio['tipo']
 
-export type Verificacao = 'pr_aberto' | 'nao_da_main' | 'descricao_preenchida' | 'ci_verde' | 'protecao_main'
+export type Verificacao =
+  | 'pr_aberto'
+  | 'nao_da_main'
+  | 'descricao_preenchida'
+  | 'ci_verde'
+  | 'protecao_main'
+  | 'aprovado_por_monitor'
 
 export interface DesafioNoMapa {
   estado: EstadoDesafio

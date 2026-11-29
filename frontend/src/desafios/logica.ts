@@ -66,4 +66,5 @@ export const ROTULOS_PARTES: Record<'autor' | 'repositorio' | Verificacao, strin
   descricao_preenchida: 'A descrição está preenchida',
   ci_verde: 'O CI passou',
   protecao_main: 'A main do repositório está protegida',
+  aprovado_por_monitor: 'Um monitor aprovou o PR',
 }
