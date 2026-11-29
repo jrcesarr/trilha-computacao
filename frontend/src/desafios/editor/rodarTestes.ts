@@ -40,7 +40,9 @@ export interface Execucao {
 export const TIPO_MENSAGEM = 'trilha-testes'
 export const NOME_ERRO_DO_CODIGO = 'Seu código roda sem erro'
 export const NOME_ERRO_DE_TIPO = 'O TypeScript não aponta nenhum erro'
-const TEMPO_LIMITE_MS = 5000
+// Os testes com dados de API esperam a tela mudar (aguardar, no runtime do React). Num notebook lento,
+// 5 s ficavam no limite; 10 s ainda param um laço infinito sem deixar o bixo esperando demais.
+const TEMPO_LIMITE_MS = 10_000
 const PAGINA_EM_BRANCO = '<!doctype html>\n<html lang="pt-BR">\n<head><meta charset="utf-8" /></head>\n<body></body>\n</html>'
 
 /** Um `</script>` dentro do texto fecharia a tag antes da hora. */

@@ -1,0 +1,27 @@
+id: nucleo.M06.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M06.D1]
+enunciado: Quem abre esta tela vê a aba de rede do DevTools encher de requisições para `/api/itens`, sem parar. Marque a linha do problema e escolha o motivo.
+linguagem: tsx
+codigo: |
+  const [dados, setDados] = useState<Item[]>([])
+
+  useEffect(() => {
+    fetch('/api/itens')
+      .then((r) => r.json())
+      .then((itens) => setDados(itens))
+  })
+linhas_corretas: [3, 7]
+minimo_linhas: 1
+motivo:
+  alternativas:
+    - {id: a, texto: "Sem lista de dependências, o efeito roda depois de toda renderização. O setDados renderiza de novo, o efeito busca de novo, e assim sem fim"}
+    - {id: b, texto: "Faltou o await antes do fetch"}
+    - {id: c, texto: "O fetch não pode ser chamado dentro do useEffect"}
+    - {id: d, texto: "O useState precisa começar com null, e não com uma lista vazia"}
+  corretas: [a]
+explicacao_pos: |
+  Cada `setDados` com um array novo faz o componente renderizar. Sem lista, o efeito roda de novo depois de cada renderização, e o ciclo não para. Com `[]` no fim, ele busca uma vez só: `useEffect(() => { ... }, [])`.
+
+  Melhor ainda é não buscar à mão: o `useQuery` já faz isso sem laço e com cache.
