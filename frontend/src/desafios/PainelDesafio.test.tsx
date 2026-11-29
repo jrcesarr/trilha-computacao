@@ -114,6 +114,35 @@ describe('PainelDesafio', () => {
     expect(screen.queryByText('Acertou!')).toBeNull()
   })
 
+  it('repositório envia o link e mostra o que falta', async () => {
+    const { enviar } = montar(
+      {
+        ...comum,
+        id: 'd',
+        tipo: 'repositorio',
+        repositorio_modelo: 'comp/trilha-git-m2',
+        verificacoes: ['nao_da_main', 'ci_verde'],
+      },
+      resultado({ correta: false, partes: { autor: true, repositorio: true, nao_da_main: true, ci_verde: false } }),
+    )
+    expect(screen.getByRole('link', { name: /github.com\/comp\/trilha-git-m2/ })).toHaveAttribute(
+      'href',
+      'https://github.com/comp/trilha-git-m2',
+    )
+    const botao = screen.getByRole('button', { name: 'Enviar resposta' })
+    await userEvent.type(screen.getByLabelText('Link do seu PR'), 'github.com/x')
+    expect(botao).toBeDisabled()
+
+    await userEvent.clear(screen.getByLabelText('Link do seu PR'))
+    await userEvent.type(screen.getByLabelText('Link do seu PR'), 'https://github.com/comp/trilha-git-m2/pull/7')
+    await userEvent.click(botao)
+
+    expect(enviar).toHaveBeenCalledWith('d', { url: 'https://github.com/comp/trilha-git-m2/pull/7' })
+    const lista = await screen.findByRole('list', { name: 'Resultado da conferência' })
+    expect(lista).toHaveTextContent('O CI passou')
+    expect(screen.getAllByLabelText('falta')).toHaveLength(1)
+  })
+
   it('dica só abre quando a pessoa pede', async () => {
     const { abrirDica } = montar({ ...comum, id: 'd', tipo: 'numerica', tem_dica: true })
     expect(abrirDica).not.toHaveBeenCalled()

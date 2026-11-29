@@ -196,3 +196,61 @@ def test_dica_de_desafio_sem_dica_ou_modulo_fechado(api, sessao):
     assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 404
     _com_dica(sessao)
     assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 403
+
+
+def test_desafio_de_repositorio_pela_rota(api, sessao):
+    import httpx
+
+    from app.github import GitHub, github
+
+    from .test_github import ci, pr
+
+    liberar(api)
+    sessao.add(
+        db.Desafio(
+            id=f"{M01}.D9",
+            modulo_id=M01,
+            tipo="repositorio",
+            ordem=9,
+            obrigatorio=False,
+            dados={
+                "id": f"{M01}.D9",
+                "tipo": "repositorio",
+                "enunciado": "Abra um PR.",
+                "depende_de": [],
+                "repositorio_modelo": "comp/trilha-git-m2",
+                "verificacoes": ["nao_da_main", "ci_verde"],
+                "dica": {"texto": "Crie uma branch antes."},
+            },
+        )
+    )
+    sessao.commit()
+
+    def responder(req: httpx.Request) -> httpx.Response:
+        if "/check-runs" in req.url.path:
+            return ci("success")
+        return httpx.Response(200, json=pr())
+
+    falso = GitHub(
+        None, httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(responder))
+    )
+    api.app.dependency_overrides[github] = lambda: falso
+
+    v = next(
+        d
+        for d in api.get(f"/modulos/{M01}", headers=ANA).json()["desafios"]
+        if d["desafio"]["id"].endswith("D9")
+    )
+    assert v["desafio"]["repositorio_modelo"] == "comp/trilha-git-m2"
+    assert v["desafio"]["suportado"] is True
+
+    url = "https://github.com/comp/trilha-git-m2/pull/7"
+    r = tentar(api, f"{M01}.D9", {"url": url}).json()  # ANA entra com o GitHub "ana"; o PR é de "Ana"
+    assert r["correta"] is True
+    assert r["partes"]["autor"] is True
+
+    outra = tentar(api, f"{M01}.D9", {"url": url}, headers=cabecalho("u-bia", "bia")).json()
+    assert outra["correta"] is False  # PR de outra pessoa não vale
+    assert outra["partes"]["autor"] is False
+
+    assert tentar(api, f"{M01}.D9", {"url": "não é link"}).status_code == 422

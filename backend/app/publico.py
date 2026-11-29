@@ -55,6 +55,8 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             v["motivo"] = _alternativas(dados["motivo"]) if dados.get("motivo") else None
         case "numerica":
             pass
+        case "repositorio":
+            v |= {"repositorio_modelo": dados["repositorio_modelo"], "verificacoes": dados["verificacoes"]}
         case _:
             v["suportado"] = False  # editor, repositório, código e terminal: ficam para depois
 

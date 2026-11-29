@@ -60,11 +60,12 @@ export type Desafio =
   | (DesafioComum & { tipo: 'associar'; esquerda: string[]; direita: string[]; direita_repete: boolean })
   | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas | null })
   | (DesafioComum & { tipo: 'numerica' })
-  | (DesafioComum & {
-      tipo: 'editor_codigo' | 'repositorio' | 'codigo_verificacao' | 'simulador_terminal'
-    })
+  | (DesafioComum & { tipo: 'repositorio'; repositorio_modelo: string; verificacoes: Verificacao[] })
+  | (DesafioComum & { tipo: 'editor_codigo' | 'codigo_verificacao' | 'simulador_terminal' })
 
 export type TipoDesafio = Desafio['tipo']
+
+export type Verificacao = 'pr_aberto' | 'nao_da_main' | 'descricao_preenchida' | 'ci_verde' | 'protecao_main'
 
 export interface DesafioNoMapa {
   estado: EstadoDesafio

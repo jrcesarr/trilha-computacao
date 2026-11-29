@@ -1,4 +1,7 @@
-import type { Desafio } from '../lib/tipos'
+import type { Desafio, Verificacao } from '../lib/tipos'
+
+/** Mesmo formato que a API aceita (backend/app/github.py). */
+export const RE_LINK_PR = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+(?:[/?#].*)?$/
 
 export function mover<T>(itens: T[], de: number, para: number): T[] {
   if (para < 0 || para >= itens.length) return itens
@@ -10,6 +13,7 @@ export function mover<T>(itens: T[], de: number, para: number): T[] {
 
 /** Estado da resposta enquanto o bixo responde, um campo por tipo. */
 export interface Rascunho {
+  url: string
   escolhidas: string[]
   ordem: string[]
   pares: Record<string, string>
@@ -19,6 +23,7 @@ export interface Rascunho {
 
 export function rascunhoInicial(d: Desafio): Rascunho {
   return {
+    url: '',
     escolhidas: [],
     ordem: d.tipo === 'ordenar' ? d.blocos.map((b) => b.id) : [],
     pares: {},
@@ -41,6 +46,8 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
       if (!r.linhas.length) return null
       if (!d.motivo) return { linhas: r.linhas }
       return r.escolhidas.length ? { linhas: r.linhas, motivo: r.escolhidas } : null
+    case 'repositorio':
+      return RE_LINK_PR.test(r.url.trim()) ? { url: r.url.trim() } : null
     case 'numerica': {
       const v = Number(r.valor.replace(',', '.'))
       return r.valor.trim() && Number.isFinite(v) ? { valor: v } : null
@@ -48,4 +55,15 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
     default:
       return null
   }
+}
+
+/** O que cada parte da conferência quer dizer, na ordem em que aparece para o bixo. */
+export const ROTULOS_PARTES: Record<'autor' | 'repositorio' | Verificacao, string> = {
+  autor: 'O PR foi aberto pela sua conta do GitHub',
+  repositorio: 'É no repositório do exercício',
+  pr_aberto: 'O PR está aberto (ou já foi aceito)',
+  nao_da_main: 'Vem de uma branch sua, não da main',
+  descricao_preenchida: 'A descrição está preenchida',
+  ci_verde: 'O CI passou',
+  protecao_main: 'A main do repositório está protegida',
 }

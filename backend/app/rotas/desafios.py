@@ -9,6 +9,7 @@ from ..auth import Usuario
 from ..banco import modelos as db
 from ..banco.sessao import sessao
 from ..correcao import RespostaInvalida, TipoNaoCorrigidoNoServidor, corrigir
+from ..github import GitHub, GitHubIndisponivel, github, verificar_repositorio
 from ..grafo import Estado
 from .consultas import concluidos_do_usuario, exigir_liberado
 from .modulos import mapa_do_modulo
@@ -31,7 +32,11 @@ class TentativaSaida(BaseModel):
 
 @router.post("/desafios/{desafio_id}/tentativas", response_model=TentativaSaida)
 def enviar_tentativa(
-    desafio_id: str, entrada: TentativaEntrada, usuario: Usuario, db_: Annotated[Session, Depends(sessao)]
+    desafio_id: str,
+    entrada: TentativaEntrada,
+    usuario: Usuario,
+    db_: Annotated[Session, Depends(sessao)],
+    gh: Annotated[GitHub, Depends(github)],
 ):
     d = db_.get(db.Desafio, desafio_id)
     if d is None:
@@ -49,9 +54,17 @@ def enviar_tentativa(
         )
 
     try:
-        resultado = corrigir(d.tipo, d.dados, entrada.resposta)
+        if d.tipo == "repositorio":
+            resultado = verificar_repositorio(d.dados, entrada.resposta, usuario.github, gh)
+        else:
+            resultado = corrigir(d.tipo, d.dados, entrada.resposta)
     except RespostaInvalida as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"resposta inválida: {e}") from e
+    except GitHubIndisponivel as e:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="o GitHub não respondeu agora; tente de novo em instantes",
+        ) from e
     except TipoNaoCorrigidoNoServidor as e:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, detail="este tipo de desafio não é corrigido por aqui"
