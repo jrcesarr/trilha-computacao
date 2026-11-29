@@ -20,8 +20,12 @@ SoTL = Annotated[db.Perfil, Depends(exigir_papel("tl"))]
 
 class EstatisticaDesafio(BaseModel):
     id: str
+    titulo: str | None
+    obrigatorio: bool
+    tentaram: int
     concluiram: int
     media_tentativas: float
+    """Média de tentativas de quem tentou. Acima de 3 costuma indicar onde a turma trava."""
     usaram_dica: int
 
 
@@ -30,7 +34,24 @@ class ModuloTL(BaseModel):
     titulo: str
     situacao: SituacaoModulo
     liberado_em: datetime | None
+    concluiram: int
+    """Bixos com todos os desafios obrigatórios do módulo concluídos."""
     desafios: list[EstatisticaDesafio]
+
+
+class Turma(BaseModel):
+    bixos: int
+    monitores: int
+
+
+# As estatísticas contam só bixos: TL e monitor testando o módulo não entram na conta.
+_so_bixos = select(db.Perfil.id).where(db.Perfil.papel == "bixo")
+
+
+@router.get("/turma", response_model=Turma)
+def turma(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
+    contagem = dict(db_.execute(select(db.Perfil.papel, func.count()).group_by(db.Perfil.papel)).all())
+    return Turma(bixos=contagem.get("bixo", 0), monitores=contagem.get("monitor", 0))
 
 
 @router.get("/modulos", response_model=list[ModuloTL])
@@ -38,43 +59,52 @@ def modulos_tl(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
     tentativas = {
         did: (total, pessoas)
         for did, total, pessoas in db_.execute(
-            select(
-                db.Tentativa.desafio_id, func.count(), func.count(db.Tentativa.usuario_id.distinct())
-            ).group_by(db.Tentativa.desafio_id)
+            select(db.Tentativa.desafio_id, func.count(), func.count(db.Tentativa.usuario_id.distinct()))
+            .where(db.Tentativa.usuario_id.in_(_so_bixos))
+            .group_by(db.Tentativa.desafio_id)
         )
     }
-    progresso = {
-        did: (n, dicas)
-        for did, n, dicas in db_.execute(
-            select(
-                db.Progresso.desafio_id,
-                func.count(),
-                func.count().filter(db.Progresso.usou_dica),
-            ).group_by(db.Progresso.desafio_id)
+    concluidos: dict[str, set[str]] = {}
+    dicas: dict[str, int] = {}
+    for usuario_id, desafio_id, usou_dica in db_.execute(
+        select(db.Progresso.usuario_id, db.Progresso.desafio_id, db.Progresso.usou_dica).where(
+            db.Progresso.usuario_id.in_(_so_bixos)
         )
-    }
+    ):
+        concluidos.setdefault(desafio_id, set()).add(usuario_id)
+        dicas[desafio_id] = dicas.get(desafio_id, 0) + int(usou_dica)
+
     sit = situacoes(db_)
     desafios: dict[str, list[EstatisticaDesafio]] = {}
+    obrigatorios: dict[str, list[str]] = {}
     for d in db_.scalars(select(db.Desafio).order_by(db.Desafio.ordem)):
         total, pessoas = tentativas.get(d.id, (0, 0))
-        n, dicas = progresso.get(d.id, (0, 0))
         desafios.setdefault(d.modulo_id, []).append(
             EstatisticaDesafio(
                 id=d.id,
-                concluiram=n,
+                titulo=d.dados.get("titulo"),
+                obrigatorio=d.obrigatorio,
+                tentaram=pessoas,
+                concluiram=len(concluidos.get(d.id, ())),
                 media_tentativas=round(total / pessoas, 2) if pessoas else 0,
-                usaram_dica=dicas,
+                usaram_dica=dicas.get(d.id, 0),
             )
         )
+        if d.obrigatorio:
+            obrigatorios.setdefault(d.modulo_id, []).append(d.id)
+
     saida = []
     for m in db_.scalars(select(db.Modulo).order_by(db.Modulo.trilha_id, db.Modulo.ordem)):
         situacao, liberado_em = sit.get(m.id, ("fechado", None))
+        obr = obrigatorios.get(m.id, [])
+        fizeram_tudo = set.intersection(*(concluidos.get(d, set()) for d in obr)) if obr else set()
         saida.append(
             ModuloTL(
                 id=m.id,
                 titulo=m.titulo,
                 situacao=situacao,
                 liberado_em=com_fuso(liberado_em),
+                concluiram=len(fizeram_tudo),
                 desafios=desafios.get(m.id, []),
             )
         )

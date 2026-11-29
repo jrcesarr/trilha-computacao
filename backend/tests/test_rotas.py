@@ -36,6 +36,19 @@ def tentar(api, desafio, resposta, headers=ANA):
     return api.post(f"/desafios/{desafio}/tentativas", json={"resposta": resposta}, headers=headers)
 
 
+def respostas_certas_do_m01() -> dict[str, dict]:
+    g = {d.id.rsplit(".", 1)[1]: d for m in carregar(CONTENT).modulos.values() for d in m.desafios}
+    return {
+        "D1": {"escolhidas": g["D1"].corretas},
+        "D2": {"ordem": g["D2"].ordens_validas[0]},
+        "D3": {"pares": {p.esquerda: p.direita for p in g["D3"].pares}},
+        "D4": {"escolhidas": g["D4"].corretas},
+        "D5": {"escolhidas": g["D5"].corretas},
+        "D6": {"linhas": g["D6"].linhas_corretas, "motivo": g["D6"].motivo.corretas},
+        "D7": {"escolhidas": g["D7"].analise.corretas},
+    }
+
+
 def test_rotas_exigem_login(api):
     for rota in ("/trilhas", f"/modulos/{M01}", "/dicionario", "/tl/modulos"):
         assert api.get(rota).status_code == 401, rota
@@ -112,21 +125,20 @@ def test_fluxo_de_tentativas(api, sessao):
     assert d1["desafio"]["explicacao_pos"]
 
     stats = api.get("/tl/modulos", headers=TL).json()[0]["desafios"][0]
-    assert stats == {"id": f"{M01}.D1", "concluiram": 1, "media_tentativas": 3.0, "usaram_dica": 0}
+    assert stats == {
+        "id": f"{M01}.D1",
+        "titulo": "Chegar até a pasta certa",
+        "obrigatorio": True,
+        "tentaram": 1,
+        "concluiram": 1,
+        "media_tentativas": 3.0,
+        "usaram_dica": 0,
+    }
 
 
 def test_concluir_o_modulo(api):
     liberar(api)
-    g = {d.id.rsplit(".", 1)[1]: d for m in carregar(CONTENT).modulos.values() for d in m.desafios}
-    respostas = {
-        "D1": {"escolhidas": g["D1"].corretas},
-        "D2": {"ordem": g["D2"].ordens_validas[0]},
-        "D3": {"pares": {p.esquerda: p.direita for p in g["D3"].pares}},
-        "D4": {"escolhidas": g["D4"].corretas},
-        "D5": {"escolhidas": g["D5"].corretas},
-        "D6": {"linhas": g["D6"].linhas_corretas, "motivo": g["D6"].motivo.corretas},
-        "D7": {"escolhidas": g["D7"].analise.corretas},
-    }
+    respostas = respostas_certas_do_m01()
 
     ultimo = None
     for sufixo in ("D1", "D2", "D3", "D4", "D5", "D6", "D7"):
@@ -160,3 +172,24 @@ def test_tl_fecha_de_novo(api):
 def test_dicionario(api):
     termos = api.get("/dicionario", headers=ANA).json()
     assert "terminal" in {t["id"] for t in termos}
+
+
+def test_estatisticas_contam_so_bixos(api):
+    liberar(api)
+    tentar(api, f"{M01}.D1", {"escolhidas": ["b"]}, headers=TL)  # o TL testando não conta
+    tentar(api, f"{M01}.D1", {"escolhidas": ["b"]})
+    tentar(api, f"{M01}.D1", {"escolhidas": ["a"]}, headers=cabecalho("u-bia", "bia"))
+
+    d1 = api.get("/tl/modulos", headers=TL).json()[0]["desafios"][0]
+    assert d1["tentaram"] == 2
+    assert d1["concluiram"] == 1
+    assert api.get("/tl/turma", headers=TL).json() == {"bixos": 2, "monitores": 0}
+
+
+def test_concluintes_do_modulo(api):
+    liberar(api)
+    respostas = respostas_certas_do_m01()
+    assert api.get("/tl/modulos", headers=TL).json()[0]["concluiram"] == 0
+    for sufixo, resposta in respostas.items():
+        tentar(api, f"{M01}.{sufixo}", resposta)
+    assert api.get("/tl/modulos", headers=TL).json()[0]["concluiram"] == 1

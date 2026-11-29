@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Modulo, Perfil, Termo, Trilha, TentativaResultado } from './tipos'
+import type { Modulo, ModuloTL, Perfil, Termo, TentativaResultado, Trilha, Turma } from './tipos'
 
 export class ErroApi extends Error {
   readonly status: number
@@ -45,6 +45,16 @@ export function criarApi(obterToken: ObterToken, base: string, buscar: typeof fe
         method: 'POST',
         body: { resposta },
       }),
+    tl: {
+      turma: () => pedir<Turma>('/tl/turma'),
+      modulos: () => pedir<ModuloTL[]>('/tl/modulos'),
+      /** `liberado_em`: agora ou passado libera, futuro agenda, `null` fecha. */
+      definirLiberacao: (moduloId: string, liberado_em: string | null) =>
+        pedir<ModuloTL>(`/tl/liberacoes/${encodeURIComponent(moduloId)}`, {
+          method: 'PUT',
+          body: { liberado_em },
+        }),
+    },
   }
 }
 
