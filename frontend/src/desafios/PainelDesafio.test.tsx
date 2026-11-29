@@ -193,6 +193,20 @@ describe('PainelDesafio', () => {
     expect(screen.queryByText('Acertou!')).toBeNull()
   })
 
+  it('repositório com vários jobs e regras da main diz o que vai conferir', () => {
+    montar({
+      ...comum,
+      id: 'd',
+      tipo: 'repositorio',
+      repositorio_modelo: 'comp/trilha-ci-m15',
+      verificacoes: ['ci_verde', 'main_exige_review', 'main_exige_ci'],
+      job_do_ci: ['back', 'front'],
+    })
+    expect(screen.getByText(/O CI tem os jobs/)).toHaveTextContent('O CI tem os jobs back e front, e todos passaram')
+    expect(screen.getByText('A main só aceita PR, com pelo menos uma aprovação')).toBeInTheDocument()
+    expect(screen.getByText('A main exige o CI verde para o merge')).toBeInTheDocument()
+  })
+
   it('repositório envia o link e mostra o que falta', async () => {
     const { enviar } = montar(
       {
