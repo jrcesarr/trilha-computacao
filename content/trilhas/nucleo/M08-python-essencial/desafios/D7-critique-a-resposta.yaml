@@ -1,0 +1,23 @@
+id: nucleo.M08.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M08.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Como converto o texto que o usuário digitou numa expressão matemática e calculo o resultado?
+resposta_ia: |
+  É simples, use o eval:
+
+  texto = input("Conta: ")   # ex.: 2 + 3 * 4
+  resultado = eval(texto)
+  print(resultado)           # 14
+analise:
+  alternativas:
+    - {id: a, texto: "O eval executa qualquer código Python, não só contas. Quem digitar __import__('os').system('...') roda comandos na máquina"}
+    - {id: b, texto: "O eval não respeita a precedência, então 2 + 3 * 4 dá 20"}
+    - {id: c, texto: "O eval só funciona com números inteiros"}
+    - {id: d, texto: "A resposta está certa, e é o jeito mais rápido"}
+  corretas: [a]
+explicacao_pos: |
+  O `eval` não sabe o que é "uma conta": ele roda o texto como Python. Num back, isso entrega o servidor para quem mandar o texto certo.
+
+  Para contas, use uma biblioteca que só entende matemática, ou escreva um interpretador pequeno que aceita números e operadores. Regra geral: texto que vem de fora nunca vira código.
