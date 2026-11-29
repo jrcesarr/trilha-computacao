@@ -1,17 +1,25 @@
 /**
- * Testes do editor de HTML e CSS, rodados no navegador (seção 6 da especificação).
+ * Testes do editor de código, rodados no navegador (seção 6 da especificação).
  *
  * O código do bixo e os testes do desafio rodam juntos num iframe com `sandbox="allow-scripts"`,
  * sem `allow-same-origin`: o iframe tem uma origem própria e não alcança a sessão do site.
  * O resultado volta por `postMessage`, com um `nonce` para não confundir com outra execução.
  *
+ * - `html`: o código do bixo é a página inteira, e os testes vêm num script no fim.
+ * - `js`: a página é fixa (a do desafio, ou uma em branco), e o código do bixo roda num script
+ *   próprio, entre o preparo e os testes. Erro no código vira um resultado reprovado, com a linha.
+ *
  * Formato do arquivo de testes:
  *
- *   teste('O cartão fica no meio na horizontal', () => {
- *     const c = document.querySelector('.cartao').getBoundingClientRect()
- *     esperar(perto(c.left + c.width / 2, innerWidth / 2), 'O cartão está fora do meio.')
+ *   teste('Soma preço vezes quantidade', () => {
+ *     esperar(totalDoCarrinho([{ preco: 10, quantidade: 2 }]) === 20, 'Para 2 itens de 10, deu outro valor.')
  *   })
+ *
+ * Disponíveis nos testes: teste(nome, fn), esperar(condicao, mensagem), perto(a, b, tolerancia = 2),
+ * iguais(a, b) (compara arrays e objetos pelo conteúdo) e mostrar(valor) (para mensagens).
  */
+
+export type LinguagemEditor = 'html' | 'js'
 
 export interface ResultadoTeste {
   nome: string
@@ -19,30 +27,70 @@ export interface ResultadoTeste {
   erro?: string
 }
 
+export interface Execucao {
+  resultados: ResultadoTeste[]
+  /** O que o código escreveu com console.log, na ordem. */
+  console: string[]
+}
+
 export const TIPO_MENSAGEM = 'trilha-testes'
+export const NOME_ERRO_DO_CODIGO = 'Seu código roda sem erro'
 const TEMPO_LIMITE_MS = 5000
+const PAGINA_EM_BRANCO = '<!doctype html>\n<html lang="pt-BR">\n<head><meta charset="utf-8" /></head>\n<body></body>\n</html>'
 
 /** Um `</script>` dentro do texto fecharia a tag antes da hora. */
 function protegerScript(js: string): string {
   return js.replace(/<\/(script)/gi, '<\\/$1')
 }
 
-export function montarDocumento(codigo: string, testes: string, nonce: string): string {
-  const executor = `
+/** Antes do código do bixo: as funções dos testes, e a captura de erros e do console. */
+function preparo(linhaDoCodigo: number | null): string {
+  return `
 (() => {
-  const testes = []
-  const enviar = (resultados) => parent.postMessage({ tipo: ${JSON.stringify(TIPO_MENSAGEM)}, nonce: ${JSON.stringify(nonce)}, resultados }, '*')
-  window.teste = (nome, fn) => testes.push({ nome, fn })
+  window.__trilha = { erros: [], console: [] }
+  const mostrar = (v) => {
+    if (typeof v === 'string') return v
+    try { return JSON.stringify(v) ?? String(v) } catch { return String(v) }
+  }
+  window.mostrar = mostrar
+  window.iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   window.esperar = (condicao, mensagem) => { if (!condicao) throw new Error(mensagem) }
   window.perto = (a, b, tolerancia = 2) => Math.abs(a - b) <= tolerancia
+  for (const nivel of ['log', 'info', 'warn', 'error']) {
+    const original = console[nivel].bind(console)
+    console[nivel] = (...args) => {
+      if (window.__trilha.console.length < 200) window.__trilha.console.push(args.map(mostrar).join(' '))
+      original(...args)
+    }
+  }
+  const linhaDoCodigo = ${JSON.stringify(linhaDoCodigo)}
+  window.addEventListener('error', (e) => {
+    const linha = linhaDoCodigo !== null && e.lineno >= linhaDoCodigo ? e.lineno - linhaDoCodigo + 1 : null
+    window.__trilha.erros.push(linha ? e.message + ' (linha ' + linha + ' do seu código)' : e.message)
+  })
+})()`
+}
+
+function executor(testes: string, nonce: string): string {
+  return `
+(() => {
+  const testes = []
+  window.teste = (nome, fn) => testes.push({ nome, fn })
+  const enviar = (resultados) => parent.postMessage(
+    { tipo: ${JSON.stringify(TIPO_MENSAGEM)}, nonce: ${JSON.stringify(nonce)}, resultados, console: window.__trilha.console },
+    '*',
+  )
   window.addEventListener('load', async () => {
+    const resultados = []
+    if (window.__trilha.erros.length) {
+      resultados.push({ nome: ${JSON.stringify(NOME_ERRO_DO_CODIGO)}, passou: false, erro: window.__trilha.erros[0] })
+    }
     try {
 ${testes}
     } catch (e) {
-      enviar([{ nome: 'Os testes carregaram', passou: false, erro: String(e) }])
+      enviar([...resultados, { nome: 'Os testes carregaram', passou: false, erro: String(e) }])
       return
     }
-    const resultados = []
     for (const t of testes) {
       try {
         await t.fn()
@@ -54,28 +102,58 @@ ${testes}
     enviar(resultados)
   })
 })()`
-  return `${codigo}\n<script>${protegerScript(executor)}</script>\n`
+}
+
+export function montarDocumento(
+  codigo: string,
+  testes: string,
+  nonce: string,
+  linguagem: LinguagemEditor = 'html',
+  pagina: string | null = null,
+): string {
+  const fim = `<script>${protegerScript(executor(testes, nonce))}</script>\n`
+  // Em html, nada pode vir antes do <!doctype> do bixo (o navegador entraria no modo de compatibilidade).
+  if (linguagem === 'html') return `${codigo}\n<script>${protegerScript(preparo(null))}</script>\n${fim}`
+
+  // O código do bixo começa na linha seguinte ao `<script>`; o preparo usa isso para dizer a linha do erro.
+  // Trocar o número não muda a contagem de linhas, então dá para montar duas vezes.
+  const antes = (linha: number) => `${pagina ?? PAGINA_EM_BRANCO}\n<script>${protegerScript(preparo(linha))}</script>\n<script>\n`
+  const linha = antes(0).split('\n').length
+  return `${antes(linha)}${protegerScript(codigo)}\n</script>\n${fim}`
 }
 
 /** Carrega o código com os testes no iframe e espera o resultado. */
-export function rodarTestes(iframe: HTMLIFrameElement, codigo: string, testes: string): Promise<ResultadoTeste[]> {
+export function rodarTestes(
+  iframe: HTMLIFrameElement,
+  codigo: string,
+  testes: string,
+  linguagem: LinguagemEditor = 'html',
+  pagina: string | null = null,
+): Promise<Execucao> {
   const nonce = crypto.randomUUID()
   return new Promise((resolver) => {
-    const terminar = (resultados: ResultadoTeste[]) => {
+    const terminar = (e: Execucao) => {
       window.removeEventListener('message', aoReceber)
       clearTimeout(relogio)
-      resolver(resultados)
+      resolver(e)
     }
     function aoReceber(ev: MessageEvent) {
-      const dados = ev.data as { tipo?: string; nonce?: string; resultados?: ResultadoTeste[] } | null
+      const dados = ev.data as { tipo?: string; nonce?: string; resultados?: unknown; console?: unknown } | null
       if (ev.source !== iframe.contentWindow || dados?.tipo !== TIPO_MENSAGEM || dados.nonce !== nonce) return
-      terminar(Array.isArray(dados.resultados) ? dados.resultados : [])
+      terminar({
+        resultados: Array.isArray(dados.resultados) ? (dados.resultados as ResultadoTeste[]) : [],
+        console: Array.isArray(dados.console) ? dados.console.map(String) : [],
+      })
     }
     const relogio = setTimeout(
-      () => terminar([{ nome: 'Os testes terminaram a tempo', passou: false, erro: 'A página demorou demais para carregar.' }]),
+      () =>
+        terminar({
+          resultados: [{ nome: 'Os testes terminaram a tempo', passou: false, erro: 'A página demorou demais para responder.' }],
+          console: [],
+        }),
       TEMPO_LIMITE_MS,
     )
     window.addEventListener('message', aoReceber)
-    iframe.srcdoc = montarDocumento(codigo, testes, nonce)
+    iframe.srcdoc = montarDocumento(codigo, testes, nonce, linguagem, pagina)
   })
 }

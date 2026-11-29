@@ -61,17 +61,17 @@ describe('montarResposta', () => {
   })
 
   it('editor só envia os resultados do código que está no editor', () => {
-    const d: Desafio = { ...comum, id: 'x', tipo: 'editor_codigo', linguagem: 'html', codigo_inicial: '<p>', codigo_testes: '' }
+    const d: Desafio = { ...comum, id: 'x', tipo: 'editor_codigo', linguagem: 'html', codigo_inicial: '<p>', codigo_testes: '', pagina: null }
     const r = rascunhoInicial(d)
     expect(r.codigo).toBe('<p>')
     expect(rascunhoInicial(d, '<b>').codigo).toBe('<b>')
     expect(montarResposta(d, r)).toBeNull()
     const resultados = [{ nome: 't', passou: true }]
-    const testado = { ...r, testado: { codigo: '<p>', resultados } }
+    const testado = { ...r, testado: { codigo: '<p>', execucao: { resultados, console: [] } } }
     expect(montarResposta(d, testado)).toEqual({ codigo: '<p>', resultados })
     expect(montarResposta(d, { ...testado, codigo: '<p>!' })).toBeNull()
     // Com algum teste falhando, nem envia: rodar de novo é de graça.
-    const falhou = { codigo: '<p>', resultados: [...resultados, { nome: 'u', passou: false }] }
+    const falhou = { codigo: '<p>', execucao: { resultados: [...resultados, { nome: 'u', passou: false }], console: [] } }
     expect(montarResposta(d, { ...r, testado: falhou })).toBeNull()
   })
 

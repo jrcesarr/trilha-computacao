@@ -42,6 +42,7 @@ def dados_do_desafio(d, pasta_desafios: Path) -> dict:
         dados["codigo_inicial"] = (pasta_desafios / d.inicial).read_text(encoding="utf-8")
         dados["codigo_testes"] = testes
         dados["nomes_testes"] = nomes_dos_testes(testes)
+        dados["codigo_pagina"] = (pasta_desafios / d.pagina).read_text(encoding="utf-8") if d.pagina else None
     return dados
 
 
