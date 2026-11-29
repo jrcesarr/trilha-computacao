@@ -1,0 +1,17 @@
+id: nucleo.M16.D2
+titulo: Os passos de um pagamento
+tipo: ordenar
+depende_de: [nucleo.M16.D1]
+enunciado: Ordene os passos de uma compra com pagamento confirmado por webhook.
+blocos:
+  - {id: a, texto: "O front chama POST /pedidos, só com o id do item"}
+  - {id: b, texto: "O back cria o pedido como aguardando, com o preço que está no banco"}
+  - {id: c, texto: "O back cria a cobrança no serviço e devolve o link de pagamento"}
+  - {id: d, texto: "O usuário paga, na página do serviço"}
+  - {id: e, texto: "O serviço chama o webhook da sua API"}
+  - {id: f, texto: "O back confere a assinatura e grava o id do evento"}
+  - {id: g, texto: "O pedido vira pago, e o e-mail de confirmação sai"}
+ordens_validas:
+  - [a, b, c, d, e, f, g]
+explicacao_pos: |
+  Repare que quem decide que o pedido está pago é o webhook, e não a volta do usuário para o site. O usuário pode fechar a aba antes de voltar, ou forjar a página de "pagamento aprovado". O webhook assinado é a confirmação que vale.

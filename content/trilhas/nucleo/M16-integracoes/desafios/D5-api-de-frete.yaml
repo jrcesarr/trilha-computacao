@@ -1,0 +1,25 @@
+id: nucleo.M16.D5
+titulo: Uma API de frete que falha
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M16.D1]
+repositorio_modelo: itajr-comp/trilha-integracoes-m16
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D5 API externa
+enunciado: |
+  No mesmo repositório do D4, a função `calcular_frete`, em `app/servicos/frete.py`, chama uma API de frete sem timeout e sem conferir a resposta.
+
+  Mude a função para:
+
+  - passar um `timeout` de até 10 segundos na chamada;
+  - tentar de novo no 429 e nos erros 5xx, no máximo 3 tentativas ao todo, esperando no 429 os segundos do `Retry-After` com `time.sleep`;
+  - levantar `FreteIndisponivel` quando não der: depois da última tentativa, num erro de rede ou timeout, ou numa resposta sem o campo `valor`.
+
+  A rota `GET /frete` já transforma o `FreteIndisponivel` em 503. Os testes simulam a API, e nenhum frete de verdade é calculado. Rode `uv run pytest tests/test_frete.py` e, com o job `D5 API externa` verde, cole o link do PR.
+dica:
+  texto: |
+    Um `for tentativa in range(1, 4)` em volta da chamada, como no exemplo da seção Limite de pedidos e nova tentativa. Dentro dele, um `try` para o `httpx.HTTPError`, que é o pai do erro de timeout e dos erros de conexão.
+
+    No fim, para a resposta 200, ler o `r.json()["valor"]` também pode dar errado: trate o `KeyError` e o `ValueError` como `FreteIndisponivel`.
+explicacao_pos: |
+  Com isso, uma API de frete lenta ou fora do ar não trava o checkout: o usuário recebe um aviso em alguns segundos, e um soluço passageiro do outro lado nem aparece para ele.
