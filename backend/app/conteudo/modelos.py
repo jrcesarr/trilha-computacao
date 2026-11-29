@@ -284,12 +284,24 @@ class Repositorio(DesafioBase):
         return self
 
 
+class FalhaDoExercicio(Base):
+    id: Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]*$")]
+    nome: str = Field(description="Aparece para o bixo só depois que ele acha esta falha.")
+
+
 class CodigoVerificacao(DesafioBase):
     tipo: Literal["codigo_verificacao"]
     como_obter: str = Field(
         description="Markdown com o passo a passo. {api} vira o endereço da API e {github}, o login do bixo."
     )
     exercicio: str = Field(description="Qual exercício gera o código (app/codigos.py, EXERCICIOS).")
+    falhas: list[FalhaDoExercicio] = Field(
+        default=[],
+        description="Exercício com vários códigos, um por falha achada. Vazio: um código só.",
+    )
+    minimo_certos: Annotated[int, Field(ge=1)] | None = Field(
+        default=None, description="Com falhas: quantos códigos bastam. Sem isto, todos."
+    )
 
     @model_validator(mode="after")
     def _exercicio_existe(self) -> CodigoVerificacao:
@@ -297,6 +309,19 @@ class CodigoVerificacao(DesafioBase):
 
         if self.exercicio not in EXERCICIOS:
             raise ValueError(f"exercicio {self.exercicio!r} não existe; os que existem: {sorted(EXERCICIOS)}")
+        conhecidas = EXERCICIOS[self.exercicio]
+        ids = [f.id for f in self.falhas]
+        if len(set(ids)) != len(ids):
+            raise ValueError("falha repetida")
+        if conhecidas and not ids:
+            raise ValueError(f"o exercicio {self.exercicio!r} tem várias falhas; liste em falhas")
+        if desconhecidas := sorted(set(ids) - set(conhecidas)):
+            raise ValueError(f"falhas que o exercicio {self.exercicio!r} não tem: {desconhecidas}")
+        if self.minimo_certos is not None:
+            if not ids:
+                raise ValueError("minimo_certos só vale com falhas")
+            if self.minimo_certos > len(ids):
+                raise ValueError("minimo_certos é maior que o número de falhas")
         return self
 
 

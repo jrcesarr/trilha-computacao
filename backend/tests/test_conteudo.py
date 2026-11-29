@@ -226,3 +226,22 @@ def test_minimo_corretas_so_com_multiplas(copia):
     alvo = next(p for p in sorted(arq.glob("*.yaml")) if "multipla_escolha" in p.read_text(encoding="utf-8"))
     _editar_yaml(alvo, minimo_corretas=1)
     assert _tem_erro(carregar(copia), "minimo_corretas só vale com multiplas")
+
+
+@pytest.mark.parametrize(
+    ("mudancas", "erro"),
+    [
+        ({"exercicio": "seguranca"}, "tem várias falhas"),
+        ({"falhas": [{"id": "idor", "nome": "x"}]}, "não tem: ['idor']"),
+        (
+            {"exercicio": "seguranca", "falhas": [{"id": "idor", "nome": "x"}], "minimo_certos": 2},
+            "maior que o número de falhas",
+        ),
+        ({"minimo_certos": 1}, "só vale com falhas"),
+    ],
+)
+def test_codigo_com_varias_falhas(copia, mudancas, erro):
+    _editar_yaml(
+        copia / "trilhas/nucleo/M07-como-a-internet-funciona/desafios/D5-codigo-no-header.yaml", **mudancas
+    )
+    assert _tem_erro(carregar(copia), erro)

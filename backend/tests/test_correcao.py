@@ -24,6 +24,7 @@ CAMPOS_DE_GABARITO = {
     "minimo_linhas",
     "minimo_certos",
     "minimo_corretas",
+    "falhas",  # codigo_verificacao com vários códigos: quais falhas existem
     "valor",
     "tolerancia",
     "nomes_testes",
