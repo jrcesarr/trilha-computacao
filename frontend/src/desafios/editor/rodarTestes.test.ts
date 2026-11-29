@@ -49,4 +49,14 @@ describe('montarDocumento', () => {
   it('em ts, não aceita código sem compilar', () => {
     expect(() => montarDocumento('x', '', 'n', 'ts')).toThrow()
   })
+
+  it('em python, o documento pede o Pyodide à página e leva o código e os testes como texto', () => {
+    const doc = montarDocumento('print("</script>")', '@teste("a")\ndef _():\n    pass', 'n-py', 'python')
+    expect(doc.startsWith('<!doctype html>')).toBe(true)
+    expect(doc).toContain('trilha-pede-pyodide')
+    expect(doc).toContain('"n-py"')
+    // Só o script do próprio documento fecha; o </script> do código do bixo vai escapado.
+    expect(doc.match(/<\/script>/g)).toHaveLength(1)
+    expect(doc).toContain('new Worker(')
+  })
 })

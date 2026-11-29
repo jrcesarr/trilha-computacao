@@ -63,7 +63,7 @@ export type Desafio =
   | (DesafioComum & { tipo: 'repositorio'; repositorio_modelo: string; verificacoes: Verificacao[] })
   | (DesafioComum & {
       tipo: 'editor_codigo'
-      linguagem: 'html' | 'js' | 'ts'
+      linguagem: 'html' | 'js' | 'ts' | 'python'
       codigo_inicial: string
       codigo_testes: string
       /** Em js e ts: a página fixa onde o código roda. */

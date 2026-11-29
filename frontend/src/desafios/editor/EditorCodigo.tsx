@@ -1,5 +1,6 @@
 import { CircleCheck, CircleX, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { carregarAtivos } from './python/rodarPython'
 import { rodarTestes, type Execucao, type LinguagemEditor } from './rodarTestes'
 
 const ESPACOS_DO_TAB = '  '
@@ -21,6 +22,7 @@ function inserirTab(ev: KeyboardEvent<HTMLTextAreaElement>, aoMudar: (codigo: st
  * - `js` e `ts`: o código só roda no botão (um laço infinito travaria a aba a cada tecla). Mostra a
  *   página do desafio, se houver (em ts, o que os testes renderizaram), e o que o código escreveu
  *   no console. Em ts, o compilador confere os tipos antes.
+ * - `python`: também só no botão, e sem página. O que o código imprime aparece como console.
  */
 export function EditorCodigo({
   linguagem,
@@ -45,8 +47,14 @@ export function EditorCodigo({
   const iframe = useRef<HTMLIFrameElement>(null)
   const [rodando, setRodando] = useState(false)
   const [tabLiberado, setTabLiberado] = useState(false)
-  const mostraPagina = linguagem !== 'js' || pagina !== null
-  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram' }[linguagem]
+  const mostraPagina = linguagem === 'html' || linguagem === 'ts' || (linguagem === 'js' && pagina !== null)
+  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram', python: '' }[linguagem]
+  const rotuloRodando = { html: 'Rodando…', js: 'Rodando…', ts: 'Compilando e rodando…', python: 'Rodando o Python…' }[linguagem]
+
+  // Em Python, já começa a baixar o Pyodide enquanto o bixo lê o enunciado.
+  useEffect(() => {
+    if (linguagem === 'python') carregarAtivos().catch(() => {})
+  }, [linguagem])
 
   // Pré-visualização do html sem os testes, com um respiro para não recarregar a cada tecla.
   useEffect(() => {
@@ -116,7 +124,7 @@ export function EditorCodigo({
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="botao-fantasma" disabled={rodando} onClick={testar}>
-          <Play aria-hidden className="size-4" /> {rodando ? (linguagem === 'ts' ? 'Compilando e rodando…' : 'Rodando…') : 'Rodar testes'}
+          <Play aria-hidden className="size-4" /> {rodando ? rotuloRodando : 'Rodar testes'}
         </button>
         <span className="text-sm text-apagado">Rodar não conta como tentativa. Quando todos passarem, envie.</span>
       </div>
@@ -140,7 +148,7 @@ export function EditorCodigo({
           </ul>
           {execucao.console.length > 0 && (
             <figure>
-              <figcaption className="mb-1 text-sm text-suave">Console</figcaption>
+              <figcaption className="mb-1 text-sm text-suave">{linguagem === 'python' ? 'O que o código imprimiu' : 'Console'}</figcaption>
               <pre
                 aria-label="Saída do console"
                 className="max-h-48 overflow-auto rounded-xl bg-lateral p-3 font-mono text-[13px] leading-relaxed"

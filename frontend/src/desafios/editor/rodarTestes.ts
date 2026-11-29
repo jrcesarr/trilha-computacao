@@ -12,6 +12,7 @@
  *   confere os tipos. O código e os testes vão para o iframe já em JavaScript (CommonJS), com o
  *   React de public/editor/runtime-react.js. Os testes ganham renderizar(), clicar(), digitar()
  *   e texto().
+ * - `python`: o Pyodide roda no iframe, e os testes são em Python (ver python/rodarPython.ts).
  *
  * Formato do arquivo de testes:
  *
@@ -23,7 +24,9 @@
  * iguais(a, b) (compara arrays e objetos pelo conteúdo) e mostrar(valor) (para mensagens).
  */
 
-export type LinguagemEditor = 'html' | 'js' | 'ts'
+import { documentoPython, entregarAtivos, PEDE_PYODIDE, PYODIDE_PRONTO } from './python/rodarPython'
+
+export type LinguagemEditor = 'html' | 'js' | 'ts' | 'python'
 
 export interface ResultadoTeste {
   nome: string
@@ -43,6 +46,8 @@ export const NOME_ERRO_DE_TIPO = 'O TypeScript não aponta nenhum erro'
 // Os testes com dados de API esperam a tela mudar (aguardar, no runtime do React). Num notebook lento,
 // 5 s ficavam no limite; 10 s ainda param um laço infinito sem deixar o bixo esperando demais.
 const TEMPO_LIMITE_MS = 10_000
+// Em Python, o relógio dos testes só começa depois que o Pyodide carregou (a primeira vez baixa ~13 MB).
+const TEMPO_CARREGAR_PYTHON_MS = 60_000
 const PAGINA_EM_BRANCO = '<!doctype html>\n<html lang="pt-BR">\n<head><meta charset="utf-8" /></head>\n<body></body>\n</html>'
 
 /** Um `</script>` dentro do texto fecharia a tag antes da hora. */
@@ -157,6 +162,7 @@ export function montarDocumento(
     if (!ts) throw new Error('em ts, o código precisa vir compilado')
     return documentoTs(ts, nonce, pagina)
   }
+  if (linguagem === 'python') return documentoPython(codigo, testes, nonce, TIPO_MENSAGEM, NOME_ERRO_DO_CODIGO)
   const fim = `<script>${protegerScript(executor(testes, nonce))}</script>\n`
   // Em html, nada pode vir antes do <!doctype> do bixo (o navegador entraria no modo de compatibilidade).
   if (linguagem === 'html') return `${codigo}\n<script>${protegerScript(preparo(null))}</script>\n${fim}`
@@ -194,22 +200,39 @@ export async function rodarTestes(
       clearTimeout(relogio)
       resolver(e)
     }
+    const fimDoTempo = () => {
+      // Para o código que ainda roda (um laço infinito num worker, por exemplo).
+      iframe.srcdoc = ''
+      terminar({
+        resultados: [{ nome: 'Os testes terminaram a tempo', passou: false, erro: 'A página demorou demais para responder.' }],
+        console: [],
+      })
+    }
+    const marcarTempo = (ms: number) => {
+      clearTimeout(relogio)
+      relogio = setTimeout(fimDoTempo, ms)
+    }
     function aoReceber(ev: MessageEvent) {
       const dados = ev.data as { tipo?: string; nonce?: string; resultados?: unknown; console?: unknown } | null
-      if (ev.source !== iframe.contentWindow || dados?.tipo !== TIPO_MENSAGEM || dados.nonce !== nonce) return
+      if (ev.source !== iframe.contentWindow || dados?.nonce !== nonce) return
+      if (linguagem === 'python' && dados.tipo === PEDE_PYODIDE && ev.source) {
+        marcarTempo(TEMPO_CARREGAR_PYTHON_MS)
+        entregarAtivos(ev.source as Window, nonce).catch((e: unknown) =>
+          terminar({ resultados: [{ nome: 'O Python carregou', passou: false, erro: String(e instanceof Error ? e.message : e) }], console: [] }),
+        )
+        return
+      }
+      if (linguagem === 'python' && dados.tipo === PYODIDE_PRONTO) {
+        marcarTempo(TEMPO_LIMITE_MS)
+        return
+      }
+      if (dados.tipo !== TIPO_MENSAGEM) return
       terminar({
         resultados: Array.isArray(dados.resultados) ? (dados.resultados as ResultadoTeste[]) : [],
         console: Array.isArray(dados.console) ? dados.console.map(String) : [],
       })
     }
-    const relogio = setTimeout(
-      () =>
-        terminar({
-          resultados: [{ nome: 'Os testes terminaram a tempo', passou: false, erro: 'A página demorou demais para responder.' }],
-          console: [],
-        }),
-      TEMPO_LIMITE_MS,
-    )
+    let relogio = setTimeout(fimDoTempo, TEMPO_LIMITE_MS)
     window.addEventListener('message', aoReceber)
     iframe.srcdoc = montarDocumento(codigo, testes, nonce, linguagem, pagina, compilado)
   })

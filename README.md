@@ -45,7 +45,7 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
-O `npm run dev` monta antes o React que roda dentro do editor dos desafios em TypeScript (`public/editor/runtime-react.js`, fora do Git).
+O `npm run dev` prepara antes o que roda dentro do editor dos desafios, em `public/editor/` (fora do Git): o React dos desafios em TypeScript e o Pyodide (Python no navegador, uns 13 MB) dos desafios em Python.
 
 Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run definir-papel <seu-github> tl` e chame `PUT /tl/liberacoes/nucleo.M01` com `{"liberado_em": "<agora>"}` (a documentação da API fica em `http://localhost:8000/docs`).
 
