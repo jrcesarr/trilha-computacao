@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 
 from app.banco import modelos as db
 
-from .carregar import Conteudo, carregar
+from .carregar import Conteudo, carregar, nomes_dos_testes
+from .modelos import EditorCodigo
 
 
 @dataclass
@@ -31,11 +32,16 @@ def ordem_do_desafio(desafio_id: str) -> int:
     return int(desafio_id.rsplit(".D", 1)[1])
 
 
-def _dados_do_desafio(d, pasta_desafios: Path) -> dict:
+def dados_do_desafio(d, pasta_desafios: Path) -> dict:
     """O JSON do arquivo, com o conteúdo do exemplo da dica junto (o arquivo não existe no servidor)."""
     dados = d.model_dump(mode="json")
     if d.dica and d.dica.arquivo:
         dados["dica"]["conteudo"] = (pasta_desafios / d.dica.arquivo).read_text(encoding="utf-8")
+    if isinstance(d, EditorCodigo):
+        testes = (pasta_desafios / d.testes).read_text(encoding="utf-8")
+        dados["codigo_inicial"] = (pasta_desafios / d.inicial).read_text(encoding="utf-8")
+        dados["codigo_testes"] = testes
+        dados["nomes_testes"] = nomes_dos_testes(testes)
     return dados
 
 
@@ -76,7 +82,7 @@ def sincronizar(conteudo: Conteudo, sessao: Session) -> Resumo:
                     tipo=d.tipo,
                     ordem=ordem_do_desafio(d.id),
                     obrigatorio=d.obrigatorio,
-                    dados=_dados_do_desafio(d, m.pasta / "desafios"),
+                    dados=dados_do_desafio(d, m.pasta / "desafios"),
                 )
             )
             n_desafios += 1
