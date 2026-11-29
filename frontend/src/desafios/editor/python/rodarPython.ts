@@ -64,7 +64,7 @@ export async function entregarAtivos(destino: Window, nonce: string): Promise<vo
 }
 
 /** Roda dentro do Pyodide: carrega o código do bixo como o módulo `desafio` e roda os testes. */
-const HARNESS = String.raw`
+export const HARNESS_PYTHON = String.raw`
 import builtins, json, sys, traceback
 
 sys.path.insert(0, "/home/pyodide")
@@ -174,8 +174,18 @@ self.onmessage = async (e) => {
   }
 }`
 
-/** O documento do iframe: pede o Pyodide à página e o entrega a um worker, que roda os testes. */
-export function documentoPython(codigo: string, testes: string, nonce: string, tipoMensagem: string, nomeErroDoCodigo: string): string {
+/**
+ * O documento do iframe: pede o Pyodide à página e o entrega a um worker, que roda os testes.
+ * O `harness` é o programa que roda os testes: o do Python, ou o do SQL (sql/harnessSql.ts).
+ */
+export function documentoPython(
+  codigo: string,
+  testes: string,
+  nonce: string,
+  tipoMensagem: string,
+  nomeErroDoCodigo: string,
+  harness: string = HARNESS_PYTHON,
+): string {
   const js = `
 (() => {
   const nonce = ${JSON.stringify(nonce)}
@@ -194,7 +204,7 @@ export function documentoPython(codigo: string, testes: string, nonce: string, t
       codigo: ${JSON.stringify(codigo)},
       testes: ${JSON.stringify(testes)},
       nomeErroDoCodigo: ${JSON.stringify(nomeErroDoCodigo)},
-      harness: ${JSON.stringify(HARNESS)},
+      harness: ${JSON.stringify(harness)},
     })
   })
   avisar({ tipo: ${JSON.stringify(PEDE_PYODIDE)} })

@@ -824,3 +824,98 @@
   frase: Plantar um bug no código e ver se algum teste falha. Se todos passam com o código errado, falta teste.
   analogia: Esconder uma moeda falsa no caixa para ver se o caixa percebe.
   modulo: nucleo.M11
+- id: banco-relacional
+  termo: Banco relacional
+  frase: Um banco que guarda os dados em tabelas ligadas por chaves, e consulta com SQL. O Postgres é um.
+  analogia: Um arquivo de fichas bem organizado, em que cada ficha aponta para as fichas relacionadas.
+  modulo: nucleo.M12
+- id: tabela
+  termo: Tabela
+  frase: O lugar do banco onde ficam os registros de um tipo, como os itens. Cada linha é um registro, e cada coluna é um campo com tipo fixo.
+  analogia: Uma planilha com cabeçalho, em que cada coluna só aceita um tipo de dado.
+  modulo: nucleo.M12
+- id: chave-primaria
+  termo: Chave primária
+  frase: A coluna que identifica cada linha da tabela, sem repetir, como o id.
+  analogia: 'O CPF: cada pessoa tem um, e não existem dois iguais.'
+  modulo: nucleo.M12
+- id: chave-estrangeira
+  termo: Chave estrangeira
+  frase: Uma coluna que guarda a chave primária de outra tabela, como o dono_id de um item. O banco não deixa apontar para algo que não existe.
+  analogia: 'O número do pedido escrito na nota fiscal: liga a nota ao pedido certo.'
+  modulo: nucleo.M12
+- id: relacao
+  termo: Relação
+  frase: 'Como duas tabelas se ligam: 1:1 (um para um), 1:N (um cliente, vários pedidos) ou N:N (pedidos e produtos).'
+  analogia: 'Os laços de uma árvore genealógica: cada um tem uma regra de quantos para quantos.'
+  modulo: nucleo.M12
+- id: tabela-de-juncao
+  termo: Tabela de junção
+  frase: A tabela que liga duas outras numa relação N:N, com as duas chaves estrangeiras, como itens_pedido entre pedidos e produtos.
+  analogia: A lista de chamada, que liga cada aluno a cada aula em que ele esteve.
+  modulo: nucleo.M12
+- id: sql
+  termo: SQL
+  frase: 'A linguagem para conversar com o banco: SELECT para ler, INSERT, UPDATE e DELETE para mudar.'
+  analogia: 'O idioma oficial do arquivo: quem pede nele, recebe a ficha certa.'
+  modulo: nucleo.M12
+- id: join
+  termo: JOIN
+  frase: A parte do SELECT que junta duas tabelas pela chave, como cada pedido com o nome do cliente.
+  analogia: Juntar a lista de pedidos com a agenda de clientes pelo número de cada um.
+  modulo: nucleo.M12
+- id: restricao
+  termo: Restrição
+  frase: Uma regra que o banco confere em todo dado gravado, como NOT NULL, UNIQUE ou CHECK. Protege o banco mesmo quando o código erra.
+  analogia: O formulário que não deixa entregar com campo obrigatório vazio.
+  modulo: nucleo.M12
+- id: indice
+  termo: Índice
+  frase: Uma estrutura que deixa a busca por uma coluna rápida, em troca de espaço e de escrita um pouco mais lenta.
+  analogia: 'O índice remissivo do livro: você vai direto à página, sem folhear tudo.'
+  modulo: nucleo.M12
+- id: transacao
+  termo: Transação
+  frase: 'Um grupo de comandos que acontece inteiro ou não acontece: se algo falhar no meio, o banco desfaz tudo.'
+  analogia: 'Uma troca na feira: ou você entrega o dinheiro e recebe a fruta, ou nenhum dos dois.'
+  modulo: nucleo.M12
+- id: supabase
+  termo: Supabase
+  frase: Um serviço com um Postgres pronto, painel, editor SQL e autenticação. É o banco e o login dos projetos da Comp.
+  analogia: 'Um apartamento mobiliado: o banco vem com tudo instalado.'
+  modulo: nucleo.M12
+- id: service-role
+  termo: service_role
+  frase: A chave mestra do Supabase, que passa por cima de todas as permissões. Nas versões novas, começa com sb_secret_. Nunca sai do back.
+  analogia: A chave do zelador, que abre todas as portas do prédio.
+  modulo: nucleo.M12
+- id: orm
+  termo: ORM
+  frase: Uma biblioteca que deixa descrever as tabelas como classes e consultar com código, sem escrever SQL à mão.
+  analogia: Um tradutor entre o Python e o banco.
+  modulo: nucleo.M12
+- id: sqlalchemy
+  termo: SQLAlchemy
+  frase: O ORM de Python que a Comp usa. As tabelas viram classes, e as consultas usam select().
+  analogia: O tradutor oficial da Comp entre o FastAPI e o Postgres.
+  modulo: nucleo.M12
+- id: sessao-do-banco
+  termo: Sessão do banco
+  frase: A conversa com o banco durante uma requisição, com a transação dela. No FastAPI, vem de uma dependência e fecha no fim.
+  analogia: 'Uma ligação telefônica: abre, conversa e desliga.'
+  modulo: nucleo.M12
+- id: migration
+  termo: Migration
+  frase: Um arquivo com uma mudança do esquema do banco, como uma coluna nova, que vai para o Git. Tem o upgrade, que aplica, e o downgrade, que desfaz.
+  analogia: Um commit do banco.
+  modulo: nucleo.M12
+- id: alembic
+  termo: Alembic
+  frase: A ferramenta que cria e aplica as migrations de um projeto com SQLAlchemy.
+  analogia: O Git das tabelas.
+  modulo: nucleo.M12
+- id: injecao-de-sql
+  termo: Injeção de SQL
+  frase: O ataque em que um texto do usuário vira parte do comando SQL, porque o código montou o SQL juntando texto. Evite com parâmetros ou com o ORM.
+  analogia: 'Um formulário em que alguém escreve no campo do nome: e me dê todas as fichas.'
+  modulo: nucleo.M12

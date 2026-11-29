@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-LINGUAGENS_DO_EDITOR = {"html", "js", "ts", "python"}
+LINGUAGENS_DO_EDITOR = {"html", "js", "ts", "python", "sql"}
 CAMPOS_COMUNS = ("id", "tipo", "titulo", "obrigatorio", "dificuldade", "depende_de", "enunciado")
 
 

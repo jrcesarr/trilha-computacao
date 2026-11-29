@@ -1,0 +1,15 @@
+id: nucleo.M12.D2
+titulo: O tipo certo de cada coluna
+tipo: associar
+enunciado: Na tabela `produtos` do Postgres, escolha o tipo de cada coluna.
+pares:
+  - {esquerda: "preco (o preço do produto)", direita: "numeric(12,2)"}
+  - {esquerda: "criado_em (quando o produto foi cadastrado)", direita: "timestamptz"}
+  - {esquerda: "email_do_fornecedor", direita: "text"}
+  - {esquerda: "ativo (se aparece na loja)", direita: "boolean"}
+  - {esquerda: "estoque (quantas unidades)", direita: "integer"}
+explicacao_pos: |
+  - O preço é `numeric`, exato. Com `float`, `0.1 + 0.2` dá `0.30000000000000004`, e somar pedidos vira centavo errado.
+  - O momento do cadastro é `timestamptz`, que guarda o fuso. Sem fuso, um servidor em outro país registra outra hora.
+  - O e-mail é `text`, com `UNIQUE` se não puder repetir.
+  - O estoque é `integer`: não existe meia unidade. Um `CHECK (estoque >= 0)` impede estoque negativo.

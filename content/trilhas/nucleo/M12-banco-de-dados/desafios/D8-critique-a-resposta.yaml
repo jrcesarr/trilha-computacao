@@ -1,0 +1,25 @@
+id: nucleo.M12.D8
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M12.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Como guardo o preço dos produtos no Postgres?
+resposta_ia: |
+  Use float, que é o tipo para números decimais:
+
+  CREATE TABLE produtos (
+    id    integer PRIMARY KEY,
+    nome  text NOT NULL,
+    preco float NOT NULL
+  );
+analise:
+  alternativas:
+    - {id: a, texto: "O float é aproximado: 0.1 + 0.2 dá 0.30000000000000004, e somando pedidos os centavos saem errados. O certo é numeric(12,2), ou centavos num integer"}
+    - {id: b, texto: "O float não aceita números com vírgula"}
+    - {id: c, texto: "O certo é text, para guardar exatamente o que foi digitado"}
+    - {id: d, texto: "Está certo, porque o Postgres arredonda o float para 2 casas"}
+  corretas: [a]
+explicacao_pos: |
+  O `float` é ótimo para medidas, como uma temperatura, em que um erro na 15ª casa não importa. Em dinheiro, importa: a conta precisa fechar no centavo.
+
+  Guardar como `text` também é ruim: o banco não soma nem compara texto como número, e aceitaria `"dez reais"` sem reclamar.

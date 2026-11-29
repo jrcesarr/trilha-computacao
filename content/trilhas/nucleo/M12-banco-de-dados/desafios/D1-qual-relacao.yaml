@@ -1,0 +1,18 @@
+id: nucleo.M12.D1
+titulo: Qual é a relação?
+tipo: associar
+direita_repete: true
+enunciado: Para cada par de tabelas, qual é a relação entre elas?
+pares:
+  - {esquerda: "Cliente e pedidos (cada pedido é de um cliente)", direita: "1:N"}
+  - {esquerda: "Pedidos e produtos (um pedido tem vários produtos, e um produto está em vários pedidos)", direita: "N:N"}
+  - {esquerda: "Usuário e perfil (cada usuário tem exatamente um perfil)", direita: "1:1"}
+  - {esquerda: "Bixos e módulos concluídos", direita: "N:N"}
+  - {esquerda: "Post e comentários", direita: "1:N"}
+  - {esquerda: "Projeto da Comp e os membros que trabalham nele (um membro pode estar em vários projetos)", direita: "N:N"}
+explicacao_pos: |
+  A pergunta para decidir: dos dois lados, um registro se liga a quantos do outro?
+
+  - Um pedido tem um cliente, e um cliente tem vários pedidos: 1:N, com `cliente_id` em `pedidos`.
+  - Um bixo conclui vários módulos, e um módulo é concluído por vários bixos: N:N, com uma tabela de junção que pode guardar também a data da conclusão.
+  - O mesmo vale para projetos e membros: a tabela de junção é o lugar de guardar o papel de cada membro no projeto.
