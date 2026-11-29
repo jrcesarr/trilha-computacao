@@ -1,0 +1,15 @@
+id: nucleo.M15.D8
+titulo: CI verde com prazo apertado?
+tipo: multipla_escolha
+depende_de: [nucleo.M15.D7]
+enunciado: Vale a pena exigir o CI verde em todo PR, mesmo quando o prazo do cliente está apertado?
+alternativas:
+  - {id: a, texto: "Não: com prazo apertado, o TL deveria poder fazer merge com o CI vermelho e corrigir depois"}
+  - {id: b, texto: "Sim: é justamente com pressa que os bugs passam. Um CI vermelho na véspera da entrega é um bug que o cliente não vai ver, e corrigir agora custa menos que corrigir em produção"}
+  - {id: c, texto: "Só para o back, porque bug no front o cliente percebe e avisa"}
+  - {id: d, texto: "Não, porque o CI deixa cada PR muito mais lento"}
+corretas: [b]
+explicacao_pos: |
+  A regra vale exatamente para os dias em que dá vontade de pular. Na pressa, ninguém roda os testes à mão, e um merge com o CI vermelho leva para a entrega um bug que já tinha sido achado.
+
+  O CI leva poucos minutos. Se ele está atrasando a entrega, o problema é o bug ou o teste, e é isso que se resolve. Uma exceção à regra precisa ser decidida e combinada com o cliente, e nunca é o caminho padrão.
