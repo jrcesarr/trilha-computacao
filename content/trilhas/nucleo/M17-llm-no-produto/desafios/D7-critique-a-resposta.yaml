@@ -1,0 +1,24 @@
+id: nucleo.M17.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M17.D3]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Como faço o LLM devolver a categoria do chamado?
+resposta_ia: |
+  Peça "responda no formato Categoria: X" e leia assim:
+
+  texto = resposta.choices[0].message.content
+  categoria = texto.split(":")[1].strip()
+  chamado.categoria = categoria
+  db.commit()
+analise:
+  alternativas:
+    - {id: a, texto: "Depende de o modelo seguir o texto livre à risca: um \"Claro!\" antes, um ponto no fim ou uma categoria inventada quebram o código ou gravam lixo no banco. O certo é pedir um JSON num esquema e validar com Pydantic"}
+    - {id: b, texto: "O split deveria usar \"=\" em vez de \":\""}
+    - {id: c, texto: "Está certo, desde que a temperatura seja 0"}
+    - {id: d, texto: "Falta um .lower() no fim da linha do split"}
+  corretas: [a]
+explicacao_pos: |
+  Com "Claro! Categoria: pagamento.", o `split(":")[1]` devolve `" Categoria"`. Com "Categoria: Financeiro", grava uma categoria que não existe. Com uma resposta sem `:`, dá `IndexError`. E nada disso é conferido antes do `commit`.
+
+  Temperatura 0 deixa a resposta mais estável, mas não garante o formato. O caminho é o do módulo: pedir um JSON, validar com um modelo que só aceita as categorias da lista, e ter um plano para quando não validar.

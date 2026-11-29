@@ -1,0 +1,23 @@
+id: nucleo.M17.D5
+titulo: O placar do classificador
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M17.D3]
+repositorio_modelo: itajr-comp/trilha-llm-m17
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D5 avaliação
+enunciado: |
+  No mesmo repositório do D4, monte a avaliação do classificador:
+
+  1. Em `avaliacao/exemplos.jsonl`, escreva pelo menos 10 chamados com a resposta certa, um por linha. Cubra todas as categorias e todas as urgências, inclua casos difíceis, e invente os textos sem nomes, e-mails, telefones ou documentos.
+  2. Em `avaliacao/metricas.py`, escreva a função `acerto`, que devolve a fração de acerto da categoria, da urgência e das duas juntas. Um chamado que foi para revisão humana conta como erro.
+  3. Rode `uv run pytest tests/test_avaliacao.py` e `uv run python scripts/avaliar.py`, que mostra o placar e os que erraram.
+
+  Abra o PR e cole o link quando o job `D5 avaliação` estiver verde. O placar aparece no resumo da execução, na aba Actions.
+dica:
+  texto: |
+    A função `acerto` é um laço com contadores: para cada par de exemplo e resultado, some 1 na categoria se ela bate, 1 na urgência se ela bate, e 1 no total se as duas batem. No fim, divida cada contador pelo número de exemplos. Para o `None`, pule sem somar.
+
+    Para os exemplos, pense em como os usuários escrevem de verdade: com erro de digitação, sem pontuação, misturando dois assuntos. São esses que mostram onde o classificador erra.
+explicacao_pos: |
+  O placar não precisa ser 100%: o LLM simulado erra de propósito, como um modelo de verdade erraria. O que importa é ter o placar, para comparar. Quando alguém mudar o prompt, roda a avaliação de novo e vê se o número subiu ou desceu, em vez de confiar em dois testes feitos à mão.

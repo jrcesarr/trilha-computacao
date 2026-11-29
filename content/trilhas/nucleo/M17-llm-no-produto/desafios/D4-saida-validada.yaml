@@ -1,0 +1,25 @@
+id: nucleo.M17.D4
+titulo: Uma resposta que dá para confiar
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M17.D3]
+repositorio_modelo: itajr-comp/trilha-llm-m17
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida, ci_verde]
+job_do_ci: D4 saída validada
+enunciado: |
+  A API do suporte classifica chamados com um LLM, mas acredita em qualquer coisa que o modelo devolver.
+
+  1. Em `github.com/itajr-comp/trilha-llm-m17`, clique em **Use this template** e crie o repositório na sua conta, como público.
+  2. Numa branch, em `app/classificacao.py`:
+     - escreva o modelo Pydantic `Classificacao`, com a categoria e a urgência só das listas permitidas, e o resumo com até 200 caracteres;
+     - mude a função `classificar` para devolver uma `Classificacao` validada, tentar mais uma vez se a resposta vier inválida, e devolver `None` se a segunda também vier (revisão humana).
+  3. Rode `uv run pytest tests/test_classificacao.py` até passar, e abra o PR para a `main` do seu repositório.
+
+  Os testes usam um LLM simulado: nenhuma chave e nenhum custo. Cole o link do PR quando o job `D4 saída validada` estiver verde.
+dica:
+  texto: |
+    Para os valores permitidos, use `Literal["acesso", "pagamento", ...]`, e para o tamanho, `Field(max_length=200)`.
+
+    Na função, ponha a chamada ao LLM dentro de um `for _ in range(2)`, e a validação com `Classificacao.model_validate_json(...)` dentro de um `try`. Se der certo, `return`. Se vier `ValidationError`, `continue`. Depois do `for`, `return None`.
+explicacao_pos: |
+  Agora nenhuma categoria inventada chega no banco, e um "Claro! Aqui está:" antes do JSON vira uma nova tentativa, em vez de um erro 500. Esse é o formato de qualquer chamada a LLM que alimenta um sistema: pedir o esquema, validar, e ter um caminho para quando não der.

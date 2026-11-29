@@ -1,0 +1,19 @@
+id: nucleo.M17.D1
+titulo: LLM ou código comum?
+tipo: associar
+direita_repete: true
+minimo_certos: 7
+enunciado: Para cada tarefa, o que você usaria? Acertando 7 de 8, passa.
+pares:
+  - {esquerda: "Conferir se um CPF é válido", direita: "Código comum"}
+  - {esquerda: "Dizer se uma avaliação de cliente é elogio, reclamação ou dúvida", direita: "LLM"}
+  - {esquerda: "Calcular o total de um pedido com desconto", direita: "Código comum"}
+  - {esquerda: "Resumir em uma frase um e-mail longo de reclamação", direita: "LLM"}
+  - {esquerda: "Buscar um produto pelo código de barras", direita: "Código comum"}
+  - {esquerda: "Extrair o nome do produto e o endereço de um pedido escrito por WhatsApp", direita: "LLM"}
+  - {esquerda: "Mandar um lembrete 24 horas antes de um agendamento", direita: "Código comum"}
+  - {esquerda: "Sugerir uma resposta educada para um chamado, que um atendente revisa", direita: "LLM"}
+explicacao_pos: |
+  O LLM ganha onde o texto é de gente: ambíguo, cada um escreve de um jeito, e não dá para listar todos os casos num `if`. Onde existe uma regra fixa, uma conta ou uma busca exata, o código comum é mais barato, mais rápido e acerta sempre.
+
+  Repare na última: o LLM sugere, e uma pessoa revisa antes de mandar. É o desenho certo para quase tudo que vai para um cliente.
