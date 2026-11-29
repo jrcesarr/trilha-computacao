@@ -69,7 +69,7 @@ export type Desafio =
     })
   | (DesafioComum & {
       tipo: 'editor_codigo'
-      linguagem: 'html' | 'js' | 'ts' | 'python' | 'sql'
+      linguagem: 'html' | 'js' | 'ts' | 'python' | 'sql' | 'texto'
       codigo_inicial: string
       codigo_testes: string
       /** Em js e ts: a página fixa onde o código roda. */
@@ -80,7 +80,16 @@ export type Desafio =
       /** Markdown com o passo a passo. {api} e {github} são trocados na tela. */
       como_obter: string
     })
-  | (DesafioComum & { tipo: 'simulador_terminal' })
+  | (DesafioComum & { tipo: 'simulador_terminal'; cenario: PassoTerminal[] })
+
+/** Um passo do terminal simulado. As regex são do conteúdo e rodam aqui e no servidor. */
+export interface PassoTerminal {
+  objetivo: string
+  prompt: string
+  aceita: string[]
+  saida: string
+  erro_comum: { padrao: string; mensagem: string }[]
+}
 
 export type TipoDesafio = Desafio['tipo']
 

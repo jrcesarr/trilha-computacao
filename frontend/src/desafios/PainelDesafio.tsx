@@ -13,6 +13,7 @@ import { CodigoMarcavel } from './Codigo'
 import { CodigoVerificacao } from './CodigoVerificacao'
 import { Ordenar } from './Ordenar'
 import { Repositorio, ResultadoRepositorio } from './Repositorio'
+import { SimuladorTerminal } from './SimuladorTerminal'
 import { EditorCodigo } from './editor/EditorCodigo'
 import { lerCodigoSalvo, salvarCodigo } from './editor/codigoSalvo'
 import { montarResposta, rascunhoInicial, type Rascunho } from './logica'
@@ -150,6 +151,10 @@ export function PainelDesafio({
 
       {d.tipo === 'codigo_verificacao' && (
         <CodigoVerificacao comoObter={d.como_obter} termos={termos} codigo={r.valor} aoMudar={(valor) => mudar({ valor })} />
+      )}
+
+      {d.tipo === 'simulador_terminal' && (
+        <SimuladorTerminal cenario={d.cenario} termos={termos} comandos={r.comandos} aoMudar={(comandos) => mudar({ comandos })} />
       )}
 
       {d.tipo === 'editor_codigo' && (

@@ -1,0 +1,16 @@
+id: nucleo.M14.D8
+titulo: VM ou plataforma?
+tipo: multipla_escolha
+depende_de: [nucleo.M14.D7]
+enunciado: |
+  Para colocar um projeto da Comp no ar, dá para usar uma VM própria, como a da Oracle, ou uma plataforma pronta, como a Fly ou a Render, em que você manda o código ou a imagem Docker e ela cuida do resto. O que você ganha e o que perde em cada uma?
+alternativas:
+  - {id: a, texto: "A plataforma é sempre melhor, porque uma VM não aguenta um app de verdade"}
+  - {id: b, texto: "Na VM, você tem controle total e, na Oracle, de graça, mas cuida de tudo: atualizações, firewall, HTTPS, backup e o que cair de madrugada. A plataforma faz isso por você, com menos controle e, passando do plano gratuito, pagando"}
+  - {id: c, texto: "A VM é sempre melhor, porque as plataformas não rodam Docker"}
+  - {id: d, texto: "Tanto faz: nas duas, você configura o nginx e o certbot na mão"}
+corretas: [b]
+explicacao_pos: |
+  É uma troca de trabalho por controle. Na VM, cada peça deste módulo é sua: o firewall, o nginx, o certificado, as atualizações e os backups. Dá para fazer qualquer coisa, e qualquer coisa pode quebrar.
+
+  Na plataforma, o HTTPS, o proxy e o reinício vêm prontos, e muitas rodam direto o seu Dockerfile. Em troca, você fica preso ao que ela oferece, e o plano gratuito costuma ser limitado. Para um projeto pequeno, com pouca gente para cuidar do servidor, a plataforma costuma ganhar. Para aprender e ter controle, a VM.

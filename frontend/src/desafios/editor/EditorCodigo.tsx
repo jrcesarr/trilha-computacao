@@ -24,6 +24,7 @@ function inserirTab(ev: KeyboardEvent<HTMLTextAreaElement>, aoMudar: (codigo: st
  *   no console. Em ts, o compilador confere os tipos antes.
  * - `python`: também só no botão, e sem página. O que o código imprime aparece como console.
  * - `sql`: como o python, e o console mostra a tabela que cada consulta devolveu.
+ * - `texto`: um arquivo de configuração. Nada roda; os testes só leem o texto.
  */
 export function EditorCodigo({
   linguagem,
@@ -49,8 +50,8 @@ export function EditorCodigo({
   const [rodando, setRodando] = useState(false)
   const [tabLiberado, setTabLiberado] = useState(false)
   const mostraPagina = linguagem === 'html' || linguagem === 'ts' || (linguagem === 'js' && pagina !== null)
-  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram', python: '', sql: '' }[linguagem]
-  const rotuloRodando = { html: 'Rodando…', js: 'Rodando…', ts: 'Compilando e rodando…', python: 'Rodando o Python…', sql: 'Rodando as consultas…' }[linguagem]
+  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram', python: '', sql: '', texto: '' }[linguagem]
+  const rotuloRodando = { html: 'Rodando…', js: 'Rodando…', ts: 'Compilando e rodando…', python: 'Rodando o Python…', sql: 'Rodando as consultas…', texto: 'Conferindo…' }[linguagem]
 
   // Em Python, já começa a baixar o Pyodide enquanto o bixo lê o enunciado.
   useEffect(() => {
@@ -149,7 +150,7 @@ export function EditorCodigo({
           </ul>
           {execucao.console.length > 0 && (
             <figure>
-              <figcaption className="mb-1 text-sm text-suave">{{ html: 'Console', js: 'Console', ts: 'Console', python: 'O que o código imprimiu', sql: 'O que cada consulta devolveu' }[linguagem]}</figcaption>
+              <figcaption className="mb-1 text-sm text-suave">{{ html: 'Console', js: 'Console', ts: 'Console', python: 'O que o código imprimiu', sql: 'O que cada consulta devolveu', texto: 'Console' }[linguagem]}</figcaption>
               <pre
                 aria-label="Saída do console"
                 className={`${linguagem === 'sql' ? 'max-h-96' : 'max-h-48'} overflow-auto rounded-xl bg-lateral p-3 font-mono text-[13px] leading-relaxed`}
