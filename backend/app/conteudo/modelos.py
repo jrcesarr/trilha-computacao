@@ -221,13 +221,13 @@ class EditorCodigo(DesafioBase):
     testes: str = Field(description="Caminho dos testes escondidos, relativo a desafios/.")
     pagina: str | None = Field(
         default=None,
-        description="Só em js: caminho da página HTML fixa onde o código roda (relativo a desafios/).",
+        description="Em js e ts: caminho da página HTML fixa onde o código roda (relativo a desafios/).",
     )
 
     @model_validator(mode="after")
     def _pagina_so_em_js(self) -> EditorCodigo:
-        if self.pagina and self.linguagem != "js":
-            raise ValueError("pagina só vale com linguagem: js (em html, o código do bixo já é a página)")
+        if self.pagina and self.linguagem not in ("js", "ts"):
+            raise ValueError("pagina só vale com linguagem js ou ts (em html, o código já é a página)")
         return self
 
 

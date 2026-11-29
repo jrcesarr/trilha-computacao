@@ -18,8 +18,9 @@ function inserirTab(ev: KeyboardEvent<HTMLTextAreaElement>, aoMudar: (codigo: st
  * Editor de código com os testes do desafio.
  *
  * - `html`: a pré-visualização atualiza enquanto o bixo digita.
- * - `js`: o código só roda no botão (um laço infinito travaria a aba a cada tecla). Mostra a página
- *   do desafio, se houver, e o que o código escreveu no console.
+ * - `js` e `ts`: o código só roda no botão (um laço infinito travaria a aba a cada tecla). Mostra a
+ *   página do desafio, se houver (em ts, o que os testes renderizaram), e o que o código escreveu
+ *   no console. Em ts, o compilador confere os tipos antes.
  */
 export function EditorCodigo({
   linguagem,
@@ -44,7 +45,8 @@ export function EditorCodigo({
   const iframe = useRef<HTMLIFrameElement>(null)
   const [rodando, setRodando] = useState(false)
   const [tabLiberado, setTabLiberado] = useState(false)
-  const mostraPagina = linguagem === 'html' || pagina !== null
+  const mostraPagina = linguagem !== 'js' || pagina !== null
+  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram' }[linguagem]
 
   // Pré-visualização do html sem os testes, com um respiro para não recarregar a cada tecla.
   useEffect(() => {
@@ -57,7 +59,7 @@ export function EditorCodigo({
 
   // Em js com página, mostra a página do desafio antes do primeiro "Rodar".
   useEffect(() => {
-    if (linguagem === 'js' && pagina !== null && iframe.current && !iframe.current.srcdoc) iframe.current.srcdoc = pagina
+    if (linguagem !== 'html' && pagina !== null && iframe.current && !iframe.current.srcdoc) iframe.current.srcdoc = pagina
   }, [linguagem, pagina])
 
   async function testar() {
@@ -102,7 +104,7 @@ export function EditorCodigo({
         </div>
         {/* Sem página para mostrar (funções puras), o iframe fica escondido, mas é nele que o código roda. */}
         <div className={mostraPagina ? 'grid gap-1.5 text-sm text-suave' : 'hidden'}>
-          <span>{linguagem === 'html' ? 'Pré-visualização' : 'A página, depois de rodar'}</span>
+          <span>{rotuloPagina}</span>
           <iframe
             ref={iframe}
             title="Pré-visualização do seu código"
@@ -114,7 +116,7 @@ export function EditorCodigo({
 
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className="botao-fantasma" disabled={rodando} onClick={testar}>
-          <Play aria-hidden className="size-4" /> {rodando ? 'Rodando…' : 'Rodar testes'}
+          <Play aria-hidden className="size-4" /> {rodando ? (linguagem === 'ts' ? 'Compilando e rodando…' : 'Rodando…') : 'Rodar testes'}
         </button>
         <span className="text-sm text-apagado">Rodar não conta como tentativa. Quando todos passarem, envie.</span>
       </div>
@@ -131,7 +133,7 @@ export function EditorCodigo({
                 )}
                 <span>
                   {t.nome}
-                  {!t.passou && t.erro && <span className="block text-apagado">{t.erro}</span>}
+                  {!t.passou && t.erro && <span className="block whitespace-pre-line text-apagado">{t.erro}</span>}
                 </span>
               </li>
             ))}
