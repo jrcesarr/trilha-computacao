@@ -1,0 +1,12 @@
+[project]
+name = "trilha-fastapi-m10"
+version = "0.1.0"
+description = "Exercício do M10 da Trilha Comp: CORS e login no catálogo."
+requires-python = ">=3.12"
+dependencies = ["fastapi[standard]>=0.115", "pyjwt>=2.9"]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
