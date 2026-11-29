@@ -564,3 +564,68 @@
   frase: A parte da URL depois do ?, com opções do pedido no formato nome=valor, separadas por &. Fica gravada em logs, então nunca leva senha.
   analogia: As observações do pedido, como "sem cebola". Ficam escritas na comanda que todo mundo vê.
   modulo: nucleo.M07
+- id: python
+  termo: Python
+  frase: A linguagem do back da Comp. Fácil de ler, com blocos marcados pela indentação, e com bibliotecas para web, dados e IA.
+  analogia: Um idioma com gramática simples, que muita gente diferente consegue ler.
+  modulo: nucleo.M08
+- id: indentacao
+  termo: Indentação
+  frase: Os espaços no começo da linha. Em Python, eles definem os blocos (o que está dentro do if, do for, da função), então indentar errado é erro.
+  analogia: Os recuos de um sumário. Eles dizem o que é capítulo e o que é seção dentro dele.
+  modulo: nucleo.M08
+- id: lista
+  termo: Lista
+  frase: A sequência de valores do Python, entre colchetes, como [1, 2, 3]. É o array do JavaScript.
+  analogia: Uma fila numerada. Cada um tem a sua posição, a partir do zero.
+  modulo: nucleo.M08
+- id: dicionario
+  termo: Dicionário
+  frase: 'Pares de chave e valor entre chaves, como {"nome": "Ana"}. É o objeto do JavaScript, e é o formato do JSON no Python.'
+  analogia: Uma agenda. Você procura pelo nome e acha o telefone.
+  modulo: nucleo.M08
+- id: list-comprehension
+  termo: List comprehension
+  frase: Um jeito curto de criar uma lista a partir de outra, como [p * 2 for p in precos if p > 5]. Faz o papel do map e do filter.
+  analogia: Uma ordem de serviço numa frase só, "para cada caixa, se for grande, etiquete".
+  modulo: nucleo.M08
+- id: f-string
+  termo: f-string
+  frase: Um texto com f antes das aspas, em que o que está entre chaves vira valor, como f"Olá, {nome}". É a template string do JavaScript.
+  analogia: Um formulário com lacunas, preenchidas na hora.
+  modulo: nucleo.M08
+- id: type-hint
+  termo: Type hint
+  frase: 'A anotação do tipo de uma variável, parâmetro ou retorno, como em nome: str. Não muda a execução, mas o editor, o FastAPI e o Pydantic usam.'
+  analogia: A etiqueta numa gaveta dizendo "só talheres". A gaveta não impede um prato, mas todo mundo sabe o que vai ali.
+  modulo: nucleo.M08
+- id: classe
+  termo: Classe
+  frase: Um molde para criar objetos com os mesmos campos e funções. Os modelos do Pydantic, no M09, são classes.
+  analogia: A planta de uma casa. Com ela se constroem várias casas iguais, cada uma com seus moradores.
+  modulo: nucleo.M08
+- id: excecao
+  termo: Exceção
+  frase: O aviso de que algo deu errado durante a execução, como ValueError ou KeyError. Se ninguém trata com try e except, o programa para.
+  analogia: O alarme de incêndio. Alguém precisa atender, ou o prédio é evacuado.
+  modulo: nucleo.M08
+- id: uv
+  termo: uv
+  frase: A ferramenta que cria projetos Python, instala as dependências e roda o código com elas. Faz o papel do npm.
+  analogia: O mestre de obras, que compra o material certo e chama cada profissional na hora.
+  modulo: nucleo.M08
+- id: ambiente-virtual
+  termo: Ambiente virtual
+  frase: A pasta .venv, com o Python e as dependências só daquele projeto. Fica fora do Git e é recriada com uv sync.
+  analogia: Uma caixa de ferramentas por obra, para as ferramentas de uma não se misturarem com as de outra.
+  modulo: nucleo.M08
+- id: pyproject-toml
+  termo: pyproject.toml
+  frase: O arquivo com o nome do projeto, a versão do Python e as dependências. É o package.json do Python.
+  analogia: A ficha técnica do projeto.
+  modulo: nucleo.M08
+- id: lockfile
+  termo: Lockfile
+  frase: O arquivo com a versão exata de cada dependência, como o uv.lock e o package-lock.json, para todo mundo instalar igual. Vai para o Git.
+  analogia: A lista de compras com marca e tamanho, e não só "arroz".
+  modulo: nucleo.M08

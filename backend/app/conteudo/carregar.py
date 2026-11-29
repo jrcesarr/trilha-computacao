@@ -155,11 +155,14 @@ def _carregar_modulo(pasta: Path, trilha: Trilha, c: Conteudo) -> None:
             _carregar_desafio(arq_d, modulo, c)
 
 
-RE_TESTE = re.compile(r"""^\s*teste\(\s*(['"])(.+?)\1""", re.MULTILINE)
+RE_TESTE = re.compile(r"""^\s*@?teste\(\s*(['"])(.+?)\1""", re.MULTILINE)
 
 
 def nomes_dos_testes(codigo: str) -> list[str]:
-    """Os nomes em `teste('nome', ...)`, na ordem. O servidor exige um resultado aprovado para cada um."""
+    """Os nomes em `teste('nome', ...)` (em Python, `@teste("nome")`), na ordem.
+
+    O servidor exige um resultado aprovado para cada um.
+    """
     return [m.group(2) for m in RE_TESTE.finditer(codigo)]
 
 

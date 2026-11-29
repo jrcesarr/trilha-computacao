@@ -1,0 +1,38 @@
+id: nucleo.M08.D4
+titulo: Agrupar por categoria
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M08.D3]
+linguagem: python
+inicial: D4-agrupar/inicial.py
+testes: D4-agrupar/testes.py
+enunciado: |
+  Escreva `agrupar_por_categoria(itens)`. Ela recebe uma lista de itens, cada um com `nome` e `categoria`, e devolve um dicionário: a chave é a categoria, e o valor é a lista dos nomes daquela categoria, na ordem em que apareceram.
+
+  ```python
+  agrupar_por_categoria([
+      {"nome": "Caneta", "categoria": "papelaria"},
+      {"nome": "Café", "categoria": "cozinha"},
+      {"nome": "Caderno", "categoria": "papelaria"},
+  ])
+  # {"papelaria": ["Caneta", "Caderno"],
+  #  "cozinha": ["Café"]}
+  ```
+dica:
+  texto: |
+    Comece com um dicionário vazio. Para cada item, se a categoria ainda não é uma chave, crie a chave com uma lista vazia. Depois, acrescente o nome na lista dela. O `in` diz se uma chave existe: `if categoria not in grupos:`. Veja um exemplo parecido.
+  arquivo: D4-agrupar/dica.py
+explicacao_pos: |
+  ```python
+  def agrupar_por_categoria(
+      itens: list[dict],
+  ) -> dict[str, list[str]]:
+      grupos: dict[str, list[str]] = {}
+      for item in itens:
+          cat = item["categoria"]
+          nome = item["nome"]
+          grupos.setdefault(cat, []).append(nome)
+      return grupos
+  ```
+
+  O `setdefault` devolve a lista da categoria e, se ela ainda não existe, cria vazia antes. É o mesmo que o `if categoria not in grupos`, numa linha só. Os dois estão certos.

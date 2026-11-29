@@ -1,0 +1,17 @@
+id: nucleo.M08.D2
+titulo: O que cada trecho imprime?
+tipo: associar
+depende_de: [nucleo.M08.D1]
+enunciado: Associe cada trecho de Python ao que ele imprime.
+pares:
+  - {esquerda: "print([n * 10 for n in [1, 2, 3] if n != 2])", direita: "[10, 30]"}
+  - {esquerda: "print(len({\"a\": 1, \"b\": 2}))", direita: "2"}
+  - {esquerda: "d = {\"nome\": \"Ana\"}; print(d.get(\"idade\", 0))", direita: "0"}
+  - {esquerda: "preco = 2.5; print(f\"R$ {preco:.2f}\")", direita: "R$ 2.50"}
+  - {esquerda: "print([1, 2, 3][-1])", direita: "3"}
+explicacao_pos: |
+  - O `if` no fim da list comprehension filtra: o 2 fica de fora.
+  - O `len` de um dicionário conta as chaves.
+  - O `.get` devolve o padrão quando a chave não existe, sem `KeyError`.
+  - O `:.2f` formata com duas casas, e o Python usa ponto, não vírgula.
+  - Índice negativo conta do fim: `[-1]` é o último.
