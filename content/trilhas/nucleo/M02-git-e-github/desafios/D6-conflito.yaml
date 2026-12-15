@@ -1,0 +1,25 @@
+id: nucleo.M02.D6
+titulo: Resolva o conflito
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M02.D5]
+repositorio_modelo: itajr-comp/trilha-git-m2-conflito
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+enunciado: |
+  No repositório `itajr-comp/trilha-git-m2-conflito`, a branch `feat/boas-vindas` e a `main` mudaram a mesma linha do `index.html`. O PR dela não tem como entrar sem alguém resolver o conflito.
+
+  1. Clique em **Use this template**, marque **Include all branches** e crie o repositório na sua conta, como público.
+  2. Clone o seu repositório e vá para a branch `feat/boas-vindas`.
+  3. Traga a main para a sua branch com `git merge main`. O Git vai avisar do conflito.
+  4. Resolva no editor, sem deixar nenhum marcador (`<<<<<<<`, `=======`, `>>>>>>>`), e conclua o merge com `git add` e `git commit`.
+  5. Dê push e abra, no seu próprio repositório, um PR de `feat/boas-vindas` para a `main`.
+
+  O repositório tem um teste que roda sozinho no PR: ele confere que não sobrou marcador e que a página tem um título só. Cole aqui o link do PR quando o teste estiver verde.
+dica:
+  texto: |
+    Rode `git status` depois do merge: ele lista o arquivo em conflito como "both modified". Abra esse arquivo, decida como o trecho fica e apague as três linhas de marcadores. A página só pode ter um `<h1>`: escolha um dos títulos ou escreva um que junte os dois.
+
+    Se o teste falhar, abra a aba **Actions** do seu repositório para ver a mensagem. Quase sempre é um marcador que ficou para trás.
+  arquivo: dicas/D6-como-ler-o-conflito.txt
+explicacao_pos: |
+  Resolver conflito é decidir, linha a linha, como o arquivo deve ficar. O teste no PR é a rede de segurança: ele pega o marcador esquecido antes que ele chegue na main.

@@ -9,6 +9,7 @@ from ..auth import Usuario
 from ..banco import modelos as db
 from ..banco.sessao import sessao
 from ..correcao import RespostaInvalida, TipoNaoCorrigidoNoServidor, corrigir
+from ..github import GitHub, GitHubIndisponivel, github, verificar_repositorio
 from ..grafo import Estado
 from .consultas import concluidos_do_usuario, exigir_liberado
 from .modulos import mapa_do_modulo
@@ -31,7 +32,11 @@ class TentativaSaida(BaseModel):
 
 @router.post("/desafios/{desafio_id}/tentativas", response_model=TentativaSaida)
 def enviar_tentativa(
-    desafio_id: str, entrada: TentativaEntrada, usuario: Usuario, db_: Annotated[Session, Depends(sessao)]
+    desafio_id: str,
+    entrada: TentativaEntrada,
+    usuario: Usuario,
+    db_: Annotated[Session, Depends(sessao)],
+    gh: Annotated[GitHub, Depends(github)],
 ):
     d = db_.get(db.Desafio, desafio_id)
     if d is None:
@@ -49,9 +54,17 @@ def enviar_tentativa(
         )
 
     try:
-        resultado = corrigir(d.tipo, d.dados, entrada.resposta)
+        if d.tipo == "repositorio":
+            resultado = verificar_repositorio(d.dados, entrada.resposta, usuario.github, gh)
+        else:
+            resultado = corrigir(d.tipo, d.dados, entrada.resposta)
     except RespostaInvalida as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=f"resposta inválida: {e}") from e
+    except GitHubIndisponivel as e:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="o GitHub não respondeu agora; tente de novo em instantes",
+        ) from e
     except TipoNaoCorrigidoNoServidor as e:
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, detail="este tipo de desafio não é corrigido por aqui"
@@ -66,7 +79,12 @@ def enviar_tentativa(
         select(db.Progresso).where(db.Progresso.usuario_id == usuario.id, db.Progresso.desafio_id == d.id)
     )
     if resultado.correta and ja_tinha is None:
-        db_.add(db.Progresso(usuario_id=usuario.id, desafio_id=d.id, usou_dica=False))
+        abriu_dica = db_.scalar(
+            select(db.DicaAberta.id).where(
+                db.DicaAberta.usuario_id == usuario.id, db.DicaAberta.desafio_id == d.id
+            )
+        )
+        db_.add(db.Progresso(usuario_id=usuario.id, desafio_id=d.id, usou_dica=abriu_dica is not None))
     db_.commit()
 
     mapa, concluido = mapa_do_modulo(db_, usuario, d.modulo_id, liberado)
@@ -77,3 +95,39 @@ def enviar_tentativa(
         estados={item.desafio["id"]: item.estado for item in mapa},
         modulo_concluido=concluido,
     )
+
+
+class ArquivoDica(BaseModel):
+    nome: str
+    conteudo: str
+
+
+class DicaSaida(BaseModel):
+    texto: str
+    arquivo: ArquivoDica | None
+
+
+@router.post("/desafios/{desafio_id}/dica", response_model=DicaSaida)
+def abrir_dica(desafio_id: str, usuario: Usuario, db_: Annotated[Session, Depends(sessao)]):
+    """Mostra a dica e registra que a pessoa abriu. O TL vê quantos precisaram dela em cada desafio."""
+    d = db_.get(db.Desafio, desafio_id)
+    if d is None or not d.dados.get("dica"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="este desafio não tem dica")
+    exigir_liberado(db_, usuario, d.modulo_id)
+
+    ja_abriu = db_.scalar(
+        select(db.DicaAberta.id).where(
+            db.DicaAberta.usuario_id == usuario.id, db.DicaAberta.desafio_id == d.id
+        )
+    )
+    if ja_abriu is None:
+        db_.add(db.DicaAberta(usuario_id=usuario.id, desafio_id=d.id))
+        db_.commit()
+
+    dica = d.dados["dica"]
+    arquivo = (
+        ArquivoDica(nome=dica["arquivo"].rsplit("/", 1)[-1], conteudo=dica.get("conteudo", ""))
+        if dica.get("arquivo")
+        else None
+    )
+    return DicaSaida(texto=dica["texto"], arquivo=arquivo)

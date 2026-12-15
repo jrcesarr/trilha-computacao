@@ -108,3 +108,15 @@ class Progresso(Base):
     desafio_id: Mapped[str] = mapped_column(ForeignKey("desafios.id"), index=True)
     concluido_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)
     usou_dica: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class DicaAberta(Base):
+    """Quem abriu a dica de qual desafio. Vira `usou_dica` no progresso quando o desafio é concluído."""
+
+    __tablename__ = "dicas_abertas"
+    __table_args__ = (UniqueConstraint("usuario_id", "desafio_id"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    usuario_id: Mapped[str] = mapped_column(ForeignKey("perfis.id"), index=True)
+    desafio_id: Mapped[str] = mapped_column(ForeignKey("desafios.id"), index=True)
+    aberta_em: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=agora)

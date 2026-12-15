@@ -119,3 +119,14 @@ def test_id_fora_do_modulo(copia):
 def test_encontrar_ciclo():
     assert encontrar_ciclo({"a": ["b"], "b": []}) is None
     assert encontrar_ciclo({"a": ["b"], "b": ["c"], "c": ["a"]}) == ["a", "b", "c", "a"]
+
+
+def test_associar_direita_repetida_so_com_a_marcacao(copia):
+    arq = copia / M01 / "desafios" / "D3-associar-comandos.yaml"
+    dados = yaml.safe_load(arq.read_text(encoding="utf-8"))
+    dados["pares"][1]["direita"] = dados["pares"][0]["direita"]
+    arq.write_text(yaml.safe_dump(dados, allow_unicode=True), encoding="utf-8")
+    assert _tem_erro(carregar(copia), "direita_repete")
+
+    _editar_yaml(arq, direita_repete=True)
+    assert carregar(copia).erros == []

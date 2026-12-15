@@ -9,7 +9,7 @@ formato de resposta, validado antes de corrigir:
 | critique_resposta   | {"escolhidas": ["a"]}                                |
 | ordenar             | {"ordem": ["a", "b", "c"]}                           |
 | associar            | {"pares": {"pwd": "Mostra a pasta atual", ...}}      |
-| encontre_problema   | {"linhas": [3], "motivo": ["a"]}                     |
+| encontre_problema   | {"linhas": [3], "motivo": ["a"]} (motivo, se houver) |
 | numerica            | {"valor": 0.42}                                      |
 
 Os outros tipos são corrigidos no navegador ou pela API do GitHub e ficam para depois.
@@ -57,7 +57,7 @@ class _Pares(_Resposta):
 
 class _LinhasEMotivo(_Resposta):
     linhas: list[int]
-    motivo: list[str]
+    motivo: list[str] = []
 
 
 class _Valor(_Resposta):
@@ -73,6 +73,16 @@ def _ler(modelo: type[_Resposta], resposta: Any) -> Any:
 
 def _mesmo_conjunto(a: list, b: list) -> bool:
     return set(a) == set(b) and len(a) == len(set(a))
+
+
+def _linhas_certas(marcadas: list[int], gabarito: dict[str, Any]) -> bool:
+    """Nenhuma linha errada, pelo menos `minimo_linhas` certas e todas as obrigatórias."""
+    certas = set(gabarito["linhas_corretas"])
+    marcadas_set = set(marcadas)
+    if len(marcadas) != len(marcadas_set) or marcadas_set - certas:
+        return False
+    minimo = gabarito.get("minimo_linhas") or len(certas)
+    return len(marcadas_set) >= minimo and set(gabarito.get("linhas_obrigatorias", [])) <= marcadas_set
 
 
 def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
@@ -92,10 +102,9 @@ def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
             return Resultado(r.pares == certo)
         case "encontre_problema":
             r = _ler(_LinhasEMotivo, resposta)
-            partes = {
-                "linhas": _mesmo_conjunto(r.linhas, gabarito["linhas_corretas"]),
-                "motivo": _mesmo_conjunto(r.motivo, gabarito["motivo"]["corretas"]),
-            }
+            partes = {"linhas": _linhas_certas(r.linhas, gabarito)}
+            if gabarito.get("motivo"):
+                partes["motivo"] = _mesmo_conjunto(r.motivo, gabarito["motivo"]["corretas"])
             return Resultado(all(partes.values()), partes)
         case "numerica":
             r = _ler(_Valor, resposta)

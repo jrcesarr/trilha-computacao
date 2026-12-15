@@ -110,6 +110,7 @@ export function Modulo() {
             desafio={atual.desafio}
             termos={m.termos}
             enviar={api.tentar}
+            abrirDica={api.dica}
             aoCorrigir={aoCorrigir}
           />
         )}

@@ -18,6 +18,9 @@ class Config(BaseSettings):
     supabase_jwt_secret: str | None = None
     """Segredo HS256 dos JWTs. Se ficar vazio, a API usa as chaves públicas (JWKS) do Supabase."""
 
+    github_token: str | None = None
+    """Token só de leitura do GitHub, para os desafios de repositório. Sem ele: 60 consultas por hora."""
+
     cors_origens: list[str] = ["http://localhost:5173"]
     pasta_conteudo: Path = RAIZ_REPO / "content"
 

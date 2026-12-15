@@ -46,3 +46,125 @@
   confunde_com:
     - {termo: .env.example, diferenca: "O .env.example vai para o Git e mostra só os nomes das variáveis, sem os valores."}
   modulo: nucleo.M01
+- id: repositorio
+  termo: Repositório
+  frase: A pasta do projeto junto com todo o histórico de mudanças que o Git guardou.
+  analogia: Um caderno em que nenhuma página é arrancada. Dá para voltar a qualquer página antiga.
+  confunde_com:
+    - {termo: GitHub, diferenca: "O GitHub é o site que hospeda uma cópia do repositório. O repositório existe na sua máquina mesmo sem ele."}
+  modulo: nucleo.M02
+- id: commit
+  termo: Commit
+  frase: Uma foto do projeto gravada no histórico, com autor, data e uma mensagem dizendo o que mudou.
+  analogia: Salvar o jogo antes do chefe. Se der errado, você volta para aquele ponto.
+  confunde_com:
+    - {termo: Push, diferenca: "O commit fica só na sua máquina. O push é que envia os commits para o GitHub."}
+  modulo: nucleo.M02
+- id: hash
+  termo: Hash
+  frase: O código único de cada commit, como a1b2c3d. É com ele que você aponta para um commit específico.
+  analogia: O número de série de um produto. Dois commits nunca têm o mesmo.
+  modulo: nucleo.M02
+- id: staging
+  termo: Staging
+  frase: A lista do que vai entrar no próximo commit. Você coloca mudanças nela com git add.
+  analogia: A mala aberta antes da viagem. Só vai o que você colocou nela, e dá para tirar antes de fechar.
+  confunde_com:
+    - {termo: Pasta de trabalho, diferenca: "Na pasta de trabalho estão todas as edições. No staging, só as que você escolheu para o próximo commit."}
+  modulo: nucleo.M02
+- id: branch
+  termo: Branch
+  frase: Uma linha paralela do histórico, onde você trabalha sem mexer na main.
+  analogia: Um rascunho em outra folha. Quando fica bom, você passa a limpo no caderno principal.
+  modulo: nucleo.M02
+- id: main
+  termo: Main
+  frase: A branch principal do repositório, com a versão que funciona. Na Comp, só recebe código por PR revisado.
+  analogia: O caderno passado a limpo. Rascunho não entra direto nele.
+  confunde_com:
+    - {termo: master, diferenca: "É o nome antigo da branch principal. Repositórios mais velhos ainda usam master."}
+  modulo: nucleo.M02
+- id: merge
+  termo: Merge
+  frase: Juntar o histórico de uma branch em outra.
+  analogia: Passar o rascunho a limpo no caderno principal.
+  confunde_com:
+    - {termo: Pull Request, diferenca: "O PR é o pedido para juntar, com o diff e o review. O merge é o ato de juntar."}
+  modulo: nucleo.M02
+- id: conflito
+  termo: Conflito
+  frase: Quando duas branches mudaram a mesma linha e o Git não sabe qual versão vale. Ele marca o trecho e pede que você decida.
+  analogia: Duas pessoas corrigindo a mesma frase do trabalho de formas diferentes. Alguém precisa escolher como fica.
+  modulo: nucleo.M02
+- id: push
+  termo: Push
+  frase: Enviar os seus commits locais para o repositório no GitHub.
+  analogia: Postar a carta. Até lá, ela só existe na sua mesa.
+  confunde_com:
+    - {termo: Pull, diferenca: "O pull faz o caminho contrário: traz os commits do GitHub para a sua máquina."}
+  modulo: nucleo.M02
+- id: pull
+  termo: Pull
+  frase: Trazer os commits novos do GitHub e juntar na sua branch.
+  analogia: Buscar a correspondência antes de começar o dia.
+  modulo: nucleo.M02
+- id: clone
+  termo: Clone
+  frase: Uma cópia completa de um repositório, com todo o histórico, baixada para a sua máquina.
+  analogia: Xerocar o caderno inteiro, desde a primeira página.
+  confunde_com:
+    - {termo: Fork, diferenca: "O fork é uma cópia no GitHub, na sua conta. O clone é a cópia no seu computador."}
+  modulo: nucleo.M02
+- id: fork
+  termo: Fork
+  frase: Uma cópia de um repositório de outra pessoa feita na sua conta do GitHub, para você mexer sem precisar de permissão no original.
+  analogia: Pegar a receita da sua avó e escrever a sua versão num caderno seu. Se ficar boa, você sugere a mudança para ela.
+  confunde_com:
+    - {termo: Branch, diferenca: "A branch fica dentro do mesmo repositório. O fork é outro repositório, na sua conta."}
+  modulo: nucleo.M02
+- id: remoto
+  termo: Remoto (origin)
+  frase: A cópia do repositório que fica num servidor, como o GitHub. Ao clonar, o Git já cria um remoto chamado origin.
+  analogia: A pasta compartilhada do time na nuvem. Cada um tem a sua cópia local e sincroniza com ela.
+  modulo: nucleo.M02
+- id: pull-request
+  termo: Pull Request (PR)
+  frase: O pedido, no GitHub, para juntar uma branch em outra. É onde o time vê o diff, comenta e aprova.
+  analogia: Entregar o rascunho para alguém revisar antes de ir para o caderno principal.
+  confunde_com:
+    - {termo: Pull, diferenca: "Apesar do nome, o PR não é o git pull. É um recurso do GitHub, não um comando do Git."}
+  modulo: nucleo.M02
+- id: review
+  termo: Review
+  frase: A leitura do código de um PR por outra pessoa, que comenta, pergunta e aprova antes do merge.
+  analogia: A revisão de um texto antes de publicar. Quem escreveu não enxerga os próprios erros.
+  modulo: nucleo.M02
+- id: diff
+  termo: Diff
+  frase: A lista de linhas que mudaram, com + para as que entraram e - para as que saíram.
+  analogia: O "controlar alterações" do Word, mostrando o que foi riscado e o que foi escrito.
+  modulo: nucleo.M02
+- id: revert
+  termo: Revert
+  frase: Desfazer um commit criando um commit novo, que faz o contrário dele. O histórico continua intacto.
+  analogia: Publicar uma errata. A notícia errada continua lá, com a correção logo depois.
+  confunde_com:
+    - {termo: Reset, diferenca: "O reset apaga os commits da branch. O revert desfaz sem apagar nada."}
+  modulo: nucleo.M02
+- id: reset
+  termo: Reset
+  frase: Mover a branch para um commit anterior, como se os commits seguintes não existissem. Só é seguro em commits que não saíram da sua máquina.
+  analogia: Arrancar as últimas páginas do caderno. Quem tinha xerox delas fica com outra versão.
+  modulo: nucleo.M02
+- id: force-push
+  termo: Force push
+  frase: Um push com --force, que substitui o histórico do GitHub pelo seu, apagando o que estiver diferente.
+  analogia: Sobrescrever a pasta compartilhada do time com a sua cópia, sem perguntar.
+  modulo: nucleo.M02
+- id: gitignore
+  termo: .gitignore
+  frase: Um arquivo com a lista do que o Git deve ignorar, como .env, node_modules e as pastas de build.
+  analogia: A lista do que não vai na mala, presa na porta do armário.
+  confunde_com:
+    - {termo: .env, diferenca: "O .env guarda os segredos. O .gitignore é que garante que ele não vai para o Git."}
+  modulo: nucleo.M02

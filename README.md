@@ -12,6 +12,7 @@ O bixo lê os módulos, resolve os desafios e acompanha o próprio progresso. O 
 | `backend/` | FastAPI + Pydantic + SQLAlchemy (Postgres do Supabase) |
 | `content/` | Texto dos módulos, desafios e dicionário, validados no CI |
 | `docs/decisoes/` | Registros curtos das decisões de arquitetura |
+| `docs/casos/` | Casos reais do projeto contados como material de treinamento |
 
 O conteúdo fica no Git e o estado (liberação, tentativas, progresso) fica no banco.
 

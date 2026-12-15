@@ -22,8 +22,11 @@ function resultado(extra: Partial<TentativaResultado> = {}): TentativaResultado 
 function montar(desafio: Desafio, r = resultado()) {
   const enviar = vi.fn().mockResolvedValue(r)
   const aoCorrigir = vi.fn()
-  renderizar(<PainelDesafio desafio={desafio} termos={[]} enviar={enviar} aoCorrigir={aoCorrigir} />)
-  return { enviar, aoCorrigir }
+  const abrirDica = vi.fn().mockResolvedValue({ texto: 'Veja o exemplo.', arquivo: { nome: 'dica.sh', conteudo: 'cd ..' } })
+  renderizar(
+    <PainelDesafio desafio={desafio} termos={[]} enviar={enviar} abrirDica={abrirDica} aoCorrigir={aoCorrigir} />,
+  )
+  return { enviar, aoCorrigir, abrirDica }
 }
 
 describe('PainelDesafio', () => {
@@ -66,11 +69,28 @@ describe('PainelDesafio', () => {
   })
 
   it('associar envia os pares escolhidos', async () => {
-    const { enviar } = montar({ ...comum, id: 'd', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['Lista', 'Mostra'] })
+    const { enviar } = montar({ ...comum, id: 'd', tipo: 'associar', esquerda: ['pwd', 'ls'], direita: ['Lista', 'Mostra'], direita_repete: false })
     await userEvent.selectOptions(screen.getByLabelText('pwd'), 'Mostra')
     await userEvent.selectOptions(screen.getByLabelText('ls'), 'Lista')
     await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
     expect(enviar).toHaveBeenCalledWith('d', { pares: { pwd: 'Mostra', ls: 'Lista' } })
+  })
+
+  it('associar com respostas repetidas deixa usar a mesma opção de novo', async () => {
+    const { enviar } = montar({
+      ...comum,
+      id: 'd',
+      tipo: 'associar',
+      esquerda: ['Commit errado já na main', 'Segredo já enviado'],
+      direita: ['revert', 'reset'],
+      direita_repete: true,
+    })
+    await userEvent.selectOptions(screen.getByLabelText('Commit errado já na main'), 'revert')
+    await userEvent.selectOptions(screen.getByLabelText('Segredo já enviado'), 'revert')
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+    expect(enviar).toHaveBeenCalledWith('d', {
+      pares: { 'Commit errado já na main': 'revert', 'Segredo já enviado': 'revert' },
+    })
   })
 
   it('encontre o problema diz qual parte rever', async () => {
@@ -92,6 +112,50 @@ describe('PainelDesafio', () => {
     expect(enviar).toHaveBeenCalledWith('d', { linhas: [2], motivo: ['a'] })
     expect(await screen.findByText(/A linha está certa, reveja o motivo/)).toBeInTheDocument()
     expect(screen.queryByText('Acertou!')).toBeNull()
+  })
+
+  it('repositório envia o link e mostra o que falta', async () => {
+    const { enviar } = montar(
+      {
+        ...comum,
+        id: 'd',
+        tipo: 'repositorio',
+        repositorio_modelo: 'comp/trilha-git-m2',
+        verificacoes: ['nao_da_main', 'ci_verde'],
+      },
+      resultado({ correta: false, partes: { autor: true, repositorio: true, nao_da_main: true, ci_verde: false } }),
+    )
+    expect(screen.getByRole('link', { name: /github.com\/comp\/trilha-git-m2/ })).toHaveAttribute(
+      'href',
+      'https://github.com/comp/trilha-git-m2',
+    )
+    const botao = screen.getByRole('button', { name: 'Enviar resposta' })
+    await userEvent.type(screen.getByLabelText('Link do seu PR'), 'github.com/x')
+    expect(botao).toBeDisabled()
+
+    await userEvent.clear(screen.getByLabelText('Link do seu PR'))
+    await userEvent.type(screen.getByLabelText('Link do seu PR'), 'https://github.com/comp/trilha-git-m2/pull/7')
+    await userEvent.click(botao)
+
+    expect(enviar).toHaveBeenCalledWith('d', { url: 'https://github.com/comp/trilha-git-m2/pull/7' })
+    const lista = await screen.findByRole('list', { name: 'Resultado da conferência' })
+    expect(lista).toHaveTextContent('O CI passou')
+    expect(screen.getAllByLabelText('falta')).toHaveLength(1)
+  })
+
+  it('dica só abre quando a pessoa pede', async () => {
+    const { abrirDica } = montar({ ...comum, id: 'd', tipo: 'numerica', tem_dica: true })
+    expect(abrirDica).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver dica' }))
+    expect(abrirDica).toHaveBeenCalledWith('d')
+    const dica = await screen.findByRole('complementary', { name: 'Dica' })
+    expect(dica).toHaveTextContent('Veja o exemplo.')
+    expect(dica).toHaveTextContent('dica.sh')
+  })
+
+  it('sem dica, sem botão', () => {
+    montar({ ...comum, id: 'd', tipo: 'numerica' })
+    expect(screen.queryByRole('button', { name: 'Ver dica' })).toBeNull()
   })
 
   it('tipo ainda não suportado avisa e não tem botão', () => {

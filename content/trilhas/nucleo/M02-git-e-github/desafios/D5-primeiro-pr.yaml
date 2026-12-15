@@ -1,0 +1,25 @@
+id: nucleo.M02.D5
+titulo: Seu primeiro Pull Request
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M02.D3]
+repositorio_modelo: itajr-comp/trilha-git-m2
+verificacoes: [pr_aberto, nao_da_main, descricao_preenchida]
+enunciado: |
+  Hora de fazer o fluxo da Comp de verdade, num repositório de treino.
+
+  1. Entre em `github.com/itajr-comp/trilha-git-m2` e clique em **Fork** para criar uma cópia na sua conta.
+  2. Clone o **seu** fork e crie a branch `feat/<seu-usuario>` (por exemplo, `feat/anasilva`).
+  3. Adicione uma linha com o seu nome no fim do `turma.md`.
+  4. Faça o commit com uma mensagem no padrão, e dê push da branch.
+  5. Abra o PR para o repositório original, com uma descrição que diga o quê, por quê e como testar.
+
+  Cole aqui o link do PR.
+dica:
+  texto: |
+    O link do clone fica no botão verde **Code** do seu fork. Depois do push, o GitHub mostra o botão **Compare & pull request** no seu fork; o PR já vai apontado para o repositório original.
+
+    No primeiro push, o Git pede para você entrar no GitHub. No Windows, ele abre uma janela para entrar pelo navegador. No macOS e no Linux, a senha da conta não funciona no terminal: chame o seu monitor para configurar o login, que é feito uma vez só.
+  arquivo: dicas/D5-comandos.sh
+explicacao_pos: |
+  Esse é o ciclo que você vai repetir em toda tarefa: branch, commit, push, PR com descrição. Daqui para frente, toda entrega da trilha é por PR.

@@ -1,0 +1,13 @@
+id: nucleo.M02.D3
+titulo: A melhor mensagem de commit
+tipo: multipla_escolha
+depende_de: [nucleo.M02.D2]
+enunciado: Você adicionou o botão de entrar com o GitHub na tela de login. Qual é a melhor mensagem para esse commit?
+alternativas:
+  - {id: a, texto: "ajustes"}
+  - {id: b, texto: "feat: adiciona botão de login com GitHub"}
+  - {id: c, texto: "Mexi no login, no header e arrumei o CSS do rodapé"}
+  - {id: d, texto: "fix"}
+corretas: [b]
+explicacao_pos: |
+  A (b) segue o Conventional Commits e diz o que o commit faz. "ajustes" e "fix" não dizem nada. A (c) descreve três mudanças diferentes, que deveriam ser três commits.

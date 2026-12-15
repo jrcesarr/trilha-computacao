@@ -37,7 +37,7 @@ def tentar(api, desafio, resposta, headers=ANA):
 
 
 def respostas_certas_do_m01() -> dict[str, dict]:
-    g = {d.id.rsplit(".", 1)[1]: d for m in carregar(CONTENT).modulos.values() for d in m.desafios}
+    g = {d.id.rsplit(".", 1)[1]: d for d in carregar(CONTENT).modulos[M01].desafios}
     return {
         "D1": {"escolhidas": g["D1"].corretas},
         "D2": {"ordem": g["D2"].ordens_validas[0]},
@@ -201,6 +201,100 @@ def test_tl_fecha_de_novo(api):
 def test_dicionario(api):
     termos = api.get("/dicionario", headers=ANA).json()
     assert "terminal" in {t["id"] for t in termos}
+
+
+def _com_dica(sessao, desafio_id: str = f"{M01}.D1") -> None:
+    d = sessao.get(db.Desafio, desafio_id)
+    d.dados = {
+        **d.dados,
+        "dica": {"texto": "Pense em onde você está.", "arquivo": "D1/dica.sh", "conteudo": "cd .."},
+    }
+    sessao.commit()
+
+
+def test_dica_registra_uso_e_vai_para_o_progresso(api, sessao):
+    liberar(api)
+    _com_dica(sessao)
+
+    v = api.get(f"/modulos/{M01}", headers=ANA).json()["desafios"][0]["desafio"]
+    assert v["tem_dica"] is True
+    assert "dica" not in v  # o texto só vem quando a pessoa pede
+
+    r = api.post(f"/desafios/{M01}.D1/dica", headers=ANA)
+    assert r.json() == {
+        "texto": "Pense em onde você está.",
+        "arquivo": {"nome": "dica.sh", "conteudo": "cd .."},
+    }
+    api.post(f"/desafios/{M01}.D1/dica", headers=ANA)  # abrir de novo não duplica
+    assert sessao.query(db.DicaAberta).count() == 1
+
+    tentar(api, f"{M01}.D1", {"escolhidas": ["b"]})
+    assert sessao.query(db.Progresso).one().usou_dica is True
+    assert api.get("/tl/modulos", headers=TL).json()[0]["desafios"][0]["usaram_dica"] == 1
+
+
+def test_dica_de_desafio_sem_dica_ou_modulo_fechado(api, sessao):
+    assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 404
+    _com_dica(sessao)
+    assert api.post(f"/desafios/{M01}.D1/dica", headers=ANA).status_code == 403
+
+
+def test_desafio_de_repositorio_pela_rota(api, sessao):
+    import httpx
+
+    from app.github import GitHub, github
+
+    from .test_github import ci, pr
+
+    liberar(api)
+    sessao.add(
+        db.Desafio(
+            id=f"{M01}.D9",
+            modulo_id=M01,
+            tipo="repositorio",
+            ordem=9,
+            obrigatorio=False,
+            dados={
+                "id": f"{M01}.D9",
+                "tipo": "repositorio",
+                "enunciado": "Abra um PR.",
+                "depende_de": [],
+                "repositorio_modelo": "comp/trilha-git-m2",
+                "verificacoes": ["nao_da_main", "ci_verde"],
+                "dica": {"texto": "Crie uma branch antes."},
+            },
+        )
+    )
+    sessao.commit()
+
+    def responder(req: httpx.Request) -> httpx.Response:
+        if "/check-runs" in req.url.path:
+            return ci("success")
+        return httpx.Response(200, json=pr())
+
+    falso = GitHub(
+        None, httpx.Client(base_url="https://api.github.com", transport=httpx.MockTransport(responder))
+    )
+    api.app.dependency_overrides[github] = lambda: falso
+
+    v = next(
+        d
+        for d in api.get(f"/modulos/{M01}", headers=ANA).json()["desafios"]
+        if d["desafio"]["id"].endswith("D9")
+    )
+    assert v["desafio"]["repositorio_modelo"] == "comp/trilha-git-m2"
+    assert v["desafio"]["suportado"] is True
+
+    url = "https://github.com/comp/trilha-git-m2/pull/7"
+    r = tentar(api, f"{M01}.D9", {"url": url}).json()  # ANA entra com o GitHub "ana"; o PR é de "Ana"
+    assert r["correta"] is True
+    assert r["partes"]["autor"] is True
+
+    outra = tentar(api, f"{M01}.D9", {"url": url}, headers=cabecalho("u-bia", "bia")).json()
+    assert outra["correta"] is False  # PR de outra pessoa não vale
+    assert outra["partes"]["autor"] is False
+
+    assert tentar(api, f"{M01}.D9", {"url": "não é link"}).status_code == 422
 
 
 def test_estatisticas_contam_so_bixos(api):

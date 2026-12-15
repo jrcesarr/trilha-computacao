@@ -1,10 +1,21 @@
 /** Código com linhas clicáveis, para marcar onde está o problema. */
+/** Num diff, linhas adicionadas em verde e removidas em vermelho, como no GitHub. */
+function corDaLinha(texto: string, linguagem?: string): string {
+  if (linguagem !== 'diff') return ''
+  if (texto.startsWith('+')) return 'text-[#7ee2b8]'
+  if (texto.startsWith('-')) return 'text-[#ff9f9f]'
+  if (texto.startsWith('@@')) return 'text-apagado'
+  return ''
+}
+
 export function CodigoMarcavel({
   codigo,
+  linguagem,
   marcadas,
   aoMudar,
 }: {
   codigo: string
+  linguagem?: string
   marcadas: number[]
   aoMudar: (linhas: number[]) => void
 }) {
@@ -26,7 +37,7 @@ export function CodigoMarcavel({
             }`}
           >
             <span className="w-6 flex-none text-right text-apagado select-none">{n}</span>
-            <span>{texto || ' '}</span>
+            <span className={corDaLinha(texto, linguagem)}>{texto || ' '}</span>
           </button>
         )
       })}

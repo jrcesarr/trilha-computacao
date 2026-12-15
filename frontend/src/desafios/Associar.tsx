@@ -1,11 +1,14 @@
 export function Associar({
   esquerda,
   direita,
+  repete = false,
   pares,
   aoMudar,
 }: {
   esquerda: string[]
   direita: string[]
+  /** Classificar: a mesma resposta pode ser usada em mais de uma linha. */
+  repete?: boolean
   pares: Record<string, string>
   aoMudar: (pares: Record<string, string>) => void
 }) {
@@ -33,7 +36,7 @@ export function Associar({
           >
             <option value="">Escolha…</option>
             {direita.map((d) => (
-              <option key={d} value={d} disabled={usadas.has(d) && pares[e] !== d}>
+              <option key={d} value={d} disabled={!repete && usadas.has(d) && pares[e] !== d}>
                 {d}
               </option>
             ))}

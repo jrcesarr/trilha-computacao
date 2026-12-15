@@ -1,0 +1,14 @@
+id: nucleo.M02.D1
+titulo: Em que área está a mudança
+tipo: associar
+direita_repete: true
+enunciado: |
+  Você acabou de clonar um repositório e vai mexer no `index.html`. Em que área está a sua mudança depois de cada passo, na ordem?
+pares:
+  - {esquerda: "1. Editou o index.html e salvou", direita: "Pasta de trabalho"}
+  - {esquerda: "2. Rodou git add index.html", direita: "Staging"}
+  - {esquerda: '3. Rodou git commit -m "feat: adiciona título"', direita: "Histórico"}
+  - {esquerda: "4. Editou o index.html de novo e salvou", direita: "Pasta de trabalho"}
+  - {esquerda: "5. Rodou git add index.html outra vez", direita: "Staging"}
+explicacao_pos: |
+  Salvar no editor muda só a pasta de trabalho. O `git add` leva a mudança para o staging, e o `git commit` grava o que está no staging no histórico. Uma edição depois do commit recomeça o ciclo.

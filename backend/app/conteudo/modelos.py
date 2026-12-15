@@ -149,6 +149,10 @@ class Par(Base):
 class Associar(DesafioBase):
     tipo: Literal["associar"]
     pares: list[Par]
+    direita_repete: bool = Field(
+        default=False,
+        description="Classificar: várias da esquerda podem ter a mesma resposta (ex.: revert ou reset).",
+    )
 
     @model_validator(mode="after")
     def _confere_pares(self) -> Associar:
@@ -156,8 +160,12 @@ class Associar(DesafioBase):
             raise ValueError("são precisos pelo menos 2 pares")
         esquerdas = [p.esquerda for p in self.pares]
         direitas = [p.direita for p in self.pares]
-        if len(set(esquerdas)) != len(esquerdas) or len(set(direitas)) != len(direitas):
-            raise ValueError("os lados de cada par precisam ser únicos")
+        if len(set(esquerdas)) != len(esquerdas):
+            raise ValueError("o lado esquerdo dos pares precisa ser único")
+        if not self.direita_repete and len(set(direitas)) != len(direitas):
+            raise ValueError("o lado direito repete; use direita_repete: true se for de propósito")
+        if self.direita_repete and len(set(direitas)) < 2:
+            raise ValueError("com direita_repete, são precisas pelo menos 2 respostas diferentes")
         return self
 
 
@@ -166,7 +174,16 @@ class EncontreProblema(DesafioBase):
     codigo: str
     linguagem: str
     linhas_corretas: list[Annotated[int, Field(ge=1)]]
-    motivo: MultiplaEscolhaCampos
+    motivo: MultiplaEscolhaCampos | None = Field(
+        default=None, description="Sem motivo, o bixo só marca as linhas (ex.: revisar um diff)."
+    )
+    minimo_linhas: Annotated[int, Field(ge=1)] | None = Field(
+        default=None,
+        description="Quantas das linhas_corretas bastam. Sem isto, todas. Marcar linha errada nunca vale.",
+    )
+    linhas_obrigatorias: list[Annotated[int, Field(ge=1)]] = Field(
+        default=[], description="Linhas que precisam estar entre as marcadas mesmo com minimo_linhas."
+    )
 
     @model_validator(mode="after")
     def _linhas_existem(self) -> EncontreProblema:
@@ -176,6 +193,11 @@ class EncontreProblema(DesafioBase):
             raise ValueError(f"linhas_corretas {fora} passam do fim do código ({total} linhas)")
         if not self.linhas_corretas:
             raise ValueError("linhas_corretas não pode ser vazia")
+        if self.minimo_linhas is not None and self.minimo_linhas > len(self.linhas_corretas):
+            raise ValueError("minimo_linhas é maior que o número de linhas_corretas")
+        soltas = set(self.linhas_obrigatorias) - set(self.linhas_corretas)
+        if soltas:
+            raise ValueError(f"linhas_obrigatorias {sorted(soltas)} não estão em linhas_corretas")
         return self
 
 

@@ -1,0 +1,16 @@
+id: nucleo.M02.D4
+titulo: Revert ou reset?
+tipo: associar
+direita_repete: true
+depende_de: [nucleo.M02.D2]
+enunciado: Para cada situação, qual é o jeito certo de desfazer?
+pares:
+  - {esquerda: "Um commit com bug já está na main, no GitHub", direita: "git revert"}
+  - {esquerda: "Você errou a mensagem do último commit e ainda não deu push", direita: "git reset"}
+  - {esquerda: "Você commitou uma chave de API e já deu push (a chave já foi trocada no serviço)", direita: "git revert"}
+  - {esquerda: "Você fez três commits de teste que ainda estão só na sua máquina e quer refazer", direita: "git reset"}
+  - {esquerda: "Um colega já deu pull da branch com o commit errado", direita: "git revert"}
+explicacao_pos: |
+  A pergunta é sempre: o commit já saiu da sua máquina? Se saiu, é `revert`, que desfaz sem reescrever o histórico de ninguém. Se ainda está só com você, `reset` arruma sem deixar rastro.
+
+  No caso da chave, o `revert` tira a chave do código, mas ela continua no histórico. Por isso trocar a chave no serviço vem antes de tudo.
