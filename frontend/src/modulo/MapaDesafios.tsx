@@ -37,7 +37,9 @@ export function MapaDesafios({
   const y = (id: string) => l.posicoes[id].linha * (ALTURA + ESPACO_Y)
 
   return (
-    <div className="overflow-x-auto pb-2">
+    // overflow-x-auto também corta na vertical: a folga (compensada pela margem negativa)
+    // deixa o anel do cartão escolhido e a subida do hover à mostra.
+    <div className="-mx-2 -mt-2 overflow-x-auto p-2">
       <div className="relative" style={{ width: largura, height: altura }}>
         <svg aria-hidden className="absolute inset-0 overflow-visible" width={largura} height={altura}>
           {l.arestas.map(([de, para]) => {
