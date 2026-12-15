@@ -102,3 +102,29 @@ export interface TentativaResultado {
   estados: Record<string, EstadoDesafio>
   modulo_concluido: boolean
 }
+
+// ---------- Painel do TL ----------
+
+export interface EstatisticaDesafio {
+  id: string
+  titulo: string | null
+  obrigatorio: boolean
+  tentaram: number
+  concluiram: number
+  media_tentativas: number
+  usaram_dica: number
+}
+
+export interface ModuloTL {
+  id: string
+  titulo: string
+  situacao: SituacaoModulo
+  liberado_em: string | null
+  concluiram: number
+  desafios: EstatisticaDesafio[]
+}
+
+export interface Turma {
+  bixos: number
+  monitores: number
+}

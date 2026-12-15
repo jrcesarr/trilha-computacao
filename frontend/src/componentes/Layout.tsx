@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, House, LogOut, Route } from 'lucide-react'
+import { BookOpen, Gauge, House, LogOut, Route } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { useSessao } from '../auth/contexto'
 import { api } from '../lib/api'
@@ -10,6 +10,8 @@ const NAV = [
   { para: '/trilhas', rotulo: 'Trilhas', Icone: Route },
   { para: '/dicionario', rotulo: 'Dicionário', Icone: BookOpen },
 ]
+
+const NAV_TL = { para: '/tl', rotulo: 'Painel do TL', Icone: Gauge }
 
 const PAPEL = { bixo: 'Bixo', monitor: 'Monitor', tl: 'Tech Lead' } as const
 
@@ -34,7 +36,7 @@ export function Layout() {
           <Marca />
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto md:flex-col md:gap-0.5">
-          {NAV.map(({ para, rotulo, Icone }) => (
+          {[...NAV, ...(eu.data?.papel === 'tl' ? [NAV_TL] : [])].map(({ para, rotulo, Icone }) => (
             <NavLink key={para} to={para} end={para === '/'} className={classeLink}>
               <Icone aria-hidden className="size-[18px] flex-none" />
               {rotulo}
