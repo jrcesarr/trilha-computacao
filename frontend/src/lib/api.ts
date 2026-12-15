@@ -48,7 +48,7 @@ export function criarApi(obterToken: ObterToken, base: string, buscar: typeof fe
     tl: {
       turma: () => pedir<Turma>('/tl/turma'),
       modulos: () => pedir<ModuloTL[]>('/tl/modulos'),
-      /** `liberado_em`: agora ou passado libera, futuro agenda, `null` fecha. */
+      /** `liberado_em`: `'agora'` ou passado libera, futuro agenda, `null` fecha. */
       definirLiberacao: (moduloId: string, liberado_em: string | null) =>
         pedir<ModuloTL>(`/tl/liberacoes/${encodeURIComponent(moduloId)}`, {
           method: 'PUT',

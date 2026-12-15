@@ -1,9 +1,9 @@
 """Painel do TL (seção 8): liberar, agendar ou fechar módulos e ver onde a turma trava."""
 
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ..auth import exigir_papel
 from ..banco import modelos as db
 from ..banco.sessao import sessao
-from ..grafo import SituacaoModulo, com_fuso
+from ..grafo import SituacaoModulo, com_fuso, situacao_modulo
 from .consultas import agora, modulo_ou_404, situacoes
 
 router = APIRouter(prefix="/tl", tags=["tl"])
@@ -25,7 +25,8 @@ class EstatisticaDesafio(BaseModel):
     tentaram: int
     concluiram: int
     media_tentativas: float
-    """Média de tentativas de quem tentou. Acima de 3 costuma indicar onde a turma trava."""
+    """Média de tentativas, até o primeiro acerto, de quem tentou.
+    Acima de 3 costuma indicar onde a turma trava."""
     usaram_dica: int
 
 
@@ -56,14 +57,21 @@ def turma(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
 
 @router.get("/modulos", response_model=list[ModuloTL])
 def modulos_tl(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
-    tentativas = {
-        did: (total, pessoas)
-        for did, total, pessoas in db_.execute(
-            select(db.Tentativa.desafio_id, func.count(), func.count(db.Tentativa.usuario_id.distinct()))
-            .where(db.Tentativa.usuario_id.in_(_so_bixos))
-            .group_by(db.Tentativa.desafio_id)
-        )
-    }
+    # Reenvios depois do primeiro acerto não entram: não indicam que alguém travou.
+    totais: dict[str, int] = {}
+    quem_tentou: dict[str, set[str]] = {}
+    acertaram: set[tuple[str, str]] = set()
+    for usuario_id, desafio_id, correta in db_.execute(
+        select(db.Tentativa.usuario_id, db.Tentativa.desafio_id, db.Tentativa.correta)
+        .where(db.Tentativa.usuario_id.in_(_so_bixos))
+        .order_by(db.Tentativa.id)
+    ):
+        if (usuario_id, desafio_id) in acertaram:
+            continue
+        totais[desafio_id] = totais.get(desafio_id, 0) + 1
+        quem_tentou.setdefault(desafio_id, set()).add(usuario_id)
+        if correta:
+            acertaram.add((usuario_id, desafio_id))
     concluidos: dict[str, set[str]] = {}
     dicas: dict[str, int] = {}
     for usuario_id, desafio_id, usou_dica in db_.execute(
@@ -78,7 +86,7 @@ def modulos_tl(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
     desafios: dict[str, list[EstatisticaDesafio]] = {}
     obrigatorios: dict[str, list[str]] = {}
     for d in db_.scalars(select(db.Desafio).order_by(db.Desafio.ordem)):
-        total, pessoas = tentativas.get(d.id, (0, 0))
+        total, pessoas = totais.get(d.id, 0), len(quem_tentou.get(d.id, ()))
         desafios.setdefault(d.modulo_id, []).append(
             EstatisticaDesafio(
                 id=d.id,
@@ -112,8 +120,8 @@ def modulos_tl(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
 
 
 class LiberacaoEntrada(BaseModel):
-    liberado_em: datetime | None
-    """Agora ou no passado: liberar. No futuro: agendar. `null`: fechar."""
+    liberado_em: datetime | Literal["agora"] | None
+    """`"agora"` (pelo relógio do servidor) ou data passada: liberar. Futuro: agendar. `null`: fechar."""
 
 
 @router.put("/liberacoes/{modulo_id}", response_model=ModuloTL)
@@ -122,7 +130,14 @@ def definir_liberacao(
 ):
     m = modulo_ou_404(db_, modulo_id)
     lib = db_.get(db.Liberacao, m.id) or db.Liberacao(modulo_id=m.id)
-    lib.liberado_em = com_fuso(entrada.liberado_em)
+    momento = agora()
+    novo = momento if entrada.liberado_em == "agora" else com_fuso(entrada.liberado_em)
+    # Agendar um módulo já liberado tiraria o acesso da turma sem passar pela confirmação de fechar.
+    if novo is not None and novo > momento and situacao_modulo(lib.liberado_em, momento) == "liberado":
+        raise HTTPException(
+            status.HTTP_409_CONFLICT, detail="o módulo já está liberado; feche antes de agendar"
+        )
+    lib.liberado_em = novo
     lib.alterado_por = tl.id
     lib.alterado_em = agora()
     db_.add(lib)

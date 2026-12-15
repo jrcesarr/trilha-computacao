@@ -131,7 +131,7 @@ def test_fluxo_de_tentativas(api, sessao):
         "obrigatorio": True,
         "tentaram": 1,
         "concluiram": 1,
-        "media_tentativas": 3.0,
+        "media_tentativas": 2.0,
         "usaram_dica": 0,
     }
 
@@ -161,6 +161,35 @@ def test_tentativa_em_modulo_fechado(api):
 def test_so_tl_libera(api):
     assert api.put(f"/tl/liberacoes/{M01}", json={"liberado_em": None}, headers=ANA).status_code == 403
     assert api.get("/tl/modulos", headers=ANA).status_code == 403
+    assert api.get("/tl/turma", headers=ANA).status_code == 403
+
+
+def test_liberar_agora_usa_o_relogio_do_servidor(api):
+    antes = datetime.now(UTC)
+    r = api.put(f"/tl/liberacoes/{M01}", json={"liberado_em": "agora"}, headers=TL)
+    assert r.json()["situacao"] == "liberado"
+    assert antes <= datetime.fromisoformat(r.json()["liberado_em"]) <= datetime.now(UTC)
+
+
+def test_nao_agenda_modulo_ja_liberado(api):
+    liberar(api)
+    futuro = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+    r = api.put(f"/tl/liberacoes/{M01}", json={"liberado_em": futuro}, headers=TL)
+    assert r.status_code == 409
+    assert api.get(f"/modulos/{M01}", headers=ANA).status_code == 200
+
+
+def test_reagenda_modulo_agendado(api):
+    liberar(api, datetime.now(UTC) + timedelta(days=2))
+    assert liberar(api, datetime.now(UTC) + timedelta(days=3))["situacao"] == "agendado"
+
+
+def test_media_ignora_reenvios_depois_do_acerto(api):
+    liberar(api)
+    for alternativa in ("a", "b", "b", "a"):
+        tentar(api, f"{M01}.D1", {"escolhidas": [alternativa]})
+    d1 = api.get("/tl/modulos", headers=TL).json()[0]["desafios"][0]
+    assert d1["media_tentativas"] == 2
 
 
 def test_tl_fecha_de_novo(api):

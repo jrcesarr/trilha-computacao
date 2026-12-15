@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../lib/api'
+import { paraCampoDataHora } from '../lib/tl'
 import type { ModuloTL, Perfil } from '../lib/tipos'
 import { renderizar } from '../testes/renderizar'
 import { PainelTL } from './PainelTL'
@@ -44,9 +45,28 @@ describe('PainelTL', () => {
     vi.mocked(api.tl.modulos).mockResolvedValue([modulo()])
     renderizar(<PainelTL />)
     await userEvent.click(await screen.findByRole('button', { name: 'Liberar agora' }))
-    const [id, quando] = vi.mocked(api.tl.definirLiberacao).mock.calls[0]
-    expect(id).toBe('nucleo.M01')
-    expect(Date.now() - new Date(quando!).getTime()).toBeLessThan(5000)
+    expect(api.tl.definirLiberacao).toHaveBeenCalledWith('nucleo.M01', 'agora')
+  })
+
+  it('módulo liberado não oferece agendar', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo({ situacao: 'liberado', liberado_em: '2027-03-01T11:00:00Z' })])
+    renderizar(<PainelTL />)
+    expect(await screen.findByRole('button', { name: 'Fechar' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /gendar/ })).not.toBeInTheDocument()
+  })
+
+  it('reagendar começa na data já marcada', async () => {
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo({ situacao: 'agendado', liberado_em: '2099-03-10T11:00:00Z' })])
+    renderizar(<PainelTL />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Reagendar' }))
+    expect(screen.getByLabelText(/Data e hora para abrir/)).toHaveValue(paraCampoDataHora(new Date('2099-03-10T11:00:00Z')))
+  })
+
+  it('falha ao carregar o perfil não vira aviso de permissão', async () => {
+    vi.mocked(api.eu).mockRejectedValue(new Error('sem conexão'))
+    renderizar(<PainelTL />)
+    expect(await screen.findByText('sem conexão')).toBeInTheDocument()
+    expect(screen.queryByText('Só para o Tech Lead')).not.toBeInTheDocument()
   })
 
   it('fechar pede confirmação', async () => {
