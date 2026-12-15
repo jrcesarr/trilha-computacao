@@ -26,7 +26,8 @@ from .modelos import (
     Trilha,
 )
 
-RE_TERMO = re.compile(r"\[\[([^\[\]]+)\]\]")
+# `[[id]]` ou `[[id|texto que aparece]]` (para plural e flexões: `[[commit|commits]]`).
+RE_TERMO = re.compile(r"\[\[([^\[\]|]+)(?:\|[^\[\]]+)?\]\]")
 RE_FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n(.*)\Z", re.DOTALL)
 
 _adaptador_desafio = TypeAdapter(Desafio)

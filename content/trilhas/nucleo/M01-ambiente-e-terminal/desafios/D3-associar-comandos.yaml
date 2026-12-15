@@ -9,3 +9,5 @@ pares:
   - {esquerda: "mkdir", direita: "Cria uma pasta"}
   - {esquerda: "rm", direita: "Apaga um arquivo, sem lixeira"}
   - {esquerda: "cat", direita: "Mostra o conteúdo de um arquivo"}
+explicacao_pos: |
+  Os nomes são abreviações em inglês: `pwd` é "print working directory", `ls` é "list", `cd` é "change directory", `mkdir` é "make directory", `rm` é "remove" e `cat` vem de "concatenate".

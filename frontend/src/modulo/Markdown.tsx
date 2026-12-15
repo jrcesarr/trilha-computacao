@@ -71,7 +71,7 @@ export function Markdown({ texto, termos = [] }: { texto: string; termos?: Termo
       </div>
     ),
     th: ({ children }) => <th className="bg-white/5 px-3 py-2 font-semibold">{children}</th>,
-    td: ({ children }) => <td className="border-t border-linha px-3 py-2">{children}</td>,
+    td: ({ children }) => <td className="border-t border-linha px-3 py-2 [&_code]:whitespace-nowrap">{children}</td>,
     code: ({ children, className }) =>
       className ? (
         <code className={className}>{children}</code>
@@ -79,7 +79,7 @@ export function Markdown({ texto, termos = [] }: { texto: string; termos?: Termo
         <code className="rounded-md bg-lateral px-1.5 py-0.5 font-mono text-[0.88em]">{children}</code>
       ),
     pre: ({ children }) => (
-      <pre className="my-4 overflow-x-auto rounded-xl bg-lateral p-4 font-mono text-[13.5px] leading-relaxed">
+      <pre className="my-4 overflow-x-auto rounded-xl bg-lateral p-4 font-mono text-[13.5px] leading-relaxed [&_code]:bg-transparent [&_code]:p-0 [&_code]:text-[1em]">
         {children}
       </pre>
     ),

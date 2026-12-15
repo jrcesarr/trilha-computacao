@@ -5,6 +5,18 @@
   confunde_com:
     - {termo: Git Bash, diferenca: "O Git Bash é um terminal específico, que traz os comandos do Linux para o Windows."}
   modulo: nucleo.M01
+- id: pasta
+  termo: Pasta
+  frase: Um lugar que agrupa arquivos e outras pastas. Também chamada de diretório.
+  analogia: Uma gaveta, que pode ter papéis e outras gavetas dentro.
+  modulo: nucleo.M01
+- id: comando
+  termo: Comando
+  frase: Uma instrução digitada no terminal, com o nome do programa e, às vezes, opções e argumentos.
+  analogia: Um pedido no balcão. "cd projeto" é o pedido "me leve até a pasta projeto".
+  confunde_com:
+    - {termo: Script, diferenca: "Um script é um arquivo com vários comandos, rodados em sequência."}
+  modulo: nucleo.M01
 - id: caminho-absoluto
   termo: Caminho absoluto
   frase: O endereço completo de um arquivo, a partir da raiz do sistema.

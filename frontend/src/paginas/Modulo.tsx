@@ -78,11 +78,13 @@ export function Modulo() {
         </p>
       )}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <article className="cartao bg-cartao-2 xl:row-span-2" aria-label="Texto do módulo">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <article className="cartao bg-cartao-2" aria-label="Texto do módulo">
           <Markdown texto={m.texto} termos={m.termos} />
         </article>
 
+        {/* Mapa e desafio numa coluna só, para não esticarem até a altura do texto. */}
+        <div className="grid min-w-0 gap-4">
         <section className="cartao min-w-0" aria-labelledby="mapa">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="mapa" className="text-[21px] font-bold">
@@ -111,6 +113,7 @@ export function Modulo() {
             aoCorrigir={aoCorrigir}
           />
         )}
+        </div>
       </div>
     </>
   )
