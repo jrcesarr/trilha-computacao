@@ -177,7 +177,7 @@ Um [[conflito]] acontece quando duas branches mudaram a mesma linha e o Git não
 <<<<<<< HEAD
 <h1>Trilha Comp 2027</h1>
 =======
-<h1>Bem-vinda, turma 2027</h1>
+<h1>Bem-vinda, T31</h1>
 >>>>>>> main
 ```
 
