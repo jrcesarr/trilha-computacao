@@ -150,3 +150,48 @@ def test_protecao_main():
         }
     )
     assert verificar_repositorio(gabarito, {"url": URL}, "ana", gh).correta
+
+
+def _conferir_aprovacao(reviews: list[dict], revisores: frozenset[str]):
+    gabarito = {"repositorio_modelo": "comp/trilha-git-m2", "verificacoes": ["aprovado_por_monitor"]}
+    gh = github_falso(
+        {
+            # O mais específico primeiro: /pulls/7 também é prefixo de /pulls/7/reviews.
+            "/repos/comp/trilha-git-m2/pulls/7/reviews": httpx.Response(200, json=reviews),
+            "/repos/comp/trilha-git-m2/pulls/7": httpx.Response(200, json=pr()),
+        }
+    )
+    return verificar_repositorio(gabarito, {"url": URL}, "ana", gh, revisores)
+
+
+def review(login: str, estado: str = "APPROVED") -> dict:
+    return {"state": estado, "user": {"login": login}}
+
+
+@pytest.mark.parametrize(
+    "reviews",
+    [
+        [review("Bia")],
+        [review("bia", "CHANGES_REQUESTED"), review("bia")],  # pediu mudanças e depois aprovou
+        [review("bia"), review("bia", "COMMENTED")],  # comentar depois não desfaz a aprovação
+    ],
+)
+def test_aprovado_por_monitor(reviews):
+    assert _conferir_aprovacao(reviews, frozenset({"bia"})).partes["aprovado_por_monitor"]
+
+
+@pytest.mark.parametrize(
+    "reviews",
+    [
+        [],
+        [review("caio")],  # aprovou, mas não é monitor
+        [review("bia", "COMMENTED")],  # é monitor, mas só comentou
+        [review("bia", "CHANGES_REQUESTED")],
+        [review("bia"), review("bia", "CHANGES_REQUESTED")],  # aprovou e depois pediu mudanças
+        [{"state": "APPROVED", "user": None}],  # conta apagada do GitHub
+    ],
+)
+def test_sem_aprovacao_de_monitor(reviews):
+    r = _conferir_aprovacao(reviews, frozenset({"bia"}))
+    assert not r.correta
+    assert r.partes["aprovado_por_monitor"] is False

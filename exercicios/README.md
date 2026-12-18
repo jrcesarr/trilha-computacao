@@ -6,5 +6,8 @@ Alguns desafios da trilha são feitos num repositório de verdade no GitHub. O c
 |---|---|---|
 | `trilha-git-m2/` | M02 D5, primeiro PR | Criar o repositório público `trilha-git-m2` na organização e subir os arquivos da pasta. Em Settings > Branches, proteger a `main`. |
 | `trilha-git-m2-conflito/` | M02 D6, resolver conflito | Rodar `./criar.sh <org>` e seguir o que ele imprime. O repositório precisa ser marcado como template. |
+| `trilha-landing-m3/` | M03 D5, landing por PR | Criar o repositório público `trilha-landing-m3` com os arquivos da pasta e marcar como template. |
 
-O nome da organização aparece em `repositorio_modelo` nos desafios (`content/trilhas/nucleo/M02-git-e-github/desafios/D5-primeiro-pr.yaml` e `D6-conflito.yaml`). Se a organização mudar, mude lá também.
+O nome da organização aparece em `repositorio_modelo` nos desafios de repositório (`grep -rn repositorio_modelo content/`). Se a organização mudar, mude lá também.
+
+A página pronta da landing (o gabarito, para os monitores) não fica neste repositório, que é público. Ela está com os TLs.

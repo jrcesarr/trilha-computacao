@@ -168,3 +168,96 @@
   confunde_com:
     - {termo: .env, diferenca: "O .env guarda os segredos. O .gitignore é que garante que ele não vai para o Git."}
   modulo: nucleo.M02
+- id: html
+  termo: HTML
+  frase: A linguagem que diz a estrutura da página, o que é título, parágrafo, link, botão ou formulário.
+  analogia: O esqueleto da página. Sem ele, não tem onde pendurar a roupa.
+  confunde_com:
+    - {termo: CSS, diferenca: "O HTML diz o que cada coisa é. O CSS diz como ela aparece."}
+  modulo: nucleo.M03
+- id: css
+  termo: CSS
+  frase: A linguagem que diz a aparência da página, como cores, tamanhos, espaços e posição.
+  analogia: A roupa e a maquiagem do esqueleto.
+  modulo: nucleo.M03
+- id: tag
+  termo: Tag
+  frase: O marcador do HTML entre sinais de menor e maior, como <p> e </p>, que abre e fecha um elemento.
+  analogia: As etiquetas de começo e fim numa caixa de mudança.
+  confunde_com:
+    - {termo: Elemento, diferenca: "A tag é o marcador escrito. O elemento é a coisa inteira: tags, atributos e conteúdo."}
+  modulo: nucleo.M03
+- id: elemento
+  termo: Elemento
+  frase: Uma peça da página, com a tag de abertura, o conteúdo e a tag de fechamento.
+  analogia: Uma caixa já fechada e etiquetada, com as coisas dentro.
+  modulo: nucleo.M03
+- id: atributo
+  termo: Atributo
+  frase: Uma informação extra dentro da tag de abertura, como o href de um link ou o alt de uma imagem.
+  analogia: 'O que vai escrito na etiqueta além do nome, como "frágil" ou "este lado para cima".'
+  modulo: nucleo.M03
+- id: semantica
+  termo: Semântica
+  frase: Usar a tag que diz o que a coisa é (nav, button, article), e não só uma div com a aparência certa.
+  analogia: Placas na porta do banheiro. Uma porta igual às outras até funciona, mas ninguém acha.
+  modulo: nucleo.M03
+- id: acessibilidade
+  termo: Acessibilidade
+  frase: Fazer a página funcionar para todas as pessoas, inclusive quem usa só o teclado, leitor de tela ou zoom alto.
+  analogia: A rampa ao lado da escada. Quem precisa depende dela, e ela não atrapalha ninguém.
+  modulo: nucleo.M03
+- id: seletor
+  termo: Seletor
+  frase: A parte da regra de CSS que diz em quais elementos ela vale, como p, .cartao ou #topo.
+  analogia: O endereço na carta. Diz para quem é a mensagem.
+  modulo: nucleo.M03
+- id: especificidade
+  termo: Especificidade
+  frase: O peso de um seletor, que decide qual regra vale quando duas brigam pelo mesmo elemento. Id ganha de classe, que ganha de tag.
+  analogia: Ordem do chefe ganha da regra geral do escritório.
+  modulo: nucleo.M03
+- id: box-model
+  termo: Box model
+  frase: O jeito como o CSS vê todo elemento, como uma caixa com conteúdo, padding, borda e margem.
+  analogia: Um quadro na parede. A foto, o passe-partout, a moldura e o espaço até o próximo quadro.
+  modulo: nucleo.M03
+- id: flexbox
+  termo: Flexbox
+  frase: Um modo de layout do CSS que arruma os filhos de um elemento em uma direção, numa linha ou numa coluna.
+  analogia: Livros numa prateleira. Você decide se ficam juntos, espalhados ou no meio.
+  confunde_com:
+    - {termo: Grid, diferenca: "O flexbox arruma em uma direção. O grid arruma em linhas e colunas ao mesmo tempo."}
+  modulo: nucleo.M03
+- id: grid
+  termo: Grid
+  frase: Um modo de layout do CSS que arruma os filhos em linhas e colunas ao mesmo tempo.
+  analogia: Uma caixa de ovos. Cada coisa tem a sua casinha, alinhada nas duas direções.
+  modulo: nucleo.M03
+- id: responsivo
+  termo: Responsivo
+  frase: Um layout que se ajusta ao tamanho da tela, do celular ao monitor grande.
+  analogia: Água, que toma a forma do copo em que está.
+  modulo: nucleo.M03
+- id: media-query
+  termo: Media query
+  frase: Uma regra de CSS que só vale em certas condições, como a partir de 768px de largura.
+  analogia: 'Um "se". Se a tela for grande, use três colunas.'
+  modulo: nucleo.M03
+- id: tailwind
+  termo: Tailwind
+  frase: Um framework de CSS em que você estiliza com classes prontas direto no HTML, como p-4 e flex.
+  analogia: Peças de Lego padronizadas. Você monta com o que já existe, em vez de esculpir cada peça.
+  confunde_com:
+    - {termo: Bootstrap, diferenca: "O Bootstrap traz componentes prontos (botão, card). O Tailwind traz classes pequenas para você montar os seus."}
+  modulo: nucleo.M03
+- id: classe-utilitaria
+  termo: Classe utilitária
+  frase: Uma classe de CSS que faz uma coisa só, como p-4 (padding de 1rem) ou font-bold.
+  analogia: Um tempero só. Você combina vários para chegar no prato.
+  modulo: nucleo.M03
+- id: devtools
+  termo: DevTools
+  frase: As ferramentas de desenvolvedor do navegador (F12), para inspecionar elementos, ver o CSS aplicado, o console e a rede.
+  analogia: O capô aberto do carro. Dá para ver cada peça funcionando.
+  modulo: nucleo.M03

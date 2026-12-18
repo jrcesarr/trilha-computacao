@@ -3,12 +3,18 @@
 import pytest
 
 from app.conteudo.carregar import carregar
+from app.conteudo.sincronizar import dados_do_desafio
 from app.correcao import RespostaInvalida, TipoNaoCorrigidoNoServidor, corrigir
 from app.publico import visao_publica
 
 from .conftest import CONTENT
 
-DESAFIOS = {d.id: d.model_dump(mode="json") for m in carregar(CONTENT).modulos.values() for d in m.desafios}
+# Como ficam no banco depois de sincronizar, com o conteúdo dos arquivos citados.
+DESAFIOS = {
+    d.id: dados_do_desafio(d, m.pasta / "desafios")
+    for m in carregar(CONTENT).modulos.values()
+    for d in m.desafios
+}
 CAMPOS_DE_GABARITO = {
     "corretas",
     "ordens_validas",
@@ -18,6 +24,8 @@ CAMPOS_DE_GABARITO = {
     "minimo_linhas",
     "valor",
     "tolerancia",
+    "nomes_testes",
+    "dica",  # só sai pela rota da dica, que registra a abertura
 }
 
 
@@ -87,7 +95,46 @@ def test_resposta_em_formato_errado(resposta):
 
 def test_tipo_corrigido_fora_do_servidor():
     with pytest.raises(TipoNaoCorrigidoNoServidor):
-        corrigir("editor_codigo", {}, {})
+        corrigir("simulador_terminal", {}, {})
+
+
+EDITOR = {
+    "tipo": "editor_codigo",
+    "linguagem": "html",
+    "codigo_inicial": "<main></main>",
+    "codigo_testes": "teste('centraliza', () => {})",
+    "nomes_testes": ["centraliza na horizontal", "centraliza na vertical"],
+}
+
+
+def _rodou(**passou: bool) -> dict:
+    return {"codigo": "<main></main>", "resultados": [{"nome": n, "passou": p} for n, p in passou.items()]}
+
+
+def test_editor_exige_todos_os_testes_do_arquivo_aprovados():
+    todos = {"centraliza na horizontal": True, "centraliza na vertical": True}
+    assert corrigir("editor_codigo", EDITOR, _rodou(**todos)).correta
+
+    r = corrigir("editor_codigo", EDITOR, _rodou(**(todos | {"centraliza na vertical": False})))
+    assert not r.correta
+    assert r.partes == {"centraliza na horizontal": True, "centraliza na vertical": False}
+
+    # Mandar só os que passaram não adianta: o que falta conta como reprovado.
+    assert not corrigir("editor_codigo", EDITOR, _rodou(**{"centraliza na horizontal": True})).correta
+
+
+def test_editor_com_codigo_grande_demais():
+    with pytest.raises(RespostaInvalida):
+        corrigir("editor_codigo", EDITOR, {"codigo": "x" * 50_001, "resultados": []})
+
+
+def test_visao_publica_do_editor():
+    v = visao_publica(EDITOR, "u1:d")
+    assert v["codigo_inicial"] == "<main></main>"
+    assert v["codigo_testes"].startswith("teste(")
+    assert "nomes_testes" not in v
+    assert v["suportado"]
+    assert not visao_publica(EDITOR | {"linguagem": "python"}, "u1:d")["suportado"]
 
 
 # ---------- visão pública ----------

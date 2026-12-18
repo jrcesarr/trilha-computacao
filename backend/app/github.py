@@ -4,7 +4,7 @@ O bixo cola o link do PR. A API confere, sem login no GitHub:
 - que o PR foi aberto pela conta do GitHub com que ele entrou no site (não vale o PR de outro);
 - que é no repositório do exercício (ou num repositório dele, criado a partir do modelo);
 - as verificações que o desafio pede (`pr_aberto`, `nao_da_main`, `descricao_preenchida`,
-  `ci_verde`, `protecao_main`).
+  `ci_verde`, `protecao_main`, `aprovado_por_monitor`).
 
 Sem `GITHUB_TOKEN`, o GitHub aceita só 60 consultas por hora vindas do servidor inteiro.
 """
@@ -58,6 +58,9 @@ class GitHub:
         dados = self._get(f"/repos/{dono}/{repo}/commits/{sha}/check-runs?per_page=100")
         return dados["check_runs"] if dados else []
 
+    def reviews(self, dono: str, repo: str, numero: int) -> list[dict[str, Any]]:
+        return self._get(f"/repos/{dono}/{repo}/pulls/{numero}/reviews?per_page=100") or []
+
     def branch(self, dono: str, repo: str, nome: str) -> dict[str, Any] | None:
         return self._get(f"/repos/{dono}/{repo}/branches/{nome}")
 
@@ -75,9 +78,25 @@ def ler_link_do_pr(resposta: Any) -> tuple[str, str, int]:
     return m.group(1), m.group(2), int(m.group(3))
 
 
+def _aprovado(reviews: list[dict[str, Any]], revisores: frozenset[str]) -> bool:
+    """Se a última decisão de algum revisor foi aprovar. Os reviews vêm do mais antigo para o mais novo."""
+    decisao: dict[str, str] = {}
+    for r in reviews:
+        login = ((r.get("user") or {}).get("login") or "").lower()
+        # Um comentário solto não desfaz a aprovação, como no próprio GitHub.
+        if login in revisores and r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            decisao[login] = r["state"]
+    return "APPROVED" in decisao.values()
+
+
 def verificar_repositorio(
-    gabarito: dict[str, Any], resposta: Any, github_do_bixo: str, gh: GitHub
+    gabarito: dict[str, Any],
+    resposta: Any,
+    github_do_bixo: str,
+    gh: GitHub,
+    revisores: frozenset[str] = frozenset(),
 ) -> Resultado:
+    """`revisores`: logins do GitHub (minúsculos) de monitores e TLs, para `aprovado_por_monitor`."""
     dono, repo, numero = ler_link_do_pr(resposta)
     pr = gh.pr(dono, repo, numero)
     if pr is None:
@@ -104,6 +123,9 @@ def verificar_repositorio(
                 partes[v] = bool(runs) and all(
                     r["status"] == "completed" and r["conclusion"] in CONCLUSOES_OK for r in runs
                 )
+            case "aprovado_por_monitor":
+                reviews = gh.reviews(dono, repo, numero)
+                partes[v] = _aprovado(reviews, revisores)
             case "protecao_main":
                 principal = gh.branch(
                     base["owner"]["login"], base["name"], base.get("default_branch", "main")

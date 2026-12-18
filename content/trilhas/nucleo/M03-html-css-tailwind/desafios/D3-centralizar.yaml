@@ -1,0 +1,20 @@
+id: nucleo.M03.D3
+titulo: Coloque o cartão no meio
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M03.D2]
+linguagem: html
+inicial: D3-centralizar/inicial.html
+testes: D3-centralizar/testes.js
+enunciado: |
+  Complete o CSS do `.palco` para o `.cartao` ficar exatamente no meio, na horizontal e na vertical.
+
+  Sem mudar o HTML e sem números mágicos: se o palco mudar de tamanho, o cartão tem que continuar no meio.
+dica:
+  texto: |
+    Flexbox alinha em dois eixos: `justify-content` cuida do eixo principal e `align-items` do eixo cruzado. Veja um cabeçalho que usa os dois, com valores diferentes dos que você precisa.
+  arquivo: D3-centralizar/dica.css
+explicacao_pos: |
+  Com `display: flex`, `justify-content: center` e `align-items: center` no pai, o filho vai para o meio nos dois eixos, qualquer que seja o tamanho do pai. Com grid, `display: grid` e `place-items: center` fazem o mesmo.
+
+  Posicionar com `margin-top: 200px` ou `left: 300px` funciona só naquele tamanho de tela, e quebra no celular.

@@ -1,0 +1,15 @@
+id: nucleo.M03.D8
+titulo: Tailwind ou CSS puro?
+tipo: multipla_escolha
+depende_de: [nucleo.M03.D4]
+enunciado: Para um site institucional simples, qual é a principal vantagem e a principal desvantagem do Tailwind em relação ao CSS puro?
+alternativas:
+  - {id: a, texto: "Vantagem: o site fica mais rápido. Desvantagem: não funciona em todos os navegadores"}
+  - {id: b, texto: "Vantagem: estilo no próprio HTML, com a mesma escala de espaços e cores para o time todo. Desvantagem: o HTML fica cheio de classes"}
+  - {id: c, texto: "Vantagem: não precisa aprender CSS. Desvantagem: precisa de React"}
+  - {id: d, texto: "Vantagem: faz o site responsivo sozinho. Desvantagem: é pago"}
+corretas: [b]
+explicacao_pos: |
+  O ganho é de trabalho em time: ninguém inventa nome de classe e todos usam os mesmos espaçamentos e cores. O custo é o HTML poluído, que no React se resolve com componentes.
+
+  O Tailwind é CSS, então você precisa saber CSS para usá-lo (`flex`, `p-4` e `md:` são as mesmas regras). Ele não faz nada responsivo sozinho, funciona sem React e é gratuito.

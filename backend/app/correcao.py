@@ -11,8 +11,11 @@ formato de resposta, validado antes de corrigir:
 | associar            | {"pares": {"pwd": "Mostra a pasta atual", ...}}      |
 | encontre_problema   | {"linhas": [3], "motivo": ["a"]} (motivo, se houver) |
 | numerica            | {"valor": 0.42}                                      |
+| editor_codigo       | {"codigo": "...", "resultados": [{"nome": "...", "passou": true}]} |
 
-Os outros tipos são corrigidos no navegador ou pela API do GitHub e ficam para depois.
+O `editor_codigo` roda os testes no navegador (seção 6 da especificação). O servidor confere
+que vieram resultados para todos os testes do arquivo, com os mesmos nomes, e que todos passaram.
+Um bixo curioso consegue forjar isso; para uma trilha interna, o risco é aceito (DECISÃO 2).
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 
 class RespostaInvalida(ValueError):
@@ -62,6 +65,16 @@ class _LinhasEMotivo(_Resposta):
 
 class _Valor(_Resposta):
     valor: float
+
+
+class _ResultadoTeste(_Resposta):
+    nome: str = Field(max_length=300)
+    passou: bool
+
+
+class _CodigoTestado(_Resposta):
+    codigo: str = Field(max_length=50_000)
+    resultados: list[_ResultadoTeste] = Field(max_length=100)
 
 
 def _ler(modelo: type[_Resposta], resposta: Any) -> Any:
@@ -111,6 +124,11 @@ def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
             if not math.isfinite(r.valor):
                 raise RespostaInvalida("o valor precisa ser um número finito")
             return Resultado(abs(r.valor - gabarito["valor"]) <= gabarito.get("tolerancia", 0) + 1e-9)
+        case "editor_codigo":
+            r = _ler(_CodigoTestado, resposta)
+            passou = {t.nome: t.passou for t in r.resultados}
+            partes = {nome: passou.get(nome, False) for nome in gabarito["nomes_testes"]}
+            return Resultado(bool(partes) and all(partes.values()), partes)
         case _:
             raise TipoNaoCorrigidoNoServidor(tipo)
 
@@ -122,4 +140,5 @@ TIPOS_CORRIGIDOS_NO_SERVIDOR = {
     "associar",
     "encontre_problema",
     "numerica",
+    "editor_codigo",
 }

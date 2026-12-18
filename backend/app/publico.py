@@ -9,6 +9,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+LINGUAGENS_DO_EDITOR = {"html"}
 CAMPOS_COMUNS = ("id", "tipo", "titulo", "obrigatorio", "dificuldade", "depende_de", "enunciado")
 
 
@@ -57,8 +58,12 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             pass
         case "repositorio":
             v |= {"repositorio_modelo": dados["repositorio_modelo"], "verificacoes": dados["verificacoes"]}
+        case "editor_codigo":
+            # Os testes vão para o navegador, onde rodam (DECISÃO 2). Por enquanto, só HTML e CSS.
+            v |= {k: dados[k] for k in ("linguagem", "codigo_inicial", "codigo_testes")}
+            v["suportado"] = dados["linguagem"] in LINGUAGENS_DO_EDITOR
         case _:
-            v["suportado"] = False  # editor, repositório, código e terminal: ficam para depois
+            v["suportado"] = False  # código de verificação e terminal: ficam para depois
 
     # O porquê da resposta só aparece depois do acerto (seção 4).
     if acertou:

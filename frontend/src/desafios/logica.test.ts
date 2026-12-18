@@ -60,8 +60,23 @@ describe('montarResposta', () => {
     expect(montarResposta(d, { ...rascunhoInicial(d), linhas: [2] })).toEqual({ linhas: [2] })
   })
 
+  it('editor só envia os resultados do código que está no editor', () => {
+    const d: Desafio = { ...comum, id: 'x', tipo: 'editor_codigo', linguagem: 'html', codigo_inicial: '<p>', codigo_testes: '' }
+    const r = rascunhoInicial(d)
+    expect(r.codigo).toBe('<p>')
+    expect(rascunhoInicial(d, '<b>').codigo).toBe('<b>')
+    expect(montarResposta(d, r)).toBeNull()
+    const resultados = [{ nome: 't', passou: true }]
+    const testado = { ...r, testado: { codigo: '<p>', resultados } }
+    expect(montarResposta(d, testado)).toEqual({ codigo: '<p>', resultados })
+    expect(montarResposta(d, { ...testado, codigo: '<p>!' })).toBeNull()
+    // Com algum teste falhando, nem envia: rodar de novo é de graça.
+    const falhou = { codigo: '<p>', resultados: [...resultados, { nome: 'u', passou: false }] }
+    expect(montarResposta(d, { ...r, testado: falhou })).toBeNull()
+  })
+
   it('tipo ainda não suportado nunca fica pronto', () => {
-    const d: Desafio = { ...comum, id: 'x', tipo: 'editor_codigo', suportado: false }
+    const d: Desafio = { ...comum, id: 'x', tipo: 'simulador_terminal', suportado: false }
     expect(montarResposta(d, rascunhoInicial(d))).toBeNull()
   })
 })

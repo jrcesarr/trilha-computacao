@@ -1,0 +1,14 @@
+id: nucleo.M03.D4
+titulo: Do CSS para o Tailwind
+tipo: associar
+depende_de: [nucleo.M03.D2]
+enunciado: Associe cada declaração de CSS à classe do Tailwind que faz o mesmo.
+pares:
+  - {esquerda: "padding: 1rem", direita: "p-4"}
+  - {esquerda: "margin-top: 0.5rem", direita: "mt-2"}
+  - {esquerda: "display: flex", direita: "flex"}
+  - {esquerda: "justify-content: center", direita: "justify-center"}
+  - {esquerda: "font-weight: 700", direita: "font-bold"}
+  - {esquerda: "display: flex, só a partir de 768px de largura", direita: "md:flex"}
+explicacao_pos: |
+  Cada unidade da escala vale 0.25rem, então `p-4` é 1rem e `mt-2` é 0.5rem. O prefixo `md:` é uma media query: a classe só vale a partir de 768px.

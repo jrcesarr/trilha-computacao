@@ -1,0 +1,15 @@
+id: nucleo.M03.D1
+titulo: Cada tag no seu papel
+tipo: associar
+enunciado: Associe cada tag ao que ela significa na página.
+pares:
+  - {esquerda: "<header>", direita: "O cabeçalho da página ou de uma seção"}
+  - {esquerda: "<nav>", direita: "Um bloco de links de navegação"}
+  - {esquerda: "<main>", direita: "O conteúdo principal, um por página"}
+  - {esquerda: "<article>", direita: "Algo que faz sentido sozinho, como um card de produto"}
+  - {esquerda: "<footer>", direita: "O rodapé"}
+  - {esquerda: "<button>", direita: "Uma ação na própria página"}
+  - {esquerda: "<a>", direita: "Um link para outro endereço"}
+  - {esquerda: "<label>", direita: "O nome de um campo do formulário"}
+explicacao_pos: |
+  A dúvida mais comum é entre `<a>` e `<button>`. Se leva para outro endereço, é `<a>`. Se faz algo na página (enviar, abrir um menu, favoritar), é `<button>`.

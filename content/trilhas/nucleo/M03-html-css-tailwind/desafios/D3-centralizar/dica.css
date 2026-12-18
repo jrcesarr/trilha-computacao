@@ -1,0 +1,7 @@
+/* Um cabeçalho com o logo à esquerda e o menu à direita, os dois alinhados pelo meio da altura. */
+.cabecalho {
+  display: flex;                    /* os filhos ficam lado a lado */
+  justify-content: space-between;   /* eixo principal (horizontal): espalha nas pontas */
+  align-items: center;              /* eixo cruzado (vertical): alinha pelo meio */
+  height: 64px;
+}

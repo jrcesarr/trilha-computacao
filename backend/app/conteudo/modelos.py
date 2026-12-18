@@ -221,7 +221,9 @@ class EditorCodigo(DesafioBase):
     testes: str = Field(description="Caminho dos testes escondidos, relativo a desafios/.")
 
 
-Verificacao = Literal["pr_aberto", "nao_da_main", "descricao_preenchida", "ci_verde", "protecao_main"]
+Verificacao = Literal[
+    "pr_aberto", "nao_da_main", "descricao_preenchida", "ci_verde", "protecao_main", "aprovado_por_monitor"
+]
 
 
 class Repositorio(DesafioBase):

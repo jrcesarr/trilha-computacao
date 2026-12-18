@@ -111,6 +111,40 @@ def test_editor_sem_dica(copia):
     assert _tem_erro(carregar(copia), "precisa de dica")
 
 
+def _editor(pasta: Path, testes: str) -> None:
+    (pasta / "D8").mkdir()
+    (pasta / "D8/inicial.html").write_text("<main></main>")
+    (pasta / "D8/testes.js").write_text(testes)
+    (pasta / "D8-editor.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "id": "nucleo.M01.D8",
+                "tipo": "editor_codigo",
+                "enunciado": "x",
+                "linguagem": "html",
+                "inicial": "D8/inicial.html",
+                "testes": "D8/testes.js",
+                "dica": {"texto": "x"},
+            }
+        )
+    )
+
+
+def test_editor_sem_nenhum_teste(copia):
+    _editor(copia / M01 / "desafios", "// nada aqui\n")
+    assert _tem_erro(carregar(copia), "não tem nenhum teste")
+
+
+def test_editor_com_testes_de_mesmo_nome(copia):
+    _editor(copia / M01 / "desafios", "teste('a', () => {})\nteste(\"a\", () => {})\n")
+    assert _tem_erro(carregar(copia), "mesmo nome")
+
+
+def test_editor_valido(copia):
+    _editor(copia / M01 / "desafios", "teste('a', () => {})\n  teste(\"b\", () => {})\n")
+    assert carregar(copia).erros == []
+
+
 def test_id_fora_do_modulo(copia):
     _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", id="nucleo.M02.D1")
     assert _tem_erro(carregar(copia), "deveria começar com nucleo.M01.")
