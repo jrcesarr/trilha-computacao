@@ -5,7 +5,7 @@ Regras entre arquivos (seções 3, 4 e 7 da especificação):
 - `[[termo]]` no texto e `termos:` no cabeçalho existem no dicionário;
 - `depende_de` cita desafios que existem, do mesmo módulo, e não há ciclo;
 - desafios em que o bixo escreve algo têm dica;
-- arquivos citados (dica, inicial, testes) existem.
+- arquivos citados (dica, inicial, testes, pagina) existem.
 """
 
 from __future__ import annotations
@@ -183,7 +183,7 @@ def _carregar_desafio(arq: Path, modulo: Modulo, c: Conteudo) -> None:
     if d.dica and d.dica.arquivo:
         citados.append(d.dica.arquivo)
     if isinstance(d, EditorCodigo):
-        citados += [d.inicial, d.testes]
+        citados += [d.inicial, d.testes] + ([d.pagina] if d.pagina else [])
     for rel in citados:
         if not (pasta_d / rel).is_file():
             c.erros.append(f"{arq}: arquivo citado não existe: {rel}")

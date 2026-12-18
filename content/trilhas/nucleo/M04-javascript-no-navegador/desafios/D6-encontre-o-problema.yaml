@@ -1,0 +1,22 @@
+id: nucleo.M04.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M04.D4]
+enunciado: "Este código mostra `undefined` no Console, e não o número de livros. Marque a linha e escolha o motivo."
+linguagem: js
+codigo: |
+  async function contarLivros() {
+    const resposta = await fetch('/api/livros')
+    const livros = resposta.json()
+    console.log(livros.length)
+  }
+linhas_corretas: [3]
+motivo:
+  alternativas:
+    - {id: a, texto: "Falta await: json() devolve uma Promise, e a Promise não tem length"}
+    - {id: b, texto: "Falta await antes do console.log"}
+    - {id: c, texto: "O fetch precisa de http:// no endereço"}
+    - {id: d, texto: "livros deveria ser let, e não const"}
+  corretas: [a]
+explicacao_pos: |
+  Ler o corpo da resposta também leva tempo, então `json()` devolve uma Promise, não o array. Sem o `await`, `livros` é a Promise, e `livros.length` é `undefined`. O certo é `const livros = await resposta.json()`.

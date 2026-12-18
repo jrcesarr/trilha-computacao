@@ -61,7 +61,14 @@ export type Desafio =
   | (DesafioComum & { tipo: 'encontre_problema'; codigo: string; linguagem: string; motivo: Alternativas | null })
   | (DesafioComum & { tipo: 'numerica' })
   | (DesafioComum & { tipo: 'repositorio'; repositorio_modelo: string; verificacoes: Verificacao[] })
-  | (DesafioComum & { tipo: 'editor_codigo'; linguagem: string; codigo_inicial: string; codigo_testes: string })
+  | (DesafioComum & {
+      tipo: 'editor_codigo'
+      linguagem: 'html' | 'js'
+      codigo_inicial: string
+      codigo_testes: string
+      /** Só em js: a página fixa onde o código roda. */
+      pagina: string | null
+    })
   | (DesafioComum & { tipo: 'codigo_verificacao' | 'simulador_terminal' })
 
 export type TipoDesafio = Desafio['tipo']

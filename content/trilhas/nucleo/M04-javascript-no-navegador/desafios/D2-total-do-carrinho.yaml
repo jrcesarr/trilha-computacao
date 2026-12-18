@@ -1,0 +1,33 @@
+id: nucleo.M04.D2
+titulo: O total do carrinho
+tipo: editor_codigo
+depende_de: [nucleo.M04.D1]
+linguagem: js
+inicial: D2-carrinho/inicial.js
+testes: D2-carrinho/testes.js
+enunciado: |
+  Escreva a função `totalDoCarrinho(itens)`, que recebe um array de itens e devolve quanto custa o carrinho inteiro: a soma de `preco * quantidade` de cada item.
+
+  Carrinho vazio custa 0, e a função não pode alterar o array que recebeu.
+dica:
+  texto: |
+    Um laço `for...of` passando por cada item, somando numa variável, resolve. Com `reduce`, fica numa linha. Veja os dois jeitos num exemplo parecido.
+  arquivo: D2-carrinho/dica.js
+explicacao_pos: |
+  Duas soluções que passam:
+
+  ```js
+  function totalDoCarrinho(itens) {
+    let total = 0
+    for (const item of itens) total += item.preco * item.quantidade
+    return total
+  }
+  ```
+
+  ou, com `reduce`:
+
+  ```js
+  const totalDoCarrinho = (itens) => itens.reduce((t, item) => t + item.preco * item.quantidade, 0)
+  ```
+
+  O `0` no fim do `reduce` é o valor inicial: sem ele, o carrinho vazio dá erro.

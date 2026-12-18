@@ -1,0 +1,19 @@
+id: nucleo.M04.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M04.D5]
+enunciado: Uma IA respondeu à pergunta abaixo. O que está errado na resposta?
+pergunta: Como eu mostro na tela o comentário que o usuário digitou?
+resposta_ia: |
+  É só colocar o texto dentro da div:
+      const div = document.querySelector('#comentario')
+      div.innerHTML = comentario
+analise:
+  alternativas:
+    - {id: a, texto: "Com innerHTML, um comentário com <script> ou <img onerror> vira código rodando na página dos outros (XSS). Para texto, o certo é textContent"}
+    - {id: b, texto: "innerHTML é mais lento, então a página demora para mostrar o comentário"}
+    - {id: c, texto: "Falta converter o comentário com JSON.stringify antes de mostrar"}
+    - {id: d, texto: "O querySelector não acha elementos por id"}
+  corretas: [a]
+explicacao_pos: |
+  Isso é XSS: o "comentário" de alguém roda como código no navegador de quem abrir a página, e pode, por exemplo, ler o que está na tela ou fazer ações em nome da pessoa. `div.textContent = comentario` mostra o texto como texto, com `<` e tudo.
