@@ -78,6 +78,17 @@ def ler_link_do_pr(resposta: Any) -> tuple[str, str, int]:
     return m.group(1), m.group(2), int(m.group(3))
 
 
+def _aprovado(reviews: list[dict[str, Any]], revisores: frozenset[str]) -> bool:
+    """Se a última decisão de algum revisor foi aprovar. Os reviews vêm do mais antigo para o mais novo."""
+    decisao: dict[str, str] = {}
+    for r in reviews:
+        login = ((r.get("user") or {}).get("login") or "").lower()
+        # Um comentário solto não desfaz a aprovação, como no próprio GitHub.
+        if login in revisores and r["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+            decisao[login] = r["state"]
+    return "APPROVED" in decisao.values()
+
+
 def verificar_repositorio(
     gabarito: dict[str, Any],
     resposta: Any,
@@ -114,9 +125,7 @@ def verificar_repositorio(
                 )
             case "aprovado_por_monitor":
                 reviews = gh.reviews(dono, repo, numero)
-                partes[v] = any(
-                    r["state"] == "APPROVED" and r["user"]["login"].lower() in revisores for r in reviews
-                )
+                partes[v] = _aprovado(reviews, revisores)
             case "protecao_main":
                 principal = gh.branch(
                     base["owner"]["login"], base["name"], base.get("default_branch", "main")
