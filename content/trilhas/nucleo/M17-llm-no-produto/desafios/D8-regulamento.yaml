@@ -1,0 +1,15 @@
+id: nucleo.M17.D8
+titulo: Sem inventar regra
+tipo: multipla_escolha
+depende_de: [nucleo.M17.D7]
+enunciado: O cliente quer um assistente que responda aos funcionários sobre o regulamento interno da empresa. O que você faz para ele não inventar regra?
+alternativas:
+  - {id: a, texto: "Escrever no prompt \"nunca invente informações\" e usar temperatura 0"}
+  - {id: b, texto: "Buscar os trechos do regulamento que têm a ver com a pergunta, mandar junto no prompt, pedir para responder só com base neles citando o trecho, e dizer \"não encontrei\" quando não estiver lá"}
+  - {id: c, texto: "Usar o modelo mais caro do provedor, que sabe mais coisas"}
+  - {id: d, texto: "Mandar o regulamento inteiro, de 300 páginas, em todas as perguntas"}
+corretas: [b]
+explicacao_pos: |
+  O modelo não conhece o regulamento do cliente, nem o maior deles. Pedir para não inventar ajuda pouco: ele não sabe que está inventando. O que resolve é dar o texto certo para ele ler, o RAG, e pedir a citação, para o funcionário conferir na fonte.
+
+  Mandar as 300 páginas em toda pergunta é caro, lento, e muitas vezes nem cabe. E o "não encontrei" é tão importante quanto a resposta: é melhor que o assistente admita do que crie uma regra que não existe.

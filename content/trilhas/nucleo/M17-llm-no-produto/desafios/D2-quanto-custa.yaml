@@ -1,0 +1,18 @@
+id: nucleo.M17.D2
+titulo: Quanto custa por mês?
+tipo: numerica
+depende_de: [nucleo.M17.D1]
+enunciado: |
+  Um sistema classifica 1.000 chamados por dia, todos os 30 dias do mês. Cada chamada ao LLM manda 800 tokens de entrada e recebe 100 de saída.
+
+  O provedor cobra US$ 0,50 por milhão de tokens de entrada e US$ 1,50 por milhão de tokens de saída.
+
+  Quanto custa o mês, em dólares?
+valor: 16.5
+tolerancia: 0.1
+explicacao_pos: |
+  - Entrada: 800 × 1.000 × 30 = 24 milhões de tokens. 24 × 0,50 = US$ 12,00.
+  - Saída: 100 × 1.000 × 30 = 3 milhões de tokens. 3 × 1,50 = US$ 4,50.
+  - Total: US$ 16,50 por mês.
+
+  Repare que a entrada pesa mais, mesmo sendo mais barata: as instruções do prompt vão em toda chamada. Encurtar o prompt de sistema pela metade economiza mais do que cortar o resumo.
