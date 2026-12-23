@@ -55,6 +55,8 @@ export function PainelDesafio({
   const resultado = tentativa.data
   // Já concluído antes: a explicação vem junto do desafio.
   const explicacao = resultado?.correta ? resultado.explicacao_pos : d.explicacao_pos
+  // Trava a resposta enquanto envia e depois do acerto. Depois de um erro, segue livre para tentar de novo.
+  const travado = tentativa.isPending || resultado?.correta === true
 
   function aoEnviar(ev: FormEvent) {
     ev.preventDefault()
@@ -76,78 +78,82 @@ export function PainelDesafio({
         </div>
       </header>
 
-      {d.tipo === 'multipla_escolha' && (
-        <Alternativas nome={d.id} legenda="Escolha" campos={d} escolhidas={r.escolhidas} aoMudar={(escolhidas) => mudar({ escolhidas })} />
-      )}
+      {/* Todos os tipos usam botão, input ou select: o fieldset desativado trava todos de uma vez. */}
+      <fieldset disabled={travado} className="contents">
+        {d.tipo === 'multipla_escolha' && (
+          <Alternativas nome={d.id} legenda="Escolha" campos={d} escolhidas={r.escolhidas} aoMudar={(escolhidas) => mudar({ escolhidas })} />
+        )}
 
-      {d.tipo === 'critique_resposta' && (
-        <>
-          <div className="grid gap-3 rounded-xl bg-lateral p-4">
-            <p>
-              <b className="text-sm text-apagado">Pergunta</b>
-              <br />
-              {d.pergunta}
-            </p>
-            <div>
-              <b className="text-sm text-apagado">Resposta da IA</b>
-              <pre className="mt-1 font-mono text-[13.5px] whitespace-pre-wrap">{d.resposta_ia}</pre>
+        {d.tipo === 'critique_resposta' && (
+          <>
+            <div className="grid gap-3 rounded-xl bg-lateral p-4">
+              <p>
+                <b className="text-sm text-apagado">Pergunta</b>
+                <br />
+                {d.pergunta}
+              </p>
+              <div>
+                <b className="text-sm text-apagado">Resposta da IA</b>
+                <pre className="mt-1 font-mono text-[13.5px] whitespace-pre-wrap">{d.resposta_ia}</pre>
+              </div>
             </div>
-          </div>
-          <Alternativas
-            nome={d.id}
-            legenda="O que está errado?"
-            campos={d.analise}
-            escolhidas={r.escolhidas}
-            aoMudar={(escolhidas) => mudar({ escolhidas })}
-          />
-        </>
-      )}
-
-      {d.tipo === 'ordenar' && <Ordenar blocos={d.blocos} ordem={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />}
-
-      {d.tipo === 'associar' && (
-        <Associar esquerda={d.esquerda} direita={d.direita} repete={d.direita_repete} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
-      )}
-
-      {d.tipo === 'encontre_problema' && (
-        <>
-          <div>
-            <p className="mb-2 text-sm text-suave">Clique na linha (ou linhas) com o problema</p>
-            <CodigoMarcavel codigo={d.codigo} linguagem={d.linguagem} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
-          </div>
-          {d.motivo && (
             <Alternativas
               nome={d.id}
-              legenda="Por que é um problema?"
-              campos={d.motivo}
+              // As alternativas são críticas à resposta da IA; "o que está errado?" fazia parecer que era para marcar as falsas.
+              legenda={d.analise.multiplas ? 'Quais críticas à resposta da IA estão certas?' : 'Qual crítica à resposta da IA está certa?'}
+              campos={d.analise}
               escolhidas={r.escolhidas}
               aoMudar={(escolhidas) => mudar({ escolhidas })}
             />
-          )}
-        </>
-      )}
+          </>
+        )}
 
-      {d.tipo === 'numerica' && (
-        <label className="grid max-w-xs gap-2 text-sm text-suave">
-          Sua resposta
-          <input
-            inputMode="decimal"
-            value={r.valor}
-            onChange={(e) => mudar({ valor: e.target.value })}
-            className="min-h-11 rounded-xl border border-linha-2 bg-lateral px-3 font-mono text-tinta"
+        {d.tipo === 'ordenar' && <Ordenar blocos={d.blocos} ordem={r.ordem} aoMudar={(ordem) => mudar({ ordem })} />}
+
+        {d.tipo === 'associar' && (
+          <Associar esquerda={d.esquerda} direita={d.direita} repete={d.direita_repete} pares={r.pares} aoMudar={(pares) => mudar({ pares })} />
+        )}
+
+        {d.tipo === 'encontre_problema' && (
+          <>
+            <div>
+              <p className="mb-2 text-sm text-suave">Clique na linha (ou linhas) com o problema</p>
+              <CodigoMarcavel codigo={d.codigo} linguagem={d.linguagem} marcadas={r.linhas} aoMudar={(linhas) => mudar({ linhas })} />
+            </div>
+            {d.motivo && (
+              <Alternativas
+                nome={d.id}
+                legenda="Por que é um problema?"
+                campos={d.motivo}
+                escolhidas={r.escolhidas}
+                aoMudar={(escolhidas) => mudar({ escolhidas })}
+              />
+            )}
+          </>
+        )}
+
+        {d.tipo === 'numerica' && (
+          <label className="grid max-w-xs gap-2 text-sm text-suave">
+            Sua resposta
+            <input
+              inputMode="decimal"
+              value={r.valor}
+              onChange={(e) => mudar({ valor: e.target.value })}
+              className="min-h-11 rounded-xl border border-linha-2 bg-lateral px-3 font-mono text-tinta"
+            />
+          </label>
+        )}
+
+        {d.tipo === 'repositorio' && (
+          <Repositorio
+            modelo={d.repositorio_modelo}
+            verificacoes={d.verificacoes}
+            jobDoCi={d.job_do_ci}
+            url={r.url}
+            aoMudar={(url) => mudar({ url })}
           />
-        </label>
-      )}
-
-      {d.tipo === 'repositorio' && (
-        <Repositorio
-          modelo={d.repositorio_modelo}
-          verificacoes={d.verificacoes}
-          jobDoCi={d.job_do_ci}
-          url={r.url}
-          aoMudar={(url) => mudar({ url })}
-        />
-      )}
+        )}
+      </fieldset>
 
       {d.tipo === 'codigo_verificacao' && (
         <CodigoVerificacao comoObter={d.como_obter} termos={termos} codigo={r.valor} aoMudar={(valor) => mudar({ valor })} />
@@ -179,7 +185,7 @@ export function PainelDesafio({
         <p className="rounded-xl bg-lateral p-4 text-suave">Este tipo de desafio chega numa próxima versão do site.</p>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <button type="submit" className="botao-primario" disabled={resposta === null || tentativa.isPending}>
+          <button type="submit" className="botao-primario" disabled={resposta === null || travado}>
             {tentativa.isPending ? 'Enviando…' : 'Enviar resposta'}
           </button>
           {tentativa.isError && (

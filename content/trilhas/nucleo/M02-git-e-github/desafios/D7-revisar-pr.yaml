@@ -5,6 +5,8 @@ dificuldade: media
 depende_de: [nucleo.M02.D3]
 enunciado: |
   Um colega abriu um PR que mexe na busca de endereço pelo CEP. O diff tem três problemas. Marque as linhas problemáticas: pelo menos duas, e a mais grave não pode faltar.
+
+  Vale marcar linhas com `+` (o que entrou) e com `-` (o que saiu): se o problema é algo que foi apagado, marque a linha com `-`.
 linguagem: diff
 codigo: |
   --- a/app/cep.py
@@ -24,6 +26,16 @@ codigo: |
 linhas_corretas: [7, 11, 12, 13]
 minimo_linhas: 2
 linhas_obrigatorias: [7]
+dica:
+  texto: |
+    Leia o diff aos pares: cada linha com `-` saiu, e a linha com `+` logo abaixo, se houver, entrou no lugar dela. Para cada par, pergunte o que a versão nova **deixou de fazer**. Uma linha com `-` sem `+` embaixo foi apagada de vez.
+
+    Use a lista "Coisas para olhar em todo review" da seção **Pull Request e review**, e mais estas duas perguntas sobre a chamada à API de CEP:
+
+    - E se a API demorar muito para responder?
+    - E se a API responder com erro, como um 404 ou um 500?
+
+    A mais grave é a que não dá para desfazer depois do push.
 explicacao_pos: |
   - **Linha 7 (a mais grave):** a chave foi escrita no código. Ela vai para o GitHub e fica no histórico. Deveria continuar vindo da configuração, que lê o `.env`.
   - **Linhas 11 e 12:** o `timeout=5` sumiu. Sem ele, se a API de CEP travar, o servidor fica esperando para sempre.

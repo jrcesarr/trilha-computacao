@@ -2,7 +2,7 @@ id: nucleo.M04.D7
 titulo: Critique a resposta
 tipo: critique_resposta
 depende_de: [nucleo.M04.D5]
-enunciado: Uma IA respondeu à pergunta abaixo. O que está errado na resposta?
+enunciado: Uma IA respondeu à pergunta abaixo. Cada alternativa é uma crítica à resposta da IA. Marque as críticas certas, as que apontam um erro de verdade.
 pergunta: Como eu mostro na tela o comentário que o usuário digitou?
 resposta_ia: |
   É só colocar o texto dentro da div:

@@ -13,7 +13,7 @@ Recrie a página das imagens em `referencia/`, com HTML semântico e Tailwind, f
 1. Crie o seu repositório com **Use this template** (público).
 2. Crie a branch `feat/landing` e monte a página no `index.html`.
 3. Abra o PR para a `main` do seu repositório, com o quê, por quê, como testar e um print no celular e no desktop.
-4. Adicione o seu monitor em **Reviewers**. Quando ele aprovar, cole o link do PR no site da trilha.
+4. Convide o seu monitor como colaborador, em **Settings > Collaborators**. Quando ele aceitar o convite, adicione-o em **Reviewers** no PR. Quando ele aprovar, cole o link do PR no site da trilha.
 
 ## O que o monitor confere
 

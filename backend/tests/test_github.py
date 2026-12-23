@@ -194,8 +194,16 @@ def review(login: str, estado: str = "APPROVED") -> dict:
     return {"state": estado, "user": {"login": login}}
 
 
-def test_aprovado_por_monitor():
-    assert _conferir_aprovacao([review("Bia")], frozenset({"bia"})).partes["aprovado_por_monitor"]
+@pytest.mark.parametrize(
+    "reviews",
+    [
+        [review("Bia")],
+        [review("bia", "CHANGES_REQUESTED"), review("bia")],  # pediu mudanças e depois aprovou
+        [review("bia"), review("bia", "COMMENTED")],  # comentar depois não desfaz a aprovação
+    ],
+)
+def test_aprovado_por_monitor(reviews):
+    assert _conferir_aprovacao(reviews, frozenset({"bia"})).partes["aprovado_por_monitor"]
 
 
 @pytest.mark.parametrize(
@@ -205,6 +213,8 @@ def test_aprovado_por_monitor():
         [review("caio")],  # aprovou, mas não é monitor
         [review("bia", "COMMENTED")],  # é monitor, mas só comentou
         [review("bia", "CHANGES_REQUESTED")],
+        [review("bia"), review("bia", "CHANGES_REQUESTED")],  # aprovou e depois pediu mudanças
+        [{"state": "APPROVED", "user": None}],  # conta apagada do GitHub
     ],
 )
 def test_sem_aprovacao_de_monitor(reviews):

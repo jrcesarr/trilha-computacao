@@ -11,7 +11,8 @@ enunciado: |
   1. Em `github.com/itajr-comp/trilha-landing-m3`, clique em **Use this template** e crie o repositório na sua conta, como público.
   2. Crie a branch `feat/landing` e monte a página no `index.html`, que já carrega o Tailwind.
   3. Abra o PR para a `main` do seu repositório, com o quê, por quê e como testar, e um print da página no celular e no desktop.
-  4. Peça o review do seu monitor, adicionando o usuário dele em **Reviewers**.
+  4. Convide o seu monitor como colaborador do repositório, em **Settings > Collaborators**. O GitHub só deixa pedir review a quem é colaborador.
+  5. Quando ele aceitar o convite, peça o review no PR, adicionando o usuário dele em **Reviewers**.
 
   O monitor confere a semântica (as tags certas, `label` nos campos, `alt` na imagem), se a página funciona no celular e no desktop, e a descrição do PR. Quando ele aprovar, cole o link do PR aqui.
 dica:
