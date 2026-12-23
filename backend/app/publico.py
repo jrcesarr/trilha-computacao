@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-LINGUAGENS_DO_EDITOR = {"html"}
+LINGUAGENS_DO_EDITOR = {"html", "js"}
 CAMPOS_COMUNS = ("id", "tipo", "titulo", "obrigatorio", "dificuldade", "depende_de", "enunciado")
 
 
@@ -59,8 +59,9 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
         case "repositorio":
             v |= {"repositorio_modelo": dados["repositorio_modelo"], "verificacoes": dados["verificacoes"]}
         case "editor_codigo":
-            # Os testes vão para o navegador, onde rodam (DECISÃO 2). Por enquanto, só HTML e CSS.
+            # Os testes vão para o navegador, onde rodam (DECISÃO 2). Por enquanto, HTML, CSS e JS.
             v |= {k: dados[k] for k in ("linguagem", "codigo_inicial", "codigo_testes")}
+            v["pagina"] = dados.get("codigo_pagina")
             v["suportado"] = dados["linguagem"] in LINGUAGENS_DO_EDITOR
         case _:
             v["suportado"] = False  # código de verificação e terminal: ficam para depois

@@ -6,10 +6,13 @@ import { renderizar } from '../testes/renderizar'
 import { PainelDesafio } from './PainelDesafio'
 
 vi.mock('./editor/rodarTestes', () => ({
-  rodarTestes: vi.fn().mockResolvedValue([
-    { nome: 'Fica no meio', passou: true },
-    { nome: 'Continua no meio', passou: true },
-  ]),
+  rodarTestes: vi.fn().mockResolvedValue({
+    resultados: [
+      { nome: 'Fica no meio', passou: true },
+      { nome: 'Continua no meio', passou: true },
+    ],
+    console: ['oi do console'],
+  }),
 }))
 
 const comum = {
@@ -202,6 +205,7 @@ describe('PainelDesafio', () => {
       id: 'nucleo.M03.D3',
       tipo: 'editor_codigo',
       linguagem: 'html',
+      pagina: null,
       codigo_inicial: '<main></main>',
       codigo_testes: "teste('Fica no meio', () => {})",
     })
@@ -213,6 +217,7 @@ describe('PainelDesafio', () => {
     await userEvent.click(screen.getByRole('button', { name: /Rodar testes/ }))
     const lista = await screen.findByRole('list', { name: 'Resultado dos testes' })
     expect(lista).toHaveTextContent('Continua no meio')
+    expect(screen.getByLabelText('Saída do console')).toHaveTextContent('oi do console')
     expect(enviarBotao).toBeEnabled()
 
     await userEvent.click(enviarBotao)
@@ -232,6 +237,7 @@ describe('PainelDesafio', () => {
       id: 'nucleo.M03.D3',
       tipo: 'editor_codigo',
       linguagem: 'html',
+      pagina: null,
       codigo_inicial: '<main></main>',
       codigo_testes: '',
     })

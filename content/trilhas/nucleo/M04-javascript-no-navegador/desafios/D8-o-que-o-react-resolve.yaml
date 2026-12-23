@@ -1,0 +1,15 @@
+id: nucleo.M04.D8
+titulo: O que deu mais trabalho?
+tipo: multipla_escolha
+depende_de: [nucleo.M04.D5]
+enunciado: Pense na lista de tarefas do exemplo, feita em JS puro. O que dá mais trabalho de manter, e em que tipo de tela isso piora?
+alternativas:
+  - {id: a, texto: "Escrever o CSS da lista. Piora em telas grandes"}
+  - {id: b, texto: "Manter a tela igual aos dados: cada mudança no array exige lembrar de atualizar cada parte da tela que depende dele. Piora quando o mesmo dado aparece em vários lugares"}
+  - {id: c, texto: "Buscar as tarefas com fetch. Piora com internet lenta"}
+  - {id: d, texto: "Escrever os laços for. Piora com listas muito longas"}
+corretas: [b]
+explicacao_pos: |
+  No exemplo, marcar uma tarefa muda o array, e você precisa lembrar de redesenhar a lista e o contador de pendentes. Com um filtro, um contador no topo e uma lista em outra parte da tela, esquecer um deles vira bug.
+
+  É exatamente isso que o React resolve no M05: você muda o dado, e ele atualiza todas as partes da tela que dependem dele.

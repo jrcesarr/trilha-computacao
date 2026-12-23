@@ -1,0 +1,16 @@
+id: nucleo.M04.D4
+titulo: Um fetch com tratamento de erro
+tipo: ordenar
+depende_de: [nucleo.M04.D1]
+enunciado: Ordene as linhas de dentro da função `async` que busca os livros da API e mostra na tela, ou mostra o erro.
+blocos:
+  - {id: a, texto: "try {"}
+  - {id: b, texto: "const resposta = await fetch('/api/livros')"}
+  - {id: c, texto: "if (!resposta.ok) throw new Error('A API respondeu ' + resposta.status)"}
+  - {id: d, texto: "const livros = await resposta.json()"}
+  - {id: e, texto: "mostrarLivros(livros)"}
+  - {id: f, texto: "} catch (erro) { mostrarErro(erro.message) }"}
+ordens_validas:
+  - [a, b, c, d, e, f]
+explicacao_pos: |
+  O `fetch` só falha sozinho quando a rede cai. Se a API responde 404 ou 500, a resposta chega normalmente, com `ok` falso: por isso a checagem vem antes de ler o JSON. O `try` envolve tudo, para o `catch` pegar os dois tipos de erro.

@@ -134,6 +134,11 @@ def test_visao_publica_do_editor():
     assert v["codigo_testes"].startswith("teste(")
     assert "nomes_testes" not in v
     assert v["suportado"]
+    assert v["pagina"] is None
+    assert (
+        visao_publica(EDITOR | {"linguagem": "js", "codigo_pagina": "<ul></ul>"}, "u1:d")["pagina"]
+        == "<ul></ul>"
+    )
     assert not visao_publica(EDITOR | {"linguagem": "python"}, "u1:d")["suportado"]
 
 

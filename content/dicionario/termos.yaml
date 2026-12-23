@@ -261,3 +261,82 @@
   frase: As ferramentas de desenvolvedor do navegador (F12), para inspecionar elementos, ver o CSS aplicado, o console e a rede.
   analogia: O capô aberto do carro. Dá para ver cada peça funcionando.
   modulo: nucleo.M03
+- id: variavel
+  termo: Variável
+  frase: Um nome que guarda um valor. Em JavaScript, const para o que não muda e let para o que muda.
+  analogia: Uma caixa com etiqueta. Você procura pela etiqueta e acha o que está dentro.
+  modulo: nucleo.M04
+- id: tipo
+  termo: Tipo
+  frase: O tipo de um valor, que diz o que dá para fazer com ele, como texto (string), número (number) ou verdadeiro e falso (boolean).
+  analogia: O formato da peça. Não dá para somar um texto com outro do mesmo jeito que soma números.
+  modulo: nucleo.M04
+- id: funcao
+  termo: Função
+  frase: Um trecho de código com nome, que recebe valores (parâmetros), faz algo e pode devolver um resultado com return.
+  analogia: Uma receita. Você entrega os ingredientes e recebe o prato.
+  modulo: nucleo.M04
+- id: arrow-function
+  termo: Arrow function
+  frase: Um jeito curto de escrever função, com a seta =>, como (n) => n * 2.
+  analogia: A mesma receita, escrita num post-it.
+  modulo: nucleo.M04
+- id: array
+  termo: Array
+  frase: Uma lista de valores em ordem, como [1, 2, 3]. Cada item tem uma posição, começando do 0.
+  analogia: Uma fila numerada. O primeiro da fila é o número 0.
+  modulo: nucleo.M04
+- id: objeto
+  termo: Objeto
+  frase: Um conjunto de valores com nomes, como { titulo, preco }. É como o JavaScript representa uma coisa com várias informações.
+  analogia: Uma ficha cadastral, com um campo para cada informação.
+  confunde_com:
+    - {termo: JSON, diferenca: "O JSON é texto, no formato parecido com o de um objeto, para mandar pela rede. O objeto existe na memória do programa."}
+  modulo: nucleo.M04
+- id: desestruturacao
+  termo: Desestruturação
+  frase: Tirar valores de um objeto ou array direto para variáveis, como const { titulo } = livro.
+  analogia: Abrir a mochila e já separar o que vai usar em cima da mesa.
+  modulo: nucleo.M04
+- id: dom
+  termo: DOM
+  frase: A árvore de elementos da página que o JavaScript consegue ler e alterar.
+  analogia: A planta da casa, que o JavaScript usa para trocar um móvel de lugar sem derrubar a casa.
+  confunde_com:
+    - {termo: HTML, diferenca: "O HTML é o texto que o navegador recebe. O DOM é a árvore que ele monta a partir disso, e que muda enquanto a página está aberta."}
+  modulo: nucleo.M04
+- id: evento
+  termo: Evento
+  frase: Algo que acontece na página, como um clique, uma tecla ou o envio de um formulário, e que o código pode escutar.
+  analogia: A campainha tocando. Você decide antes o que fazer quando ela tocar.
+  modulo: nucleo.M04
+- id: promise
+  termo: Promise
+  frase: Um valor que ainda vai chegar, como a resposta de uma requisição. O código segue enquanto espera.
+  analogia: 'A senha da padaria. Você não fica parado no balcão: quando chamarem o número, você busca.'
+  modulo: nucleo.M04
+- id: async-await
+  termo: async e await
+  frase: O jeito de esperar uma Promise escrevendo o código em sequência. await só funciona dentro de uma função async.
+  analogia: Dizer "me chama quando ficar pronto" e ir fazer outra coisa, em vez de ficar olhando o forno.
+  modulo: nucleo.M04
+- id: fetch
+  termo: fetch
+  frase: A função do navegador que faz uma requisição HTTP e devolve uma Promise com a resposta.
+  analogia: Mandar um mensageiro buscar algo em outro prédio.
+  modulo: nucleo.M04
+- id: json
+  termo: JSON
+  frase: Um formato de texto para dados, com chaves e colchetes, usado para trocar informação entre front e back.
+  analogia: Uma língua franca. O front em JavaScript e o back em Python leem e escrevem os dois.
+  modulo: nucleo.M04
+- id: xss
+  termo: XSS
+  frase: Um ataque em que o texto de alguém vira código rodando na página dos outros, normalmente por usar innerHTML com dado de fora.
+  analogia: Um bilhete no mural que, quando lido em voz alta, vira uma ordem para quem está ouvindo.
+  modulo: nucleo.M04
+- id: console
+  termo: Console
+  frase: A aba do DevTools onde aparecem os erros e o que o código escreve com console.log, e onde dá para rodar JavaScript na hora.
+  analogia: O painel do carro, que acende a luz quando algo dá errado.
+  modulo: nucleo.M04

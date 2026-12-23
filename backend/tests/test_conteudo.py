@@ -145,6 +145,16 @@ def test_editor_valido(copia):
     assert carregar(copia).erros == []
 
 
+def test_editor_com_pagina_so_em_js(copia):
+    pasta = copia / M01 / "desafios"
+    _editor(pasta, "teste('a', () => {})\n")
+    (pasta / "D8/pagina.html").write_text("<ul></ul>")
+    _editar_yaml(pasta / "D8-editor.yaml", pagina="D8/pagina.html")
+    assert _tem_erro(carregar(copia), "pagina só vale com linguagem: js")
+    _editar_yaml(pasta / "D8-editor.yaml", linguagem="js", pagina="D8/nao-existe.html")
+    assert _tem_erro(carregar(copia), "arquivo citado não existe: D8/nao-existe.html")
+
+
 def test_id_fora_do_modulo(copia):
     _editar_yaml(copia / M01 / "desafios/D1-navegar.yaml", id="nucleo.M02.D1")
     assert _tem_erro(carregar(copia), "deveria começar com nucleo.M01.")
