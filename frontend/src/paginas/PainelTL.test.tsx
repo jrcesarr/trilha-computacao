@@ -37,8 +37,18 @@ describe('PainelTL', () => {
   it('bixo vê um aviso em vez do painel', async () => {
     vi.mocked(api.eu).mockResolvedValue({ ...TL, papel: 'bixo' })
     renderizar(<PainelTL />)
-    expect(await screen.findByText('Só para o Tech Lead')).toBeInTheDocument()
+    expect(await screen.findByText('Só para a gestão da trilha')).toBeInTheDocument()
     expect(api.tl.modulos).not.toHaveBeenCalled()
+  })
+
+  it.each(['gerente', 'diretor'] as const)('%s vê o andamento, mas não libera nem fecha', async (papel) => {
+    vi.mocked(api.eu).mockResolvedValue({ ...TL, papel })
+    vi.mocked(api.tl.modulos).mockResolvedValue([modulo({ concluiram: 12 })])
+    renderizar(<PainelTL />)
+    expect(await screen.findByText('12 de 21 bixos concluíram')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Painel da turma' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Liberar agora' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /gendar|Fechar/ })).not.toBeInTheDocument()
   })
 
   it('libera agora', async () => {
@@ -66,7 +76,7 @@ describe('PainelTL', () => {
     vi.mocked(api.eu).mockRejectedValue(new Error('sem conexão'))
     renderizar(<PainelTL />)
     expect(await screen.findByText('sem conexão')).toBeInTheDocument()
-    expect(screen.queryByText('Só para o Tech Lead')).not.toBeInTheDocument()
+    expect(screen.queryByText('Só para a gestão da trilha')).not.toBeInTheDocument()
   })
 
   it('fechar pede confirmação', async () => {

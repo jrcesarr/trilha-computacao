@@ -1,4 +1,7 @@
-"""Painel do TL (seção 8): liberar, agendar ou fechar módulos e ver onde a turma trava."""
+"""Painel do TL (seção 8): liberar, agendar ou fechar módulos e ver onde a turma trava.
+
+Gerentes e diretor também abrem o painel, só para ver. Liberar, agendar e fechar continuam só com o TL.
+"""
 
 from datetime import datetime
 from typing import Annotated, Literal
@@ -8,7 +11,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from ..auth import exigir_papel
+from ..auth import PAPEIS_DO_PAINEL, exigir_papel
 from ..banco import modelos as db
 from ..banco.sessao import sessao
 from ..grafo import SituacaoModulo, com_fuso, situacao_modulo
@@ -16,6 +19,7 @@ from .consultas import agora, modulo_ou_404, situacoes
 
 router = APIRouter(prefix="/tl", tags=["tl"])
 SoTL = Annotated[db.Perfil, Depends(exigir_papel("tl"))]
+VePainel = Annotated[db.Perfil, Depends(exigir_papel(*PAPEIS_DO_PAINEL))]
 
 
 class EstatisticaDesafio(BaseModel):
@@ -50,13 +54,13 @@ _so_bixos = select(db.Perfil.id).where(db.Perfil.papel == "bixo")
 
 
 @router.get("/turma", response_model=Turma)
-def turma(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
+def turma(_: VePainel, db_: Annotated[Session, Depends(sessao)]):
     contagem = dict(db_.execute(select(db.Perfil.papel, func.count()).group_by(db.Perfil.papel)).all())
     return Turma(bixos=contagem.get("bixo", 0), monitores=contagem.get("monitor", 0))
 
 
 @router.get("/modulos", response_model=list[ModuloTL])
-def modulos_tl(_: SoTL, db_: Annotated[Session, Depends(sessao)]):
+def modulos_tl(_: VePainel, db_: Annotated[Session, Depends(sessao)]):
     # Reenvios depois do primeiro acerto não entram: não indicam que alguém travou.
     totais: dict[str, int] = {}
     quem_tentou: dict[str, set[str]] = {}

@@ -1,6 +1,6 @@
 /** Tipos das respostas da API (backend/app/rotas). */
 
-export type Papel = 'bixo' | 'monitor' | 'tl'
+export type Papel = 'bixo' | 'monitor' | 'gerente' | 'diretor' | 'tl'
 export type SituacaoModulo = 'liberado' | 'agendado' | 'fechado'
 export type EstadoDesafio = 'concluido' | 'disponivel' | 'bloqueado'
 

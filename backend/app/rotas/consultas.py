@@ -8,6 +8,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from ..auth import PAPEIS_QUE_VEEM_FECHADO
 from ..banco import modelos as db
 from ..grafo import SituacaoModulo, situacao_modulo
 
@@ -30,8 +31,8 @@ def situacoes(sessao: Session) -> dict[str, tuple[SituacaoModulo, datetime | Non
 
 
 def pode_ver_fechado(usuario: db.Perfil) -> bool:
-    """Monitores e TLs veem módulos ainda não liberados, para revisar antes da turma."""
-    return usuario.papel in ("monitor", "tl")
+    """Monitores, gerentes, diretor e TL veem módulos ainda não liberados, para revisar antes da turma."""
+    return usuario.papel in PAPEIS_QUE_VEEM_FECHADO
 
 
 def modulo_ou_404(sessao: Session, modulo_id: str) -> db.Modulo:

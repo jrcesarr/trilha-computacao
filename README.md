@@ -58,7 +58,7 @@ Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run
 | `backend/` | `uv run ruff check . && uv run ruff format --check .` | Lint e formatação |
 | `backend/` | `uv run validar-conteudo` | Confere `content/` (o CI roda em todo PR) |
 | `backend/` | `uv run sincronizar-conteudo` | Copia `content/` para o banco (no deploy) |
-| `backend/` | `uv run definir-papel <github> <bixo\|monitor\|tl>` | Muda o papel de alguém |
+| `backend/` | `uv run definir-papel <github> <bixo\|monitor\|gerente\|diretor\|tl>` | Muda o papel de alguém. Gerentes e diretor veem o painel, mas só o TL libera módulos |
 | `frontend/` | `npm test` | Testes com Vitest |
 | `frontend/` | `npm run lint && npm run typecheck` | Lint e tipos |
 

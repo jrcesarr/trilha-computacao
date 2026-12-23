@@ -21,7 +21,11 @@ from .banco.modelos import Perfil
 from .banco.sessao import sessao
 from .config import config
 
-PAPEIS = ("bixo", "monitor", "tl")
+PAPEIS = ("bixo", "monitor", "gerente", "diretor", "tl")
+# Gerentes e diretor acompanham a turma no painel, mas só o TL libera, agenda ou fecha módulos.
+PAPEIS_DO_PAINEL = ("tl", "diretor", "gerente")
+# Quem pode abrir um módulo antes de ele ser liberado, para revisar antes da turma.
+PAPEIS_QUE_VEEM_FECHADO = ("monitor", "gerente", "diretor", "tl")
 AUDIENCIA = "authenticated"
 
 
@@ -101,7 +105,7 @@ def exigir_papel(*papeis: str):
 
 
 def definir_papel_cli() -> int:
-    """Uso: uv run definir-papel <usuario-do-github> <bixo|monitor|tl>
+    """Uso: uv run definir-papel <usuario-do-github> <bixo|monitor|gerente|diretor|tl>
 
     A pessoa precisa ter entrado no site pelo menos uma vez.
     """

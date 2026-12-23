@@ -164,6 +164,31 @@ def test_so_tl_libera(api):
     assert api.get("/tl/turma", headers=ANA).status_code == 403
 
 
+@pytest.mark.parametrize("papel", ["gerente", "diretor"])
+def test_gestao_ve_o_painel_mas_nao_libera(api, sessao, papel):
+    quem = cabecalho(f"u-{papel}", papel)
+    api.get("/eu", headers=quem)
+    sessao.get(db.Perfil, f"u-{papel}").papel = papel
+    sessao.commit()
+
+    assert api.get("/tl/turma", headers=quem).status_code == 200
+    assert api.get("/tl/modulos", headers=quem).status_code == 200
+    # Vê o módulo fechado, para acompanhar a revisão antes da turma.
+    assert api.get(f"/modulos/{M01}", headers=quem).status_code == 200
+    for liberado_em in ("agora", None):
+        r = api.put(f"/tl/liberacoes/{M01}", json={"liberado_em": liberado_em}, headers=quem)
+        assert r.status_code == 403
+    assert api.get("/tl/modulos", headers=TL).json()[0]["situacao"] == "fechado"
+
+
+def test_monitor_nao_ve_o_painel(api, sessao):
+    monitor = cabecalho("u-monitor", "monitor")
+    api.get("/eu", headers=monitor)
+    sessao.get(db.Perfil, "u-monitor").papel = "monitor"
+    sessao.commit()
+    assert api.get("/tl/modulos", headers=monitor).status_code == 403
+
+
 def test_liberar_agora_usa_o_relogio_do_servidor(api):
     antes = datetime.now(UTC)
     r = api.put(f"/tl/liberacoes/{M01}", json={"liberado_em": "agora"}, headers=TL)

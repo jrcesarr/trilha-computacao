@@ -1,4 +1,9 @@
-import type { ModuloTL } from './tipos'
+import type { ModuloTL, Papel } from './tipos'
+
+/** Gerentes e diretor abrem o painel só para ver. Liberar, agendar e fechar ficam com o TL (a API também confere). */
+export function podeVerPainel(papel: Papel | undefined): boolean {
+  return papel === 'tl' || papel === 'diretor' || papel === 'gerente'
+}
 
 /** Média de tentativas a partir da qual o painel destaca o desafio. */
 export const MEDIA_ALTA = 3

@@ -5,7 +5,7 @@ import { Barra, Cabecalho, Carregando, Falha, SeloModulo } from '../componentes/
 import { api, ErroApi } from '../lib/api'
 import { AREAS, areaDoModulo } from '../lib/areas'
 import type { ModuloTL } from '../lib/tipos'
-import { amanhaAsOito, mediaAlta, MEDIA_ALTA, paraCampoDataHora, rotuloSituacaoTL } from '../lib/tl'
+import { amanhaAsOito, mediaAlta, MEDIA_ALTA, paraCampoDataHora, podeVerPainel, rotuloSituacaoTL } from '../lib/tl'
 import { codigoDoDesafio } from '../modulo/layoutMapa'
 
 const ESTILO_SITUACAO = {
@@ -147,7 +147,7 @@ function Estatisticas({ m, bixos }: { m: ModuloTL; bixos: number }) {
   )
 }
 
-function CartaoModulo({ m, bixos }: { m: ModuloTL; bixos: number }) {
+function CartaoModulo({ m, bixos, podeLiberar }: { m: ModuloTL; bixos: number; podeLiberar: boolean }) {
   const [aberto, setAberto] = useState(false)
   const area = AREAS[areaDoModulo(m.id)]
   return (
@@ -166,7 +166,7 @@ function CartaoModulo({ m, bixos }: { m: ModuloTL; bixos: number }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Liberacao m={m} />
+        {podeLiberar ? <Liberacao m={m} /> : <span />}
         <button
           type="button"
           aria-expanded={aberto}
@@ -184,16 +184,17 @@ function CartaoModulo({ m, bixos }: { m: ModuloTL; bixos: number }) {
 
 export function PainelTL() {
   const eu = useQuery({ queryKey: ['eu'], queryFn: api.eu })
-  const turma = useQuery({ queryKey: ['tl', 'turma'], queryFn: api.tl.turma, enabled: eu.data?.papel === 'tl' })
-  const modulos = useQuery({ queryKey: ['tl', 'modulos'], queryFn: api.tl.modulos, enabled: eu.data?.papel === 'tl' })
+  const podeVer = podeVerPainel(eu.data?.papel)
+  const turma = useQuery({ queryKey: ['tl', 'turma'], queryFn: api.tl.turma, enabled: podeVer })
+  const modulos = useQuery({ queryKey: ['tl', 'modulos'], queryFn: api.tl.modulos, enabled: podeVer })
 
   if (eu.isPending) return <Carregando />
   if (eu.isError) return <Falha erro={eu.error} />
-  if (eu.data.papel !== 'tl')
+  if (!podeVer)
     return (
       <div className="cartao">
-        <h1 className="text-2xl font-bold">Só para o Tech Lead</h1>
-        <p className="mt-2 text-suave">Esta página libera módulos e mostra o andamento da turma.</p>
+        <h1 className="text-2xl font-bold">Só para a gestão da trilha</h1>
+        <p className="mt-2 text-suave">Esta página mostra o andamento da turma. Ela abre para o Tech Lead, os gerentes e o diretor.</p>
       </div>
     )
   if (modulos.isPending || turma.isPending) return <Carregando />
@@ -201,15 +202,16 @@ export function PainelTL() {
   if (turma.isError) return <Falha erro={turma.error} />
 
   const bixos = turma.data.bixos
+  const ehTL = eu.data.papel === 'tl'
   return (
     <>
       <Cabecalho
-        titulo="Painel do TL"
-        sub={`${bixos} ${bixos === 1 ? 'bixo' : 'bixos'} e ${turma.data.monitores} ${turma.data.monitores === 1 ? 'monitor' : 'monitores'} na plataforma.`}
+        titulo={ehTL ? 'Painel do TL' : 'Painel da turma'}
+        sub={`${bixos} ${bixos === 1 ? 'bixo' : 'bixos'} e ${turma.data.monitores} ${turma.data.monitores === 1 ? 'monitor' : 'monitores'} na plataforma.${ehTL ? '' : ' Só o Tech Lead libera, agenda ou fecha módulos.'}`}
       />
       <ol className="grid gap-4">
         {modulos.data.map((m) => (
-          <CartaoModulo key={m.id} m={m} bixos={bixos} />
+          <CartaoModulo key={m.id} m={m} bixos={bixos} podeLiberar={ehTL} />
         ))}
       </ol>
     </>
