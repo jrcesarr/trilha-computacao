@@ -66,8 +66,11 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
         : null
     case 'simulador_terminal':
       return r.comandos.length === d.cenario.length ? { comandos: r.comandos } : null
-    case 'codigo_verificacao':
-      return r.valor.trim() ? { codigo: r.valor.trim() } : null
+    case 'codigo_verificacao': {
+      if (d.quantos_codigos <= 1) return r.valor.trim() ? { codigo: r.valor.trim() } : null
+      const codigos = separarCodigos(r.valor)
+      return codigos.length ? { codigos } : null
+    }
     case 'numerica': {
       const v = Number(r.valor.replace(',', '.'))
       return r.valor.trim() && Number.isFinite(v) ? { valor: v } : null
@@ -90,4 +93,9 @@ export const ROTULOS_PARTES: Record<'autor' | 'repositorio' | Verificacao, strin
   main_exige_ci: 'A main exige o CI verde para o merge',
   main_sem_force_push: 'A main bloqueia o force push',
   aprovado_por_monitor: 'Um monitor aprovou o PR',
+}
+
+/** Vários códigos colados de uma vez: um por linha, ou separados por espaço ou vírgula. */
+export function separarCodigos(texto: string): string[] {
+  return [...new Set(texto.split(/[\s,;]+/).filter(Boolean))].slice(0, 20)
 }

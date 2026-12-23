@@ -111,6 +111,15 @@ def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
     match tipo:
         case "multipla_escolha":
             r = _ler(_Escolhidas, resposta)
+            minimo = gabarito.get("minimo_corretas")
+            if minimo:
+                # Basta acertar algumas das corretas, mas nenhuma errada pode estar marcada.
+                escolhidas = set(r.escolhidas)
+                return Resultado(
+                    len(escolhidas) == len(r.escolhidas)
+                    and escolhidas <= set(gabarito["corretas"])
+                    and len(escolhidas) >= minimo
+                )
             return Resultado(_mesmo_conjunto(r.escolhidas, gabarito["corretas"]))
         case "critique_resposta":
             r = _ler(_Escolhidas, resposta)

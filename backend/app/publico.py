@@ -66,6 +66,10 @@ def visao_publica(dados: dict[str, Any], semente: str, *, acertou: bool = False)
             v["suportado"] = dados["linguagem"] in LINGUAGENS_DO_EDITOR
         case "codigo_verificacao":
             v["como_obter"] = dados["como_obter"]
+            # Quantos códigos existem e quantos bastam. Quais são as falhas, não: isso é o desafio.
+            falhas = dados.get("falhas") or []
+            v["quantos_codigos"] = len(falhas) or 1
+            v["minimo_codigos"] = dados.get("minimo_certos") or len(falhas) or 1
         case "simulador_terminal":
             # O terminal roda no navegador, então os comandos aceitos vão junto (DECISÃO 2).
             # A correção confere de novo, no servidor, os comandos que o bixo digitou.

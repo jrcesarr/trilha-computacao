@@ -1,0 +1,20 @@
+id: nucleo.M18.D1
+titulo: Qual categoria do OWASP Top 10?
+tipo: associar
+minimo_certos: 8
+enunciado: Associe cada falha à categoria do OWASP Top 10 (edição de 2025). Acertando 8 de 10, passa.
+pares:
+  - {esquerda: "Trocando o id na URL, um cliente vê a nota fiscal de outro", direita: "Broken Access Control"}
+  - {esquerda: "A API em produção devolve a pilha do erro, com os caminhos dos arquivos, e o CORS aceita qualquer origem", direita: "Security Misconfiguration"}
+  - {esquerda: "O projeto usa uma versão de biblioteca com falha conhecida e publicada", direita: "Software Supply Chain Failures"}
+  - {esquerda: "As senhas são guardadas no banco como texto puro", direita: "Cryptographic Failures"}
+  - {esquerda: "O texto da busca entra na consulta SQL com f-string", direita: "Injection"}
+  - {esquerda: "O cupom de desconto pode ser usado quantas vezes a pessoa quiser, porque ninguém pensou nisso ao desenhar a feature", direita: "Insecure Design"}
+  - {esquerda: "O login deixa tentar senhas sem limite, e a sessão nunca expira", direita: "Authentication Failures"}
+  - {esquerda: "O webhook de pagamento marca o pedido como pago sem conferir a assinatura", direita: "Software or Data Integrity Failures"}
+  - {esquerda: "Ninguém percebeu a invasão por semanas, porque as tentativas de login não eram registradas", direita: "Security Logging and Alerting Failures"}
+  - {esquerda: "Quando o serviço de antifraude cai, o código cai no except e aprova a compra mesmo assim", direita: "Mishandling of Exceptional Conditions"}
+explicacao_pos: |
+  Repare que várias falhas que você já viu na trilha têm lugar na lista: a regra do dono do M10 é Broken Access Control, a assinatura do webhook do M16 é Software or Data Integrity, a injeção de SQL do M12 é Injection.
+
+  A última é a mais nova da lista: um erro tratado do jeito errado. Na dúvida, um sistema seguro falha fechado: se não conseguiu conferir, não aprova.

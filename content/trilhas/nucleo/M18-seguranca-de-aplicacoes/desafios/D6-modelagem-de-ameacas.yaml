@@ -1,0 +1,25 @@
+id: nucleo.M18.D6
+titulo: Modelagem de ameaças do cupom
+tipo: multipla_escolha
+dificuldade: media
+depende_de: [nucleo.M18.D2]
+multiplas: true
+minimo_corretas: 3
+enunciado: |
+  O cliente quer cupons de desconto no checkout: a pessoa digita o código do cupom, o front mostra o preço com desconto e manda o pedido para a API.
+
+  Pensando nas quatro perguntas (o que tem valor, quem pode abusar, por onde entra, o que impede), quais destas são ameaças reais a essa feature? Marque pelo menos 3 das reais e nenhuma falsa.
+alternativas:
+  - {id: a, texto: "Usar o mesmo cupom de uso único em vários pedidos, ou em várias abas ao mesmo tempo"}
+  - {id: b, texto: "Um script testar milhares de códigos de cupom até achar um que vale, se a rota não tiver limite"}
+  - {id: c, texto: "Alterar no corpo da requisição o preço com desconto que o front calculou, se a API confiar nele"}
+  - {id: d, texto: "Usar um cupom vencido, se a validade só for conferida no front"}
+  - {id: e, texto: "Aplicar um cupom no pedido de outra pessoa, trocando o id do pedido na rota"}
+  - {id: f, texto: "Ler o código do cupom no caminho entre o navegador e a API, mesmo com HTTPS"}
+  - {id: g, texto: "Um código de cupom com letras e números ser lido como SQL pelo banco, mesmo com o select() do SQLAlchemy"}
+  - {id: h, texto: "O cupom ficar visível no DevTools de quem digitou, e isso deixar outra pessoa usar"}
+corretas: [a, b, c, d, e]
+explicacao_pos: |
+  O que tem valor é o dinheiro do desconto, e quem quer abusar é o próprio cliente. Por isso as cinco reais têm a mesma correção: a API decide tudo. Ela confere se o cupom existe, se está na validade, se ainda tem uso, se o pedido é de quem chamou, e calcula o preço sozinha. O front só mostra.
+
+  As falsas: o HTTPS protege o caminho, o `select()` parametriza a consulta, e ver o próprio cupom no DevTools não dá nada a ninguém além de quem já tinha o código.

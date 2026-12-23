@@ -1286,3 +1286,82 @@
   frase: Buscar os trechos de documentos que têm a ver com a pergunta e mandar junto no prompt, para o LLM responder com base neles.
   analogia: 'Uma prova com consulta: em vez de responder de memória, ele lê o trecho certo do livro.'
   modulo: nucleo.M17
+- id: owasp-top-10
+  termo: OWASP Top 10
+  frase: A lista das dez categorias de falha mais importantes em aplicações web, publicada pela fundação OWASP e atualizada a cada poucos anos.
+  analogia: 'O ranking dos golpes mais comuns que a polícia publica: não lista todo golpe, mas os que mais pegam gente.'
+  modulo: nucleo.M18
+- id: idor
+  termo: IDOR
+  frase: 'Autorização quebrada pelo id: trocar o número na URL ou no corpo e receber o dado de outra pessoa, porque a rota não confere o dono.'
+  analogia: Um hotel que abre qualquer quarto para quem disser o número, sem olhar a chave.
+  confunde_com:
+  - termo: Autenticação
+    diferenca: No IDOR a pessoa está logada de verdade. O que falta é conferir se aquele dado é dela.
+  modulo: nucleo.M18
+- id: injecao
+  termo: Injeção
+  frase: 'Quando um dado do usuário vira código: SQL, comando do sistema, HTML ou instrução para um LLM.'
+  analogia: Um formulário em que, no campo do nome, a pessoa escreve uma ordem para quem vai ler.
+  modulo: nucleo.M18
+- id: csrf
+  termo: CSRF
+  frase: Outro site faz o navegador da vítima mandar uma requisição para o seu, aproveitando o cookie de login que o navegador manda sozinho.
+  analogia: Alguém põe na sua pilha de papéis um cheque já preenchido, e você assina sem ler.
+  confunde_com:
+  - termo: XSS
+    diferenca: No XSS o script roda dentro do seu site. No CSRF, o ataque vem de outro site e só usa o seu cookie.
+  modulo: nucleo.M18
+- id: header-de-seguranca
+  termo: Header de segurança
+  frase: Um header da resposta que diz ao navegador como se proteger, como só usar HTTPS ou de onde pode carregar script.
+  analogia: 'As instruções de segurança coladas na porta: o navegador lê e obedece.'
+  modulo: nucleo.M18
+- id: csp
+  termo: CSP
+  frase: 'Content-Security-Policy: o header que diz de onde o navegador pode carregar script, estilo e imagem. Um script injetado de fora não roda.'
+  analogia: 'A lista de convidados na portaria: quem não está na lista não entra, mesmo que chegue de carro bonito.'
+  modulo: nucleo.M18
+- id: vulnerabilidade
+  termo: Vulnerabilidade
+  frase: Uma falha num programa que alguém consegue usar para fazer o que não devia, como ler dados ou rodar código.
+  analogia: 'Uma janela que não fecha direito: ninguém entrou ainda, mas dá para entrar.'
+  modulo: nucleo.M18
+- id: dependencia-vulneravel
+  termo: Dependência vulnerável
+  frase: Um pacote do seu projeto numa versão com falha conhecida e publicada. O pip-audit, o npm audit e o Dependabot apontam.
+  analogia: 'Um carro com recall: o defeito está anunciado, e só falta levar na oficina.'
+  modulo: nucleo.M18
+- id: varredura-de-segredos
+  termo: Varredura de segredos
+  frase: Procurar chaves, senhas e tokens no código e no histórico do Git com uma ferramenta, como o gitleaks.
+  analogia: Passar o detector de metais na bagagem antes do embarque.
+  modulo: nucleo.M18
+- id: modelagem-de-ameacas
+  termo: Modelagem de ameaças
+  frase: 'Pensar nas falhas de uma feature antes de escrever: o que tem valor, quem pode abusar, por onde entra e o que impede.'
+  analogia: Antes de abrir a loja, andar por ela pensando em como alguém roubaria.
+  modulo: nucleo.M18
+- id: lgpd
+  termo: LGPD
+  frase: 'A Lei Geral de Proteção de Dados: regula como empresas coletam, usam, guardam e apagam dados pessoais no Brasil.'
+  analogia: 'As regras do condomínio para a portaria: quem pode ver a lista de moradores, para quê, e por quanto tempo.'
+  modulo: nucleo.M18
+- id: dado-pessoal
+  termo: Dado pessoal
+  frase: 'Qualquer informação que identifica uma pessoa, sozinha ou junto com outras: nome, e-mail, CPF, telefone, endereço, IP.'
+  analogia: 'O crachá de alguém: com ele, você sabe quem é a pessoa.'
+  modulo: nucleo.M18
+- id: dado-sensivel
+  termo: Dado sensível
+  frase: 'Dado pessoal com regras mais rígidas na LGPD, porque pode levar a discriminação: saúde, religião, orientação sexual, biometria, opinião política, origem racial.'
+  analogia: O prontuário do médico, que fica trancado, e não a ficha da recepção.
+  confunde_com:
+  - termo: Dado pessoal
+    diferenca: Todo dado sensível é pessoal, mas nem todo pessoal é sensível. O e-mail é pessoal; o prontuário médico é sensível.
+  modulo: nucleo.M18
+- id: menor-privilegio
+  termo: Princípio do menor privilégio
+  frase: Cada pessoa, chave e serviço tem só a permissão de que precisa, e nada mais. Se vazar, o estrago é pequeno.
+  analogia: O manobrista recebe a chave do carro, não a da casa.
+  modulo: nucleo.M18

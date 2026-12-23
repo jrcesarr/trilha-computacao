@@ -1,0 +1,24 @@
+id: nucleo.M18.D8
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M18.D7]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: |
+  Meu app é seguro? Segue o código da rota de pedidos:
+
+  @router.get("/pedidos/{pedido_id}")
+  def ver(pedido_id: int, usuario: UsuarioAtual):
+      return db.get(Pedido, pedido_id)
+resposta_ia: |
+  Sim! A rota exige um JWT válido, pelo UsuarioAtual, e o seu site roda em HTTPS. Com autenticação e criptografia no transporte, o app está seguro.
+analise:
+  alternativas:
+    - {id: a, texto: "O JWT diz quem está logado, e o HTTPS protege o caminho, mas nenhum dos dois impede que um usuário logado peça o pedido de outro: a rota não confere o dono"}
+    - {id: b, texto: "Está certa: com JWT e HTTPS, só o dono consegue chamar a rota"}
+    - {id: c, texto: "O erro é não usar UUID no id do pedido: com UUID, a rota estaria segura"}
+    - {id: d, texto: "O JWT deveria ser trocado por cookie, que é mais seguro"}
+  corretas: [a]
+explicacao_pos: |
+  Autenticação responde "quem é você?". Autorização responde "você pode ver isto?". A rota tem a primeira e não tem a segunda, que é exatamente a falha número 1 do OWASP Top 10.
+
+  O UUID dificulta o chute, mas não resolve: o id aparece em links e logs. E "usa JWT" nunca quer dizer "é seguro". Quando perguntar isso a uma IA, peça para ela procurar falhas específicas, como "um usuário consegue ver o dado de outro?", e confira com um teste.

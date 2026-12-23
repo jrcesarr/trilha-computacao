@@ -1,0 +1,22 @@
+id: nucleo.M18.D7
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M18.D2]
+enunciado: Esta é a rota de "esqueci minha senha". Marque as três linhas com problema de segurança.
+linguagem: python
+codigo: |
+  @router.post("/esqueci-a-senha")
+  def esqueci_a_senha(dados: PedidoDeTroca, db: Db):
+      usuario = buscar_por_email(db, dados.email)
+      if usuario is None:
+          raise HTTPException(404, "e-mail não cadastrado")
+      token = str(random.randint(1000, 9999))
+      salvar_token(db, usuario.id, token)
+      log.info(f"token de {dados.email}: {token}")
+      enviar_email(dados.email, link_de_troca(token))
+      return {"mensagem": "e-mail enviado"}
+linhas_corretas: [5, 6, 8]
+explicacao_pos: |
+  - **Linha 5:** responder "e-mail não cadastrado" conta para qualquer um quais e-mails têm conta. Responda sempre a mesma coisa: "se o e-mail estiver cadastrado, mandamos o link".
+  - **Linha 6:** um token de 4 dígitos, e sem rate limit na rota de troca, cai em minutos num script. Use `secrets.token_urlsafe(32)`, com validade curta, e limite as tentativas.
+  - **Linha 8:** o token vai para o log, e quem lê o log troca a senha de qualquer um. Logue que houve um pedido de troca, e nunca o token.

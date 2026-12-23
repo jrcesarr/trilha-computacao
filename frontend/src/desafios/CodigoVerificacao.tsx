@@ -11,11 +11,16 @@ function preencherComoObter(texto: string, github: string): string {
 export function CodigoVerificacao({
   comoObter,
   termos,
+  quantos,
+  minimo,
   codigo,
   aoMudar,
 }: {
   comoObter: string
   termos: Termo[]
+  /** Acima de 1: o exercício tem vários códigos, e o bixo cola os que achou. */
+  quantos: number
+  minimo: number
   codigo: string
   aoMudar: (codigo: string) => void
 }) {
@@ -26,17 +31,32 @@ export function CodigoVerificacao({
       <div className="min-w-0 rounded-xl border border-linha bg-white/5 px-4 py-1 [&_pre]:break-all [&_pre]:whitespace-pre-wrap">
         <Markdown texto={preencherComoObter(comoObter, eu.data?.github ?? '')} termos={termos} />
       </div>
-      <label className="grid max-w-xs gap-2 text-sm text-suave">
-        O código que você recebeu
-        <input
-          autoComplete="off"
-          spellCheck={false}
-          placeholder="ABCD-EFGH"
-          value={codigo}
-          onChange={(e) => aoMudar(e.target.value)}
-          className="min-h-11 rounded-xl border border-linha-2 bg-lateral px-3 font-mono tracking-wider text-tinta uppercase placeholder:text-apagado"
-        />
-      </label>
+      {quantos > 1 ? (
+        <label className="grid max-w-sm gap-2 text-sm text-suave">
+          Os códigos que você achou, um por linha (pelo menos {minimo} de {quantos})
+          <textarea
+            autoComplete="off"
+            spellCheck={false}
+            rows={Math.min(quantos, 6)}
+            placeholder={'ABCD-EFGH\nIJKL-MNOP'}
+            value={codigo}
+            onChange={(e) => aoMudar(e.target.value)}
+            className="rounded-xl border border-linha-2 bg-lateral px-3 py-2 font-mono tracking-wider text-tinta uppercase placeholder:text-apagado"
+          />
+        </label>
+      ) : (
+        <label className="grid max-w-xs gap-2 text-sm text-suave">
+          O código que você recebeu
+          <input
+            autoComplete="off"
+            spellCheck={false}
+            placeholder="ABCD-EFGH"
+            value={codigo}
+            onChange={(e) => aoMudar(e.target.value)}
+            className="min-h-11 rounded-xl border border-linha-2 bg-lateral px-3 font-mono tracking-wider text-tinta uppercase placeholder:text-apagado"
+          />
+        </label>
+      )}
     </div>
   )
 }

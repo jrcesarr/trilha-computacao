@@ -1,0 +1,17 @@
+id: nucleo.M18.D2
+titulo: Qual a falha deste trecho?
+tipo: associar
+depende_de: [nucleo.M18.D1]
+minimo_certos: 5
+enunciado: Para cada trecho de código, qual é a falha? Acertando 5 de 6, passa.
+pares:
+  - {esquerda: "db.execute(text(f\"SELECT * FROM usuarios WHERE email = '{email}'\"))", direita: "Injeção de SQL"}
+  - {esquerda: "lista.innerHTML = comentarios.map((c) => `<li>${c.texto}</li>`).join('')", direita: "XSS"}
+  - {esquerda: "@router.delete(\"/fotos/{id}\") def apagar(id: int, usuario: UsuarioAtual): db.delete(db.get(Foto, id))", direita: "Autorização quebrada"}
+  - {esquerda: "const supabase = createClient(URL, 'sb_secret_9f2kX...') no arquivo src/lib/supabase.ts", direita: "Segredo exposto"}
+  - {esquerda: "log.info(f\"login de {dados.email} com a senha {dados.senha}\")", direita: "Dado sensível no log"}
+  - {esquerda: "os.system(f\"convert {arquivo.filename} miniatura.png\")", direita: "Injeção de comando"}
+explicacao_pos: |
+  A injeção de SQL e a de comando são a mesma ideia, um dado que vira código, em lugares diferentes. A correção também: separar o dado do código, com parâmetro no SQL e com uma lista de argumentos no `subprocess.run`, sem shell.
+
+  A chave `sb_secret` no front é a pior de todas: ela passa por cima do RLS, e todo mundo que abre o site recebe uma cópia. Vazou, troque no painel do Supabase antes de qualquer outra coisa.
