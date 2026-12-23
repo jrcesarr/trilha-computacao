@@ -1,0 +1,27 @@
+id: nucleo.M06.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M06.D6]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Como busco os dados do usuário quando o id muda?
+resposta_ia: |
+  function Perfil({ id }: { id: number }) {
+    const [usuario, setUsuario] = useState(null)
+
+    useEffect(() => {
+      buscarUsuario(id).then(setUsuario)
+    }, [])
+
+    return <h1>{usuario?.nome}</h1>
+  }
+analise:
+  alternativas:
+    - {id: a, texto: "Com [], o efeito roda só uma vez. Quando o id muda, nada é buscado, e a tela fica com o primeiro usuário. Falta o id na lista"}
+    - {id: b, texto: "O useEffect não pode chamar uma função que devolve Promise"}
+    - {id: c, texto: "O useState(null) faz o componente quebrar na primeira renderização"}
+    - {id: d, texto: "A resposta está certa: [] evita o laço infinito"}
+  corretas: [a]
+explicacao_pos: |
+  Tudo o que o efeito usa e pode mudar entra na lista. Aqui é o `id`: `useEffect(() => { ... }, [id])`. O ESLint do React, ligado nos projetos da Comp, aponta isso no editor.
+
+  Com o TanStack Query, o mesmo vira `useQuery({ queryKey: ['usuario', id], queryFn: () => buscarUsuario(id) })`: o `id` na chave já faz buscar de novo quando ele muda.

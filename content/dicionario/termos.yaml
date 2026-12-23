@@ -409,3 +409,63 @@
   frase: Quando o TypeScript descobre o tipo sozinho, pelo valor. Em const n = 0, ele já sabe que n é number.
   analogia: Ver alguém de jaleco no laboratório e deduzir que trabalha ali, sem precisar de crachá.
   modulo: nucleo.M05
+- id: hook
+  termo: Hook
+  frase: Uma função do React que começa com use, como useState e useEffect, e dá ao componente acesso a um recurso do React.
+  analogia: As tomadas da parede. O componente se liga nelas para ter energia, sem precisar saber como a fiação funciona.
+  modulo: nucleo.M06
+- id: regras-dos-hooks
+  termo: Regras dos hooks
+  frase: 'Hooks só podem ser chamados no topo de um componente ou de outro hook, nunca dentro de if, laço ou função comum. O React reconhece cada hook pela ordem.'
+  analogia: Uma fila de chamada sem nomes. Se alguém falta num dia, todo mundo depois dele responde pelo número errado.
+  modulo: nucleo.M06
+- id: efeito
+  termo: Efeito
+  frase: Código que sincroniza o componente com algo de fora do React, como a rede, um timer ou o título da aba. No React, fica dentro do useEffect.
+  analogia: Avisar a portaria toda vez que muda o número de pessoas no apartamento. A portaria não faz parte da casa, mas precisa ficar em dia.
+  modulo: nucleo.M06
+- id: lista-de-dependencias
+  termo: Lista de dependências
+  frase: O segundo argumento do useEffect. Diz quando o efeito roda de novo, sem lista depois de toda renderização, com [] uma vez só, com [id] quando o id muda.
+  analogia: A lista de "me avise se mudar" que você deixa com alguém. Fora dela, a pessoa não te incomoda.
+  modulo: nucleo.M06
+- id: hook-proprio
+  termo: Hook próprio
+  frase: Uma função sua, com nome começando por use, que junta outros hooks para reaproveitar lógica entre componentes. Cada componente que usa ganha o seu próprio estado.
+  analogia: Uma receita escrita. Cada cozinheiro que segue faz o seu bolo, com os seus ingredientes.
+  modulo: nucleo.M06
+- id: estado-do-servidor
+  termo: Estado do servidor
+  frase: Uma cópia, no front, de dados que moram no back. Precisa ser buscada, pode falhar e pode ficar desatualizada.
+  analogia: A foto do cardápio no celular. Ajuda, mas o cardápio de verdade está no restaurante e pode ter mudado.
+  modulo: nucleo.M06
+- id: cache
+  termo: Cache
+  frase: Uma cópia guardada de um resultado, para não buscar de novo toda vez. O cuidado é saber quando ela ficou velha.
+  analogia: Anotar o telefone da pizzaria na geladeira em vez de procurar toda vez. Funciona até o número mudar.
+  modulo: nucleo.M06
+- id: tanstack-query
+  termo: TanStack Query
+  frase: A biblioteca que cuida do estado do servidor no React. Com useQuery e useMutation, ela busca, guarda em cache e trata carregando e erro.
+  analogia: Um assistente que busca os documentos, guarda cópias e avisa quando alguma ficou desatualizada.
+  modulo: nucleo.M06
+- id: rota
+  termo: Rota
+  frase: A ligação entre um endereço, como /itens, e a tela que aparece nele. No React, quem cuida disso é o React Router.
+  analogia: As placas dos corredores de um prédio. O endereço diz para qual sala você vai.
+  modulo: nucleo.M06
+- id: parametro-de-rota
+  termo: Parâmetro de rota
+  frase: Um pedaço variável do endereço, como o :id em /itens/:id. A tela lê o valor com useParams, sempre como texto.
+  analogia: O número do apartamento no endereço. A rua é a mesma, e o número diz qual porta.
+  modulo: nucleo.M06
+- id: input-controlado
+  termo: Input controlado
+  frase: Um campo de formulário cujo valor fica no estado do React. O value vem do estado, e o onChange atualiza o estado.
+  analogia: Um quadro em que só você escreve. Quem quer mudar algo te pede, e você atualiza.
+  modulo: nucleo.M06
+- id: localstorage
+  termo: localStorage
+  frase: Um espaço no navegador para guardar textos que continuam lá depois de fechar a aba. Qualquer script da página consegue ler, então não é lugar de segredo.
+  analogia: Um caderno deixado na mesa da sala. Fica lá de um dia para o outro, mas qualquer visita pode abrir.
+  modulo: nucleo.M06

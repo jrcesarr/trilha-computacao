@@ -1,0 +1,46 @@
+id: nucleo.M06.D4
+titulo: Carregando, erro e vazio
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M06.D3]
+linguagem: ts
+inicial: D4-lista/inicial.tsx
+testes: D4-lista/testes.tsx
+enunciado: |
+  Termine o componente `ListaItens`, que busca os itens em `/api/itens` com o `useQuery`. Ele mostra:
+
+  - `Carregando` enquanto a resposta não chega.
+  - `Erro ao carregar` se a API responder com erro.
+  - `Nenhum item` se a lista vier vazia.
+  - Cada item num `<li>`, com o nome.
+
+  Os testes usam uma API de mentira, que às vezes responde com o erro 500. Atenção: o `fetch` não lança erro quando a resposta é um 500. Quem precisa lançar é a `buscarItens`.
+dica:
+  texto: |
+    O `useQuery` devolve `isPending`, `isError` e `data`. Trate um estado de cada vez, com um `if` e um `return` para cada um, nesta ordem. Na `buscarItens`, confira o `r.ok` antes do `r.json()`.
+explicacao_pos: |
+  ```tsx
+  async function buscarItens(): Promise<Item[]> {
+    const r = await fetch('/api/itens')
+    if (!r.ok) throw new Error(`Erro ${r.status}`)
+    return r.json()
+  }
+
+  export function ListaItens() {
+    const { data, isPending, isError } = useQuery({
+      queryKey: ['itens'],
+      queryFn: buscarItens,
+    })
+
+    if (isPending) return <p>Carregando…</p>
+    if (isError) return <p>Erro ao carregar.</p>
+    if (data.length === 0) return <p>Nenhum item.</p>
+    return (
+      <ul>
+        {data.map((i) => <li key={i.id}>{i.nome}</li>)}
+      </ul>
+    )
+  }
+  ```
+
+  Sem o `if (!r.ok)`, um 500 chega ao `useQuery` como sucesso, e a tela tenta mostrar a mensagem de erro do servidor como se fosse a lista.

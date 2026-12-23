@@ -1,0 +1,13 @@
+id: nucleo.M06.D1
+titulo: Quando o efeito roda?
+tipo: associar
+enunciado: Associe cada jeito de escrever o `useEffect` ao momento em que o código dele roda.
+pares:
+  - {esquerda: "useEffect(f)", direita: "Depois de toda renderização"}
+  - {esquerda: "useEffect(f, [])", direita: "Só uma vez, quando o componente aparece"}
+  - {esquerda: "useEffect(f, [id])", direita: "Quando o componente aparece e sempre que o id muda"}
+  - {esquerda: "return () => ... (dentro do efeito)", direita: "Antes de o efeito rodar de novo e quando o componente sai da tela"}
+explicacao_pos: |
+  A lista de dependências diz ao React do que o efeito depende. Sem lista, ele não sabe, então roda sempre. Com `[]`, não depende de nada que muda, então roda uma vez. Com `[id]`, roda de novo quando o `id` muda.
+
+  A função devolvida é a limpeza: desliga o timer, cancela a inscrição, antes de ligar de novo.

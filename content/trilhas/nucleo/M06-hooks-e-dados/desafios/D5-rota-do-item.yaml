@@ -1,0 +1,28 @@
+id: nucleo.M06.D5
+titulo: A rota /itens/:id
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M06.D3]
+linguagem: ts
+inicial: D5-rota/inicial.tsx
+testes: D5-rota/testes.tsx
+enunciado: |
+  Crie a rota `/itens/:id`, que mostra a tela `Detalhe`. O `Detalhe` lê o `id` da rota e mostra o nome do item certo num `<h1>`.
+
+  Se não existir item com aquele id (como em `/itens/99` ou `/itens/abc`), ele mostra `Item não encontrado`.
+dica:
+  texto: |
+    A rota fica dentro de `<Routes>`: `<Route path="/itens/:id" element={<Detalhe />} />`. No `Detalhe`, `useParams()` devolve o `id` como **texto**. Os ids da lista são números: converta com `Number(id)` antes de comparar.
+explicacao_pos: |
+  ```tsx
+  export function Detalhe() {
+    const { id } = useParams()
+    const item = ITENS.find((i) => i.id === Number(id))
+    if (!item) return <p>Item não encontrado</p>
+    return <h1>{item.nome}</h1>
+  }
+
+  <Route path="/itens/:id" element={<Detalhe />} />
+  ```
+
+  O erro mais comum é comparar `i.id === id`: um é o número 2, o outro é o texto `'2'`, e o `===` diz que são diferentes. O TypeScript avisa isso antes de rodar.

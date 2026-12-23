@@ -1,0 +1,31 @@
+id: nucleo.M06.D3
+titulo: O hook useContador
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M06.D2]
+linguagem: ts
+inicial: D3-contador/inicial.tsx
+testes: D3-contador/testes.tsx
+enunciado: |
+  Escreva o hook próprio `useContador(inicial)`. Ele devolve um objeto com:
+
+  - `valor`: o número atual, que começa em `inicial`.
+  - `incrementar()`: soma 1.
+  - `zerar()`: volta para 0.
+
+  Os testes usam o hook dentro de componentes. Cada componente precisa ter o seu próprio contador.
+dica:
+  texto: |
+    Um hook próprio é uma função que chama outros hooks. Guarde o valor com `useState` e devolva funções que chamam o `set`. Veja um hook parecido.
+  arquivo: D3-contador/dica.tsx
+explicacao_pos: |
+  ```tsx
+  export function useContador(inicial: number) {
+    const [valor, setValor] = useState(inicial)
+    const incrementar = () => setValor((v) => v + 1)
+    const zerar = () => setValor(0)
+    return { valor, incrementar, zerar }
+  }
+  ```
+
+  Cada chamada de `useContador` cria um `useState` novo. Por isso dois componentes não dividem o mesmo valor: o hook reaproveita a lógica, não os dados.

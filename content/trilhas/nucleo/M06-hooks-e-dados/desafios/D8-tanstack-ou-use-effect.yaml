@@ -1,0 +1,15 @@
+id: nucleo.M06.D8
+titulo: Por que o TanStack Query?
+tipo: multipla_escolha
+depende_de: [nucleo.M06.D4]
+enunciado: Num app com várias telas que mostram a mesma lista de clientes, por que o TanStack Query ajuda mais do que um `useEffect` com `fetch` em cada tela?
+alternativas:
+  - {id: a, texto: "Porque ele faz as requisições mais rápido que o fetch"}
+  - {id: b, texto: "Porque as telas com a mesma queryKey dividem um cache: a segunda tela abre com os dados, e uma busca só atualiza todas. Carregando, erro e nova tentativa vêm prontos"}
+  - {id: c, texto: "Porque com ele não é preciso tratar o estado de erro"}
+  - {id: d, texto: "Porque o useEffect não funciona com mais de uma tela"}
+corretas: [b]
+explicacao_pos: |
+  Com um `useEffect` por tela, cada uma busca a lista de novo, guarda a sua cópia e repete o código de carregando e erro. Uma tela pode mostrar dados mais velhos que a outra.
+
+  Com o `useQuery({ queryKey: ['clientes'] })`, a lista fica num cache só. Depois de criar um cliente, um `invalidateQueries` atualiza todas as telas. O erro ainda precisa aparecer na tela, mas o `isError` já vem pronto.

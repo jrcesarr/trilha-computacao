@@ -27,6 +27,7 @@ declare module 'react' {
   export function useEffect(efeito: () => void | (() => void), dependencias?: readonly unknown[]): void
   export function useMemo<T>(calcular: () => T, dependencias: readonly unknown[]): T
   export function useRef<T>(inicial: T): { current: T }
+  export function useCallback<T extends (...args: never[]) => unknown>(fn: T, dependencias: readonly unknown[]): T
   export const Fragment: (props: { children?: ReactNode }) => ReactElement
 }
 
@@ -35,6 +36,73 @@ declare module 'react/jsx-runtime' {
   export function jsxs(tipo: unknown, props: unknown, chave?: unknown): import('react').ReactElement
   export const Fragment: unknown
 }
+
+declare module '@tanstack/react-query' {
+  import type { ReactElement, ReactNode } from 'react'
+  export type QueryKey = readonly unknown[]
+  // Uma união, como na biblioteca: depois de tratar isPending e isError, o TypeScript sabe que data chegou.
+  interface QueryBase {
+    isLoading: boolean
+    refetch(): void
+  }
+  export type UseQueryResult<T> = QueryBase &
+    (
+      | { status: 'pending'; isPending: true; isError: false; isSuccess: false; data: undefined; error: null }
+      | { status: 'error'; isPending: false; isError: true; isSuccess: false; data: undefined; error: Error }
+      | { status: 'success'; isPending: false; isError: false; isSuccess: true; data: T; error: null }
+    )
+  export function useQuery<T>(opcoes: {
+    queryKey: QueryKey
+    queryFn: () => Promise<T>
+    enabled?: boolean
+    staleTime?: number
+  }): UseQueryResult<T>
+  export interface UseMutationResult<T, V> {
+    mutate(variaveis: V): void
+    mutateAsync(variaveis: V): Promise<T>
+    data: T | undefined
+    error: Error | null
+    isPending: boolean
+    isError: boolean
+    isSuccess: boolean
+  }
+  export function useMutation<T, V = void>(opcoes: {
+    mutationFn: (variaveis: V) => Promise<T>
+    onSuccess?: (dados: T, variaveis: V) => void
+  }): UseMutationResult<T, V>
+  export class QueryClient {
+    constructor(opcoes?: unknown)
+    invalidateQueries(filtro: { queryKey: QueryKey }): Promise<void>
+  }
+  export function QueryClientProvider(props: { client: QueryClient; children?: ReactNode }): ReactElement
+  export function useQueryClient(): QueryClient
+}
+
+declare module 'react-router' {
+  import type { ReactElement, ReactNode } from 'react'
+  export function BrowserRouter(props: { children?: ReactNode }): ReactElement
+  export function MemoryRouter(props: { children?: ReactNode; initialEntries?: string[] }): ReactElement
+  export function Routes(props: { children?: ReactNode }): ReactElement
+  export function Route(props: { path?: string; index?: boolean; element?: ReactNode; children?: ReactNode }): ReactElement
+  export function Link(props: { to: string; children?: ReactNode; className?: string }): ReactElement
+  export function Outlet(): ReactElement
+  export function useParams<K extends string = string>(): Readonly<Partial<Record<K, string>>>
+  export function useNavigate(): (caminho: string) => void
+}
+
+interface Response {
+  readonly ok: boolean
+  readonly status: number
+  json(): Promise<any>
+}
+declare function fetch(
+  url: string,
+  opcoes?: { method?: string; headers?: Record<string, string>; body?: string },
+): Promise<Response>
+declare function setTimeout(fn: () => void, ms?: number): number
+declare function clearTimeout(id: number): void
+declare function setInterval(fn: () => void, ms?: number): number
+declare function clearInterval(id: number): void
 
 declare const console: {
   log(...valores: unknown[]): void
