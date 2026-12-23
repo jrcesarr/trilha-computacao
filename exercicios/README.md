@@ -13,6 +13,7 @@ Alguns desafios da trilha são feitos num repositório de verdade no GitHub. O c
 | `trilha-banco-m12/` | M12 D5 e D6, migration e injeção de SQL | Repositório público `trilha-banco-m12`, com `.github/`, marcado como template. O CI sobe um Postgres próprio, sem segredo nenhum. |
 | `trilha-docker-m13/` | M13 D5, Dockerfile e Compose | Repositório público `trilha-docker-m13`, com `.github/`, marcado como template. O CI usa o Docker que já vem no GitHub Actions. |
 | `trilha-ci-m15/` | M15 D4 e D5, CI e regras da main | Repositório público `trilha-ci-m15`, marcado como template, sem `front/node_modules/` e sem `.venv/`. Ele não tem `.github/`: o workflow é o que o bixo escreve. Os nomes `back` e `front` dos jobs são o `job_do_ci` do D4. |
+| `trilha-integracoes-m16/` | M16 D4 e D5, webhook e API externa | Repositório público `trilha-integracoes-m16`, com `.github/`, marcado como template. Os testes não chamam nenhum serviço de verdade: o webhook é assinado pelo teste e a API de frete é simulada. |
 
 O nome da organização aparece em `repositorio_modelo` nos desafios de repositório (`grep -rn repositorio_modelo content/`). Se a organização mudar, mude lá também.
 

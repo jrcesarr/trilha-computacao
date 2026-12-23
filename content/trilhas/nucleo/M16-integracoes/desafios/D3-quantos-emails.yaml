@@ -1,0 +1,15 @@
+id: nucleo.M16.D3
+titulo: Quantos e-mails saem?
+tipo: associar
+depende_de: [nucleo.M16.D2]
+direita_repete: true
+enunciado: O mesmo webhook de pagamento aprovado chegou 3 vezes. Em cada versão do código, quantos e-mails de confirmação saem?
+pares:
+  - {esquerda: "Sem nenhum controle de evento repetido", direita: "3 e-mails"}
+  - {esquerda: "Com a tabela de eventos processados e o id UNIQUE", direita: "1 e-mail"}
+  - {esquerda: "Com um SELECT antes, e as 3 entregas chegando uma depois da outra", direita: "1 e-mail"}
+  - {esquerda: "Com um SELECT antes, e 2 das entregas chegando ao mesmo tempo", direita: "1 ou 2 e-mails, depende da sorte"}
+explicacao_pos: |
+  O `SELECT` antes funciona enquanto as entregas chegam uma de cada vez. Quando duas chegam juntas, as duas podem fazer o `SELECT` antes de qualquer uma gravar, e as duas processam.
+
+  Com o `UNIQUE`, quem garante é o banco: das duas, só uma consegue gravar o evento, e a outra recebe o `IntegrityError`. Não há sorte envolvida.

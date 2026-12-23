@@ -1,0 +1,15 @@
+id: nucleo.M16.D8
+titulo: Avisos por WhatsApp?
+tipo: multipla_escolha
+depende_de: [nucleo.M16.D7]
+enunciado: O cliente quer avisar os usuários por WhatsApp a cada atualização do pedido. Que perguntas você faz antes de topar?
+alternativas:
+  - {id: a, texto: "Só qual biblioteca do WhatsApp usar, porque o resto é detalhe de implementação"}
+  - {id: b, texto: "Quantas mensagens por mês isso dá, quem paga cada conversa, se os usuários concordaram em receber, quais dados vão para a Meta, e se um e-mail ou um aviso no site resolveria"}
+  - {id: c, texto: "Nenhuma: o WhatsApp é grátis para empresas, então é só fazer"}
+  - {id: d, texto: "Se dá para usar o WhatsApp pessoal do dono, conectado num computador, para não precisar de conta oficial"}
+corretas: [b]
+explicacao_pos: |
+  A API oficial cobra por conversa, e "a cada atualização" pode virar milhares de mensagens por mês. Esse custo precisa estar combinado antes, e o cliente precisa saber quem paga.
+
+  Pela LGPD, o telefone é um dado pessoal: o usuário precisa ter concordado em receber, e saber que o número vai para a Meta. E muitas vezes um e-mail ou um aviso no próprio site resolve, de graça. Usar o WhatsApp pessoal com ferramentas não oficiais viola os termos do WhatsApp, e o número pode ser bloqueado.

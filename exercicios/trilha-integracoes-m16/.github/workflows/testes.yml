@@ -1,0 +1,28 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um job por desafio: no site, cada desafio confere só o seu.
+jobs:
+  d4:
+    name: D4 webhook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run pytest tests/test_webhook.py
+
+  d5:
+    name: D5 API externa
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run pytest tests/test_frete.py

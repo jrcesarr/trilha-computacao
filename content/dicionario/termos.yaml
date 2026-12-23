@@ -1142,3 +1142,76 @@
   - termo: .env
     diferenca: O .env guarda os segredos na sua máquina ou no servidor. O secret guarda no GitHub, para o CI.
   modulo: nucleo.M15
+- id: integracao
+  termo: Integração
+  frase: Ligar o seu sistema a um serviço de outra empresa, como um pagamento ou um envio de e-mail, pela API dele.
+  analogia: Contratar um motoboy para as entregas, em vez de comprar uma moto para o restaurante.
+  modulo: nucleo.M16
+- id: api-de-terceiros
+  termo: API de terceiros
+  frase: A API de um serviço que você não controla. Ela pode demorar, cair, mudar o formato ou limitar os pedidos.
+  analogia: 'Um fornecedor: você depende dele, mas não manda na cozinha dele.'
+  modulo: nucleo.M16
+- id: chave-de-api
+  termo: Chave de API
+  frase: O código que identifica a sua conta num serviço. Tudo feito com ela é cobrado de você, então fica só no back.
+  analogia: O cartão da empresa. Quem estiver com ele compra na sua conta.
+  modulo: nucleo.M16
+- id: timeout
+  termo: Timeout
+  frase: O tempo máximo que o seu código espera uma resposta. Passou, ele desiste e trata o erro, em vez de esperar para sempre.
+  analogia: Desligar o telefone depois de dez toques, em vez de ficar ouvindo chamar a tarde toda.
+  modulo: nucleo.M16
+- id: rate-limit
+  termo: Rate limit
+  frase: O limite de pedidos que uma API aceita por minuto. Passou dele, ela responde 429, muitas vezes com o Retry-After dizendo quanto esperar.
+  analogia: 'A senha do banco: chegou muita gente, você espera a sua vez.'
+  modulo: nucleo.M16
+- id: nova-tentativa
+  termo: Nova tentativa
+  frase: Repetir um pedido que falhou por um motivo passageiro, como um 429 ou um 503, sempre com um limite de vezes.
+  analogia: Ligar de novo quando deu ocupado, mas desistir depois da terceira.
+  modulo: nucleo.M16
+- id: webhook
+  termo: Webhook
+  frase: 'Uma chamada que um serviço faz para a sua API quando algo acontece, como um pagamento aprovado. Você não pergunta: ele avisa.'
+  analogia: O restaurante que liga quando o pedido fica pronto, em vez de você ligar a cada cinco minutos.
+  modulo: nucleo.M16
+- id: tunel
+  termo: Túnel
+  frase: Um endereço público temporário que repassa os pedidos para a sua máquina. Serve para testar um webhook com a API rodando no seu localhost.
+  analogia: Um número de telefone emprestado que toca na sua casa.
+  modulo: nucleo.M16
+- id: hmac
+  termo: HMAC
+  frase: Uma assinatura calculada de uma mensagem com um segredo. Quem tem o segredo confere se a mensagem veio de quem diz e se ninguém mudou nada.
+  analogia: Um lacre com um carimbo que só você e o remetente têm.
+  confunde_com:
+  - termo: Criptografia
+    diferenca: O HMAC não esconde a mensagem, só prova de onde ela veio e que não mudou.
+  modulo: nucleo.M16
+- id: idempotencia
+  termo: Idempotência
+  frase: Fazer a mesma operação várias vezes dá o mesmo resultado que fazer uma vez só. Num webhook, o evento repetido não é processado de novo.
+  analogia: 'O botão do elevador: apertar cinco vezes não chama cinco elevadores.'
+  modulo: nucleo.M16
+- id: sandbox
+  termo: Sandbox
+  frase: O ambiente de teste de um serviço, com credenciais e dados de mentira. Num pagamento, nada é cobrado de verdade.
+  analogia: O simulador de voo, onde dá para errar sem derrubar o avião.
+  modulo: nucleo.M16
+- id: fila
+  termo: Fila
+  frase: Uma lista de tarefas para fazer depois, fora da requisição. Um processo separado, o worker, pega cada uma e executa, tentando de novo se falhar.
+  analogia: 'As comandas penduradas na cozinha: o garçom anota e volta para o salão, e o cozinheiro faz na ordem.'
+  modulo: nucleo.M16
+- id: gateway-de-pagamento
+  termo: Gateway de pagamento
+  frase: O serviço que conversa com os bancos e as bandeiras de cartão por você, como o Mercado Pago. Cobra uma taxa por venda.
+  analogia: A maquininha de cartão, só que para o site.
+  modulo: nucleo.M16
+- id: email-transacional
+  termo: E-mail transacional
+  frase: O e-mail que o sistema manda por causa de algo que a pessoa fez, como a confirmação de um pedido ou a troca de senha.
+  analogia: O recibo que a loja entrega no caixa, e não o panfleto de promoção.
+  modulo: nucleo.M16
