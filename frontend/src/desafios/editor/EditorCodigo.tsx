@@ -1,7 +1,7 @@
 import { CircleCheck, CircleX, Play, RotateCcw } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { carregarAtivos } from './python/rodarPython'
-import { rodarTestes, type Execucao, type LinguagemEditor } from './rodarTestes'
+import { rodarTestes, usaPyodide, type Execucao, type LinguagemEditor } from './rodarTestes'
 
 const ESPACOS_DO_TAB = '  '
 
@@ -23,6 +23,7 @@ function inserirTab(ev: KeyboardEvent<HTMLTextAreaElement>, aoMudar: (codigo: st
  *   página do desafio, se houver (em ts, o que os testes renderizaram), e o que o código escreveu
  *   no console. Em ts, o compilador confere os tipos antes.
  * - `python`: também só no botão, e sem página. O que o código imprime aparece como console.
+ * - `sql`: como o python, e o console mostra a tabela que cada consulta devolveu.
  */
 export function EditorCodigo({
   linguagem,
@@ -48,12 +49,12 @@ export function EditorCodigo({
   const [rodando, setRodando] = useState(false)
   const [tabLiberado, setTabLiberado] = useState(false)
   const mostraPagina = linguagem === 'html' || linguagem === 'ts' || (linguagem === 'js' && pagina !== null)
-  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram', python: '' }[linguagem]
-  const rotuloRodando = { html: 'Rodando…', js: 'Rodando…', ts: 'Compilando e rodando…', python: 'Rodando o Python…' }[linguagem]
+  const rotuloPagina = { html: 'Pré-visualização', js: 'A página, depois de rodar', ts: 'O que os testes mostraram', python: '', sql: '' }[linguagem]
+  const rotuloRodando = { html: 'Rodando…', js: 'Rodando…', ts: 'Compilando e rodando…', python: 'Rodando o Python…', sql: 'Rodando as consultas…' }[linguagem]
 
   // Em Python, já começa a baixar o Pyodide enquanto o bixo lê o enunciado.
   useEffect(() => {
-    if (linguagem === 'python') carregarAtivos().catch(() => {})
+    if (usaPyodide(linguagem)) carregarAtivos().catch(() => {})
   }, [linguagem])
 
   // Pré-visualização do html sem os testes, com um respiro para não recarregar a cada tecla.
@@ -148,10 +149,10 @@ export function EditorCodigo({
           </ul>
           {execucao.console.length > 0 && (
             <figure>
-              <figcaption className="mb-1 text-sm text-suave">{linguagem === 'python' ? 'O que o código imprimiu' : 'Console'}</figcaption>
+              <figcaption className="mb-1 text-sm text-suave">{{ html: 'Console', js: 'Console', ts: 'Console', python: 'O que o código imprimiu', sql: 'O que cada consulta devolveu' }[linguagem]}</figcaption>
               <pre
                 aria-label="Saída do console"
-                className="max-h-48 overflow-auto rounded-xl bg-lateral p-3 font-mono text-[13px] leading-relaxed"
+                className={`${linguagem === 'sql' ? 'max-h-96' : 'max-h-48'} overflow-auto rounded-xl bg-lateral p-3 font-mono text-[13px] leading-relaxed`}
               >
                 {execucao.console.join('\n')}
               </pre>

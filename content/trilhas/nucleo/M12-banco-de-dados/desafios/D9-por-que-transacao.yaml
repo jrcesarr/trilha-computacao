@@ -1,0 +1,15 @@
+id: nucleo.M12.D9
+titulo: Por que uma transação?
+tipo: multipla_escolha
+depende_de: [nucleo.M12.D4]
+enunciado: Num sistema de pedidos, você precisa baixar o estoque do produto e criar o pedido. O que pode dar errado se os dois comandos não estiverem numa transação?
+alternativas:
+  - {id: a, texto: "Os comandos ficam mais lentos, porque o banco precisa conferir as chaves estrangeiras de novo"}
+  - {id: b, texto: "Se algo falhar entre os dois, como o servidor cair, o estoque baixa e o pedido não existe (ou o contrário), e os dados ficam inconsistentes"}
+  - {id: c, texto: "O pedido é criado sem o id do cliente"}
+  - {id: d, texto: "Nada: cada comando já é salvo com segurança, um de cada vez"}
+corretas: [b]
+explicacao_pos: |
+  Cada comando sozinho é seguro, e o problema é o meio do caminho. Sem transação, o banco grava o primeiro, e se o segundo falhar, fica um estoque que baixou para um pedido que não existe. Com a transação, ou os dois acontecem, ou nenhum.
+
+  No SQLAlchemy, a sessão já é uma transação: tudo até o `db.commit()` é gravado junto, e se der erro antes, nada é gravado.

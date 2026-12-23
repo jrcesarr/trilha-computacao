@@ -1,0 +1,46 @@
+id: nucleo.M12.D3
+titulo: Cinco consultas na loja
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M12.D1]
+linguagem: sql
+inicial: D3-consultas/inicial.sql
+testes: D3-consultas/testes.py
+enunciado: |
+  Uma loja tem quatro tabelas:
+
+  ```
+  clientes      (id, nome, cidade)
+  produtos      (id, nome, categoria, preco)
+  pedidos       (id, cliente_id, criado_em)
+  itens_pedido  (pedido_id, produto_id, quantidade)
+  ```
+
+  Escreva uma consulta embaixo de cada comentário, na ordem das colunas pedida. Ao rodar, você vê a tabela que cada consulta devolveu.
+
+  As consultas rodam aqui no navegador, num SQLite. Para o que este desafio pede, o SQL é o mesmo do Postgres.
+dica:
+  texto: |
+    Faça uma de cada vez e rode: a tabela de cada consulta aparece embaixo do editor.
+
+    A 4 e a 5 usam `JOIN` e `GROUP BY` juntos, como no exemplo da seção SQL. Na 5, o valor de cada linha é `preco * quantidade`, e o `sum(...)` soma por pedido.
+  arquivo: D3-consultas/dica.sql
+explicacao_pos: |
+  ```sql
+  -- 4
+  SELECT clientes.nome, count(*) AS pedidos
+  FROM pedidos
+  JOIN clientes ON clientes.id = pedidos.cliente_id
+  GROUP BY clientes.nome
+  ORDER BY pedidos DESC, clientes.nome;
+
+  -- 5
+  SELECT pedido_id,
+         sum(produtos.preco * quantidade) AS total
+  FROM itens_pedido
+  JOIN produtos ON produtos.id = itens_pedido.produto_id
+  GROUP BY pedido_id
+  ORDER BY pedido_id;
+  ```
+
+  A Duda não aparece na 4, porque o `JOIN` só junta quem tem par. Para listar também quem nunca pediu, com 0, existe o `LEFT JOIN`.

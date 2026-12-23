@@ -59,4 +59,12 @@ describe('montarDocumento', () => {
     expect(doc.match(/<\/script>/g)).toHaveLength(1)
     expect(doc).toContain('new Worker(')
   })
+
+  it('em sql, usa o mesmo Pyodide com o harness das consultas', () => {
+    const doc = montarDocumento('-- 1.\nSELECT 1;', 'banco("")', 'n-sql', 'sql')
+    expect(doc).toContain('trilha-pede-pyodide')
+    expect(doc).toContain('sqlite3')
+    expect(doc).not.toContain('import desafio')
+    expect(montarDocumento('print(1)', '', 'n', 'python')).toContain('import desafio')
+  })
 })

@@ -1,0 +1,24 @@
+id: nucleo.M12.D6
+titulo: Corrija a injeção de SQL
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M12.D3]
+repositorio_modelo: itajr-comp/trilha-banco-m12
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D6 injeção de SQL
+enunciado: |
+  No mesmo repositório do D5, a rota `GET /itens/busca?nome=...`, em `app/routers/itens.py`, monta o SQL juntando o texto que o usuário mandou.
+
+  1. Com a API rodando, busque pelo `/docs` o nome `x' OR '1'='1` e veja o que volta.
+  2. Crie a branch `fix/injecao-na-busca`.
+  3. Corrija a rota para o nome ir como parâmetro, e não dentro do texto do SQL. A busca continua pelo nome exato.
+  4. Rode `uv run pytest tests/test_d6_injecao.py`, faça o commit e abra o PR.
+
+  Quando o job **D6 injeção de SQL** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Dá para manter o `text(...)`: troque o `'{nome}'` por `:nome` e passe o valor no `db.execute`, como no Cuidado de segurança do módulo. Lembre de tirar o `f` da frente da string.
+
+    Ou reescreva com o ORM, como a rota de listar, com um `.where(Item.nome == nome)`.
+explicacao_pos: |
+  Com o parâmetro, o banco recebe o SQL e o valor separados. O `x' OR '1'='1` vira só um nome estranho, que não acha nada. E as aspas de "Caneta d'água" param de quebrar a busca: esse bug comum é o mesmo buraco, visto do lado de quem não está atacando.

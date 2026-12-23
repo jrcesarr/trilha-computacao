@@ -1,0 +1,31 @@
+id: nucleo.M12.D7
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M12.D3]
+enunciado: Marque a linha com problema nesta rota de busca e escolha o que um atacante consegue fazer.
+linguagem: python
+codigo: |
+  @router.get("/usuarios/busca")
+  def buscar_usuarios(
+      nome: str,
+      db: Annotated[Session, Depends(sessao)],
+  ):
+      sql = f"SELECT * FROM usuarios WHERE nome = '{nome}'"
+      linhas = db.execute(text(sql))
+      return [l._asdict() for l in linhas]
+linhas_corretas: [6]
+motivo:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "Buscar por x' OR '1'='1 e receber todos os usuários"}
+    - {id: b, texto: "Mandar um nome com '; e um comando a mais, como apagar ou mudar dados, se o banco aceitar vários comandos"}
+    - {id: c, texto: "Descobrir a senha do Supabase pelo nome da rota"}
+    - {id: d, texto: "Nada, porque o FastAPI já valida que o nome é um str"}
+  corretas: [a, b]
+explicacao_pos: |
+  O type hint `str` só garante que é texto, e o ataque é texto. O problema é a f-string: o texto do usuário vira parte do comando SQL. O certo:
+
+  ```python
+  sql = "SELECT * FROM usuarios WHERE nome = :nome"
+  linhas = db.execute(text(sql), {"nome": nome})
+  ```
