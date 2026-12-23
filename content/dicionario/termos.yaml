@@ -1068,3 +1068,77 @@
   frase: O agendador do Linux. Cada linha diz quando rodar um comando, como 0 6 * * * para todo dia às 6h.
   analogia: O despertador do servidor, que toca sempre na mesma hora e faz a tarefa sozinho.
   modulo: nucleo.M14
+- id: integracao-continua
+  termo: CI (integração contínua)
+  frase: Rodar o lint e os testes sozinho, num computador do GitHub, em todo PR. Se algo quebra, o PR fica vermelho antes do merge.
+  analogia: O controle de qualidade da fábrica, que confere cada peça antes de ela entrar na linha de montagem.
+  modulo: nucleo.M15
+- id: entrega-continua
+  termo: CD (entrega contínua)
+  frase: Fazer o deploy sozinho depois do merge na main, sem ninguém rodar comandos no servidor.
+  analogia: A esteira que leva a peça aprovada direto para o caminhão de entrega.
+  confunde_com:
+  - termo: CI
+    diferenca: O CI confere o código antes do merge. O CD coloca no ar depois dele.
+  modulo: nucleo.M15
+- id: workflow
+  termo: Workflow
+  frase: Um arquivo YAML em .github/workflows/ que diz ao GitHub Actions quando rodar e o que rodar.
+  analogia: 'A receita afixada na cozinha: em que ocasião fazer, e o passo a passo.'
+  modulo: nucleo.M15
+- id: job
+  termo: Job
+  frase: Uma tarefa de um workflow, que roda numa máquina nova. Os jobs de um workflow rodam ao mesmo tempo, a não ser que um espere o outro com needs.
+  analogia: Cada cozinheiro com a sua bancada, preparando um prato ao mesmo tempo que os outros.
+  modulo: nucleo.M15
+- id: step
+  termo: Step
+  frase: 'Um passo de um job: uma action pronta (uses) ou um comando (run). Se um step falha, o job para ali.'
+  analogia: Cada linha do modo de preparo de uma receita.
+  modulo: nucleo.M15
+- id: runner
+  termo: Runner
+  frase: A máquina que roda um job. A do GitHub começa vazia a cada vez, sem o seu código e sem as suas ferramentas.
+  analogia: 'Uma cozinha alugada por hora: você chega, traz os ingredientes, cozinha, e ela é limpa quando você sai.'
+  modulo: nucleo.M15
+- id: action
+  termo: Action
+  frase: Um step pronto, feito por alguém, que você usa com uses, como actions/checkout. Roda código no seu repositório.
+  analogia: Um eletrodoméstico pronto na cozinha. Prático, mas você confia em quem fabricou.
+  modulo: nucleo.M15
+- id: check
+  termo: Check
+  frase: O resultado de um job do CI num commit, que aparece no PR como uma bolinha verde, vermelha ou amarela.
+  analogia: O selo de aprovado ou reprovado na peça que saiu do controle de qualidade.
+  modulo: nucleo.M15
+- id: lint
+  termo: Lint
+  frase: Uma revisão automática que lê o código sem rodar e aponta erros simples e problemas de estilo.
+  analogia: O corretor ortográfico do código.
+  confunde_com:
+  - termo: Teste
+    diferenca: O teste roda o código e confere o resultado. O lint só lê.
+  modulo: nucleo.M15
+- id: ruff
+  termo: ruff
+  frase: O lint e o formatador do Python. ruff check procura erros, e ruff format arruma a formatação.
+  analogia: Um revisor de texto que também arruma a margem e o espaçamento.
+  modulo: nucleo.M15
+- id: eslint
+  termo: ESLint
+  frase: O lint do JavaScript e do TypeScript. Com o plugin do React, pega erros como dependência faltando no useEffect.
+  analogia: O mesmo corretor, agora para o front.
+  modulo: nucleo.M15
+- id: protecao-de-branch
+  termo: Proteção de branch
+  frase: 'Regras do GitHub para uma branch, como a main: exigir PR com aprovação, exigir o CI verde e bloquear o force push. Hoje se configura com um ruleset.'
+  analogia: A porta do cofre, que só abre com duas chaves e com o alarme desligado.
+  modulo: nucleo.M15
+- id: secret
+  termo: Secret
+  frase: Um valor guardado no GitHub, como uma chave de API, que o workflow usa sem ele aparecer no código. Depois de salvo, ninguém lê.
+  analogia: Um envelope lacrado que só o CI abre, na hora de usar.
+  confunde_com:
+  - termo: .env
+    diferenca: O .env guarda os segredos na sua máquina ou no servidor. O secret guarda no GitHub, para o CI.
+  modulo: nucleo.M15

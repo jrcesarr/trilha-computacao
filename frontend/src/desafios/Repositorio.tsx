@@ -11,7 +11,7 @@ export function Repositorio({
 }: {
   modelo: string
   verificacoes: Verificacao[]
-  jobDoCi?: string | null
+  jobDoCi?: string | string[] | null
   url: string
   aoMudar: (url: string) => void
 }) {
@@ -31,9 +31,20 @@ export function Repositorio({
           {(['autor', 'repositorio', ...verificacoes] as const).map((v) => (
             <li key={v} className="flex items-center gap-2">
               <i aria-hidden className="size-1.5 rounded-full bg-suave" />{' '}
-              {v === 'ci_verde' && jobDoCi ? (
+              {v === 'ci_verde' && typeof jobDoCi === 'string' ? (
                 <span>
                   O job <code>{jobDoCi}</code> do CI passou
+                </span>
+              ) : v === 'ci_verde' && Array.isArray(jobDoCi) && jobDoCi.length ? (
+                <span>
+                  O CI tem os jobs{' '}
+                  {jobDoCi.map((j, i) => (
+                    <span key={j}>
+                      {i > 0 && (i === jobDoCi.length - 1 ? ' e ' : ', ')}
+                      <code>{j}</code>
+                    </span>
+                  ))}
+                  , e todos passaram
                 </span>
               ) : (
                 ROTULOS_PARTES[v]

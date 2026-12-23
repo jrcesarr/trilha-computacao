@@ -1,0 +1,14 @@
+id: nucleo.M15.D2
+titulo: Quando o workflow roda?
+tipo: associar
+depende_de: [nucleo.M15.D1]
+enunciado: Associe cada trecho do `on` ao momento em que o workflow roda.
+pares:
+  - {esquerda: "on: pull_request", direita: "Quando um PR é aberto, e a cada push nele"}
+  - {esquerda: "on: push, com branches: [main]", direita: "Quando um commit chega na main, como no merge de um PR"}
+  - {esquerda: "on: workflow_dispatch", direita: "Só quando alguém clica em Run workflow"}
+  - {esquerda: "on: schedule, com cron: '0 9 * * 1'", direita: "Toda segunda-feira, às 9h em UTC"}
+explicacao_pos: |
+  O CI de lint e testes costuma usar os dois primeiros juntos: no PR, para conferir antes do merge, e na `main`, para conferir o resultado depois dele. O deploy automático usa só o `push` na `main`.
+
+  O `schedule` usa o formato do cron do M14, sempre em UTC: 9h em UTC são 6h em Brasília.

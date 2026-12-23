@@ -1,0 +1,13 @@
+id: nucleo.M15.D1
+titulo: O que cada chave faz
+tipo: associar
+enunciado: Associe cada chave do YAML de um workflow ao que ela faz.
+pares:
+  - {esquerda: "on", direita: "Diz quando o workflow roda, como em todo PR"}
+  - {esquerda: "jobs", direita: "Lista as tarefas, e cada uma roda numa máquina nova"}
+  - {esquerda: "runs-on", direita: "Escolhe a máquina do job, como ubuntu-latest"}
+  - {esquerda: "steps", direita: "Lista os passos do job, que rodam em ordem"}
+  - {esquerda: "uses", direita: "Usa uma action pronta, como a que baixa o código"}
+  - {esquerda: "run", direita: "Roda um comando no terminal da máquina"}
+explicacao_pos: |
+  Lendo de cima para baixo: o `on` diz quando, os `jobs` dizem o quê, e dentro de cada job, o `runs-on` diz onde e os `steps` dizem como. Cada step é um `uses` (uma action pronta) ou um `run` (um comando seu).

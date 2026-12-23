@@ -1,0 +1,24 @@
+id: nucleo.M15.D5
+titulo: Proteja a main
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M15.D4]
+repositorio_modelo: itajr-comp/trilha-ci-m15
+verificacoes: [main_exige_review, main_exige_ci, main_sem_force_push]
+enunciado: |
+  No repositório do desafio anterior, crie um ruleset para a `main`, como na seção Proteção da main:
+
+  - PR obrigatório, com pelo menos uma aprovação;
+  - os checks `back` e `front` obrigatórios;
+  - force push bloqueado.
+
+  Depois, cole aqui o link do PR do desafio anterior. O site lê as regras da `main` do repositório desse PR.
+dica:
+  texto: |
+    Se o site disser que a main não exige o CI, confira se os checks `back` e `front` estão na lista do **Require status checks to pass**. Eles só aparecem para escolher depois de rodarem uma vez, no PR do desafio anterior.
+
+    Confira também se o ruleset está com o **Enforcement status** em **Active** e se o alvo inclui a branch padrão. Um ruleset desativado, ou em modo **Evaluate**, não vale.
+explicacao_pos: |
+  Agora o botão de merge só libera com o CI verde e uma aprovação, e ninguém reescreve o histórico da `main` com force push. É assim nos repositórios da Comp.
+
+  Para fazer o merge do seu PR, adicione o seu monitor como colaborador e peça o review dele: a sua própria aprovação não conta.

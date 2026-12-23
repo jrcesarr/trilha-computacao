@@ -1,0 +1,19 @@
+id: nucleo.M15.D3
+titulo: Os steps do back
+tipo: ordenar
+depende_de: [nucleo.M15.D1]
+enunciado: Ordene os steps do job do back. O lint vem antes dos testes, porque é mais rápido.
+blocos:
+  - {id: a, texto: "uses: actions/checkout@v7"}
+  - {id: b, texto: "uses: astral-sh/setup-uv@v7"}
+  - {id: c, texto: "run: uv sync --locked"}
+  - {id: d, texto: "run: uv run ruff check ."}
+  - {id: e, texto: "run: uv run ruff format --check ."}
+  - {id: f, texto: "run: uv run pytest"}
+ordens_validas:
+  - [a, b, c, d, e, f]
+  - [a, b, c, e, d, f]
+explicacao_pos: |
+  O runner começa vazio. Primeiro vem o código (`checkout`), depois a ferramenta (`setup-uv`), depois as dependências (`uv sync`). Só então dá para rodar alguma coisa.
+
+  As duas conferências do ruff podem vir em qualquer ordem. Os testes ficam por último: se o lint já quebrou, o job para ali, e você não espera os testes para descobrir.

@@ -237,7 +237,15 @@ class EditorCodigo(DesafioBase):
 
 
 Verificacao = Literal[
-    "pr_aberto", "nao_da_main", "descricao_preenchida", "ci_verde", "protecao_main", "aprovado_por_monitor"
+    "pr_aberto",
+    "nao_da_main",
+    "descricao_preenchida",
+    "ci_verde",
+    "protecao_main",
+    "main_exige_review",
+    "main_exige_ci",
+    "main_sem_force_push",
+    "aprovado_por_monitor",
 ]
 
 
@@ -245,9 +253,12 @@ class Repositorio(DesafioBase):
     tipo: Literal["repositorio"]
     repositorio_modelo: str
     verificacoes: list[Verificacao]
-    job_do_ci: str | None = Field(
+    job_do_ci: str | list[str] | None = Field(
         default=None,
-        description="Com ci_verde: o nome do job do CI que precisa passar (um por desafio). Sem isto, todos.",
+        description=(
+            "Com ci_verde: o nome do job do CI que precisa passar (um por desafio), ou uma lista de jobs"
+            " que precisam existir e passar. Sem isto, todos os que rodaram."
+        ),
     )
 
     @model_validator(mode="after")

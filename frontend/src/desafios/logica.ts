@@ -86,5 +86,8 @@ export const ROTULOS_PARTES: Record<'autor' | 'repositorio' | Verificacao, strin
   descricao_preenchida: 'A descrição está preenchida',
   ci_verde: 'O CI passou',
   protecao_main: 'A main do repositório está protegida',
+  main_exige_review: 'A main só aceita PR, com pelo menos uma aprovação',
+  main_exige_ci: 'A main exige o CI verde para o merge',
+  main_sem_force_push: 'A main bloqueia o force push',
   aprovado_por_monitor: 'Um monitor aprovou o PR',
 }

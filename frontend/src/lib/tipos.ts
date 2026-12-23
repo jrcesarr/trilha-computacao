@@ -64,8 +64,8 @@ export type Desafio =
       tipo: 'repositorio'
       repositorio_modelo: string
       verificacoes: Verificacao[]
-      /** Com ci_verde: o job do CI deste desafio, quando o repositório tem vários. */
-      job_do_ci?: string | null
+      /** Com ci_verde: o job do CI deste desafio, ou os jobs que precisam existir e passar. */
+      job_do_ci?: string | string[] | null
     })
   | (DesafioComum & {
       tipo: 'editor_codigo'
@@ -99,6 +99,9 @@ export type Verificacao =
   | 'descricao_preenchida'
   | 'ci_verde'
   | 'protecao_main'
+  | 'main_exige_review'
+  | 'main_exige_ci'
+  | 'main_sem_force_push'
   | 'aprovado_por_monitor'
 
 export interface DesafioNoMapa {
