@@ -12,17 +12,22 @@ formato de resposta, validado antes de corrigir:
 | encontre_problema   | {"linhas": [3], "motivo": ["a"]} (motivo, se houver) |
 | numerica            | {"valor": 0.42}                                      |
 | editor_codigo       | {"codigo": "...", "resultados": [{"nome": "...", "passou": true}]} |
+| simulador_terminal  | {"comandos": ["ssh ubuntu@1.2.3.4", "sudo apt update"]} |
 
 O `editor_codigo` roda os testes no navegador (seção 6 da especificação). O servidor confere
 que vieram resultados para todos os testes do arquivo, com os mesmos nomes, e que todos passaram.
 Um bixo curioso consegue forjar isso; para uma trilha interna, o risco é aceito (DECISÃO 2).
+
+O `simulador_terminal` também roda no navegador, mas aqui o servidor confere de novo: um
+comando por passo, na ordem, e cada um precisa casar com uma das regex `aceita` do passo.
 """
 
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Annotated, Any
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -70,6 +75,10 @@ class _Valor(_Resposta):
 class _ResultadoTeste(_Resposta):
     nome: str = Field(max_length=300)
     passou: bool
+
+
+class _Comandos(_Resposta):
+    comandos: list[Annotated[str, Field(max_length=500)]] = Field(max_length=100)
 
 
 class _CodigoTestado(_Resposta):
@@ -127,6 +136,17 @@ def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
             if not math.isfinite(r.valor):
                 raise RespostaInvalida("o valor precisa ser um número finito")
             return Resultado(abs(r.valor - gabarito["valor"]) <= gabarito.get("tolerancia", 0) + 1e-9)
+        case "simulador_terminal":
+            r = _ler(_Comandos, resposta)
+            cenario = gabarito["cenario"]
+            if len(r.comandos) != len(cenario):
+                return Resultado(False)
+            return Resultado(
+                all(
+                    any(re.search(padrao, comando.strip()) for padrao in passo["aceita"])
+                    for comando, passo in zip(r.comandos, cenario, strict=True)
+                )
+            )
         case "editor_codigo":
             r = _ler(_CodigoTestado, resposta)
             passou = {t.nome: t.passou for t in r.resultados}
@@ -144,4 +164,5 @@ TIPOS_CORRIGIDOS_NO_SERVIDOR = {
     "encontre_problema",
     "numerica",
     "editor_codigo",
+    "simulador_terminal",
 }

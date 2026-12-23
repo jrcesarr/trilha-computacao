@@ -106,7 +106,43 @@ def test_resposta_em_formato_errado(resposta):
 
 def test_tipo_corrigido_fora_do_servidor():
     with pytest.raises(TipoNaoCorrigidoNoServidor):
-        corrigir("simulador_terminal", {}, {})
+        corrigir("repositorio", {}, {})
+
+
+TERMINAL = {
+    "tipo": "simulador_terminal",
+    "cenario": [
+        {"objetivo": "Entre na VM", "aceita": [r"^ssh\s+ubuntu@1\.2\.3\.4$"], "saida": "Bem-vindo"},
+        {
+            "objetivo": "Atualize a lista de pacotes",
+            "prompt": "ubuntu@vm:~$",
+            "aceita": [r"^sudo apt(-get)? update$"],
+            "erro_comum": [{"padrao": r"^apt update$", "mensagem": "Faltou o sudo."}],
+        },
+    ],
+}
+
+
+def _terminal(*comandos: str) -> bool:
+    return corrigir("simulador_terminal", TERMINAL, {"comandos": list(comandos)}).correta
+
+
+def test_simulador_confere_cada_comando_no_seu_passo():
+    assert _terminal("ssh ubuntu@1.2.3.4", " sudo apt update ")
+    assert _terminal("ssh ubuntu@1.2.3.4", "sudo apt-get update")
+    # Comando de outro passo, ordem trocada e passo faltando não valem.
+    assert not _terminal("ssh ubuntu@1.2.3.4", "apt update")
+    assert not _terminal("sudo apt update", "ssh ubuntu@1.2.3.4")
+    assert not _terminal("ssh ubuntu@1.2.3.4")
+    with pytest.raises(RespostaInvalida):
+        _terminal("x" * 501, "y")
+
+
+def test_visao_publica_do_simulador():
+    v = visao_publica(TERMINAL, "u1:d")
+    assert v["suportado"]
+    assert [p["prompt"] for p in v["cenario"]] == ["$", "ubuntu@vm:~$"]
+    assert v["cenario"][1]["erro_comum"] == [{"padrao": r"^apt update$", "mensagem": "Faltou o sudo."}]
 
 
 EDITOR = {
@@ -153,6 +189,7 @@ def test_visao_publica_do_editor():
     assert visao_publica(EDITOR | {"linguagem": "ts"}, "u1:d")["suportado"]
     assert visao_publica(EDITOR | {"linguagem": "python"}, "u1:d")["suportado"]
     assert visao_publica(EDITOR | {"linguagem": "sql"}, "u1:d")["suportado"]
+    assert visao_publica(EDITOR | {"linguagem": "texto"}, "u1:d")["suportado"]
     assert not visao_publica(EDITOR | {"linguagem": "cobol"}, "u1:d")["suportado"]
 
 

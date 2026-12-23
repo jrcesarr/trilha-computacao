@@ -1,0 +1,15 @@
+id: nucleo.M14.D1
+titulo: Chave pública ou privada?
+tipo: associar
+direita_repete: true
+enunciado: Em cada situação, de qual chave do par SSH estamos falando?
+pares:
+  - {esquerda: "Você cola no painel da Oracle na hora de criar a VM", direita: "Chave pública"}
+  - {esquerda: "Fica no arquivo ~/.ssh/id_ed25519, sem o .pub", direita: "Chave privada"}
+  - {esquerda: "Vai para o ~/.ssh/authorized_keys do servidor", direita: "Chave pública"}
+  - {esquerda: "Um colega quer entrar na VM e manda esta para você", direita: "Chave pública"}
+  - {esquerda: "Se vazar, qualquer um entra no servidor como você", direita: "Chave privada"}
+explicacao_pos: |
+  A pública é o cadeado: vai para cada servidor e pode ser dada a qualquer um, porque sozinha não abre nada. A privada é a chave desse cadeado, e não sai da sua máquina.
+
+  Para dar acesso a um colega, é ele quem gera o par e manda só a pública. Ninguém precisa conhecer a privada de ninguém.

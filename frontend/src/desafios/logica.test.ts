@@ -76,7 +76,15 @@ describe('montarResposta', () => {
   })
 
   it('tipo ainda não suportado nunca fica pronto', () => {
-    const d: Desafio = { ...comum, id: 'x', tipo: 'simulador_terminal', suportado: false }
-    expect(montarResposta(d, rascunhoInicial(d))).toBeNull()
+    const d: Desafio = { ...comum, id: 'x', tipo: 'numerica', suportado: false }
+    expect(montarResposta(d, { ...rascunhoInicial(d), valor: '1' })).toBeNull()
+  })
+
+  it('simulador de terminal fica pronto quando todos os passos têm comando', () => {
+    const passo = { objetivo: '', prompt: '$', aceita: ['^ls$'], saida: '', erro_comum: [] }
+    const d: Desafio = { ...comum, id: 'x', tipo: 'simulador_terminal', cenario: [passo, passo] }
+    const r = rascunhoInicial(d)
+    expect(montarResposta(d, { ...r, comandos: ['ls'] })).toBeNull()
+    expect(montarResposta(d, { ...r, comandos: ['ls', 'ls'] })).toEqual({ comandos: ['ls', 'ls'] })
   })
 })

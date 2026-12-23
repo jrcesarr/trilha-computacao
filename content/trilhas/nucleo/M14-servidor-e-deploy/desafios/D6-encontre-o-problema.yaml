@@ -1,0 +1,38 @@
+id: nucleo.M14.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M14.D3]
+enunciado: Este é o `compose.yaml` que está rodando na VM. Marque a linha com problema e escolha o motivo.
+linguagem: yaml
+codigo: |
+  services:
+    db:
+      image: postgres:17
+      restart: unless-stopped
+      environment:
+        POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      volumes:
+        - dados:/var/lib/postgresql/data
+      ports:
+        - "5432:5432"
+    api:
+      build: .
+      restart: unless-stopped
+      env_file: .env
+      ports:
+        - "127.0.0.1:8000:8000"
+  volumes:
+    dados:
+linhas_corretas: [9, 10]
+minimo_linhas: 1
+motivo:
+  alternativas:
+    - {id: a, texto: "Publica o banco para qualquer endereço, por fora do firewall da VM: o Postgres fica aberto para a internet"}
+    - {id: b, texto: "A porta do Postgres não é a 5432"}
+    - {id: c, texto: "Sem essa linha, a API não consegue chegar no banco"}
+    - {id: d, texto: "Falta o 127.0.0.1 na porta da API"}
+  corretas: [a]
+explicacao_pos: |
+  A API chega no banco pela rede interna do Compose, pelo nome `db`, sem precisar de `ports`. Publicar a 5432 só serve para quem está fora, e o Docker publica por fora do firewall da VM. Robôs procuram Postgres aberto o dia inteiro e tentam senhas.
+
+  A correção é apagar o `ports` do `db`. Se precisar olhar o banco do seu notebook, publique só em `"127.0.0.1:5432:5432"` e use um túnel SSH: `ssh -L 5432:localhost:5432 ubuntu@IP`.

@@ -21,6 +21,8 @@ export interface Rascunho {
   linhas: number[]
   valor: string
   codigo: string
+  /** Simulador de terminal: o comando aceito em cada passo já feito. */
+  comandos: string[]
   /** Os testes rodados por último, e em qual versão do código. */
   testado: { codigo: string; execucao: Execucao } | null
 }
@@ -34,12 +36,14 @@ export function rascunhoInicial(d: Desafio, codigoSalvo: string | null = null): 
     linhas: [],
     valor: '',
     codigo: d.tipo === 'editor_codigo' ? (codigoSalvo ?? d.codigo_inicial) : '',
+    comandos: [],
     testado: null,
   }
 }
 
 /** Monta o corpo que a API espera (backend/app/correcao.py). `null` = ainda incompleto. */
 export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
+  if (!d.suportado) return null
   switch (d.tipo) {
     case 'multipla_escolha':
     case 'critique_resposta':
@@ -60,6 +64,8 @@ export function montarResposta(d: Desafio, r: Rascunho): unknown | null {
       return r.testado.execucao.resultados.length && r.testado.execucao.resultados.every((t) => t.passou)
         ? { codigo: r.codigo, resultados: r.testado.execucao.resultados }
         : null
+    case 'simulador_terminal':
+      return r.comandos.length === d.cenario.length ? { comandos: r.comandos } : null
     case 'codigo_verificacao':
       return r.valor.trim() ? { codigo: r.valor.trim() } : null
     case 'numerica': {

@@ -974,3 +974,97 @@
   frase: Uma pasta guardada fora do container, que sobrevive quando ele é apagado. É onde ficam os dados do banco.
   analogia: 'O cofre do hotel: você troca de quarto, e o que está no cofre continua lá.'
   modulo: nucleo.M13
+- id: deploy
+  termo: Deploy
+  frase: Colocar o app num servidor que fica ligado e que a internet alcança, para outras pessoas usarem.
+  analogia: Mudar o restaurante da cozinha de casa para um ponto na rua, com a porta aberta para o público.
+  modulo: nucleo.M14
+- id: nuvem
+  termo: Nuvem
+  frase: Computadores nos datacenters de uma empresa, como a Oracle ou a AWS, que você aluga e controla pela internet.
+  analogia: 'Alugar uma sala num prédio comercial, em vez de construir o seu: a portaria e a luz são problema do prédio.'
+  modulo: nucleo.M14
+- id: ssh
+  termo: SSH
+  frase: O jeito de abrir um terminal num servidor pela internet, com tudo criptografado. O comando é ssh usuario@ip.
+  analogia: 'Um interfone com linha segura até a sala do servidor: você fala daqui, e as coisas acontecem lá.'
+  modulo: nucleo.M14
+- id: chave-publica
+  termo: Chave pública
+  frase: A metade do par de chaves SSH que vai para o servidor. Pode ser dada a qualquer um, porque sozinha não abre nada.
+  analogia: 'Um cadeado aberto: você distribui cópias, e só a sua chave fecha e abre.'
+  confunde_com:
+  - termo: Chave privada
+    diferenca: A privada fica só na sua máquina e prova que você é você. A pública só confere isso.
+  modulo: nucleo.M14
+- id: chave-privada
+  termo: Chave privada
+  frase: A metade do par de chaves SSH que fica só na sua máquina. Quem tem ela entra no servidor como você.
+  analogia: A única chave dos seus cadeados. Se alguém copiar, abre todos.
+  confunde_com:
+  - termo: Chave pública
+    diferenca: A pública termina em .pub e vai para o servidor. A privada nunca sai da sua máquina.
+  modulo: nucleo.M14
+- id: root
+  termo: Root
+  frase: O administrador do Linux, que pode fazer qualquer coisa no sistema, inclusive apagá-lo inteiro.
+  analogia: O síndico com a chave mestra de todos os apartamentos.
+  modulo: nucleo.M14
+- id: sudo
+  termo: sudo
+  frase: Roda um único comando com o poder do root, como sudo apt install nginx.
+  analogia: Pedir a chave mestra ao síndico para abrir uma porta, e devolver logo depois.
+  modulo: nucleo.M14
+- id: firewall
+  termo: Firewall
+  frase: O filtro que decide quais portas de um computador aceitam conexões de fora. O resto fica fechado.
+  analogia: A portaria do prédio, que só deixa entrar quem vai para as salas liberadas.
+  modulo: nucleo.M14
+- id: lista-de-seguranca
+  termo: Lista de segurança
+  frase: O firewall da rede da VM, no painel da Oracle. Ela vem só com a porta 22 liberada.
+  analogia: A guarita do condomínio. Mesmo com a portaria do prédio aberta, quem a guarita barra não chega.
+  confunde_com:
+  - termo: Firewall da VM
+    diferenca: O firewall da VM roda dentro dela. Na Oracle, a conexão precisa passar pelos dois.
+  modulo: nucleo.M14
+- id: proxy-reverso
+  termo: Proxy reverso
+  frase: Um programa na frente do app que recebe os pedidos nas portas 80 e 443 e repassa cada um para o serviço certo.
+  analogia: 'A recepção de uma empresa: o visitante fala com a recepcionista, e ela leva o pedido ao setor certo.'
+  modulo: nucleo.M14
+- id: nginx
+  termo: nginx
+  frase: O servidor web mais usado como proxy reverso. Também entrega arquivos estáticos, como o build do front.
+  analogia: A recepcionista de muitas empresas ao mesmo tempo, que não esquece nenhum pedido.
+  modulo: nucleo.M14
+- id: registro-dns
+  termo: Registro DNS
+  frase: Uma linha na configuração de um domínio. O registro A diz qual IP atende aquele nome.
+  analogia: 'Uma entrada na agenda telefônica: o nome, e o número para ligar.'
+  modulo: nucleo.M14
+- id: certificado
+  termo: Certificado
+  frase: Um arquivo que prova que o servidor é mesmo o dono do domínio. Sem ele, não há HTTPS.
+  analogia: A carteira de identidade do site, emitida por um cartório em que o navegador confia.
+  modulo: nucleo.M14
+- id: lets-encrypt
+  termo: Let's Encrypt
+  frase: Uma autoridade que emite certificados de graça, válidos por 90 dias. O certbot pede e renova.
+  analogia: Um cartório gratuito, que só pede que você renove a identidade a cada três meses.
+  modulo: nucleo.M14
+- id: log
+  termo: Log
+  frase: O registro do que um programa fez, linha por linha, com data e hora. É onde se procura a causa de um erro.
+  analogia: O diário de bordo de um navio.
+  modulo: nucleo.M14
+- id: systemd
+  termo: systemd
+  frase: O programa do Linux que liga os serviços quando o computador sobe e os mantém rodando. Usa-se pelo systemctl.
+  analogia: O zelador que acende as luzes de manhã e confere se tudo continua funcionando.
+  modulo: nucleo.M14
+- id: cron
+  termo: cron
+  frase: O agendador do Linux. Cada linha diz quando rodar um comando, como 0 6 * * * para todo dia às 6h.
+  analogia: O despertador do servidor, que toca sempre na mesma hora e faz a tarefa sozinho.
+  modulo: nucleo.M14

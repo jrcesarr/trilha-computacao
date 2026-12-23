@@ -1,0 +1,23 @@
+id: nucleo.M14.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M14.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Não consigo acessar meu site na VM da Oracle. Como resolvo?
+resposta_ia: |
+  É o firewall bloqueando. Desative o firewall da VM:
+
+  sudo ufw disable
+
+  E, na lista de segurança da Oracle, libere todas as portas para 0.0.0.0/0.
+analise:
+  alternativas:
+    - {id: a, texto: "Resolve abrindo tudo, inclusive o SSH, o banco e qualquer porta publicada, para qualquer um. O certo é liberar só a 80 e a 443, nas duas camadas"}
+    - {id: b, texto: "Está certo: numa VM pequena, o firewall só atrapalha"}
+    - {id: c, texto: "O problema é sempre o DNS, e o firewall não tem nada a ver"}
+    - {id: d, texto: "Basta liberar a porta 8000 da API na lista de segurança"}
+  corretas: [a]
+explicacao_pos: |
+  A suspeita está certa: o site não abrir costuma ser o firewall. A correção é que está errada. Desligar o firewall e liberar todas as portas deixa aberto tudo o que escuta na VM, e não só o site.
+
+  O certo é acrescentar regras para a 80 e a 443 na lista de segurança e no firewall da VM, e conferir as duas. E liberar a 8000 expõe a API direto, sem o nginx e sem HTTPS.

@@ -221,7 +221,7 @@ class Numerica(DesafioBase):
 
 class EditorCodigo(DesafioBase):
     tipo: Literal["editor_codigo"]
-    linguagem: Literal["ts", "js", "html", "python", "sql"]
+    linguagem: Literal["ts", "js", "html", "python", "sql", "texto"]
     inicial: str = Field(description="Caminho do arquivo inicial, relativo a desafios/.")
     testes: str = Field(description="Caminho dos testes escondidos, relativo a desafios/.")
     pagina: str | None = Field(
@@ -278,8 +278,14 @@ class ErroComum(Base):
     mensagem: str
 
 
+# A regex roda no navegador (JavaScript) e na correção (Python): só o que vale igual nos dois.
+_SO_DO_PYTHON = ("(?P", "\\A", "\\Z", "(?#", "(?x", "(?s", "(?m", "(?i")
+
+
 class PassoTerminal(Base):
-    aceita: list[str]
+    objetivo: str = Field(description="O que o bixo precisa fazer neste passo (Markdown curto).")
+    prompt: str = Field(default="$", description="O que aparece antes do cursor, como ubuntu@vm:~$")
+    aceita: list[str] = Field(min_length=1, description="Regex dos comandos que cumprem o passo.")
     saida: str = ""
     erro_comum: list[ErroComum] = []
 
@@ -290,12 +296,14 @@ class PassoTerminal(Base):
                 re.compile(padrao)
             except re.error as e:
                 raise ValueError(f"regex inválida {padrao!r}: {e}") from e
+            if any(t in padrao for t in _SO_DO_PYTHON):
+                raise ValueError(f"regex {padrao!r} usa algo que o JavaScript do navegador não entende")
         return self
 
 
 class SimuladorTerminal(DesafioBase):
     tipo: Literal["simulador_terminal"]
-    cenario: list[PassoTerminal]
+    cenario: list[PassoTerminal] = Field(min_length=1)
 
 
 Desafio = Annotated[

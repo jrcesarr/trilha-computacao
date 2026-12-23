@@ -1,0 +1,198 @@
+id: nucleo.M14.D5
+titulo: Deploy simulado
+tipo: simulador_terminal
+dificuldade: media
+depende_de: [nucleo.M14.D4]
+enunciado: |
+  Uma VM nova, em `203.0.113.10`, já tem o Docker instalado, as portas 80 e 443 liberadas nas duas camadas, e o domínio `catalogo.exemplo.com.br` apontando para ela. A sua chave pública já está lá.
+
+  Neste terminal simulado, rode os comandos para colocar o catálogo no ar com HTTPS. Cada comando certo avança para o próximo passo. Se errar, o terminal explica e você tenta de novo.
+cenario:
+  - objetivo: Entre na VM `203.0.113.10` com o usuário `ubuntu`. A sua chave privada está em `~/.ssh/id_ed25519`.
+    prompt: "ana@notebook:~$"
+    aceita:
+      - '^ssh\s+(-i\s+~/\.ssh/id_ed25519\s+)?ubuntu@203\.0\.113\.10$'
+    saida: |-
+      Welcome to Ubuntu 24.04 LTS (GNU/Linux aarch64)
+      Last login: Sun Nov 29 09:12:44 2026
+    erro_comum:
+      - padrao: '^ssh\s+(.+\s+)?root@'
+        mensagem: Não entre como root. A VM tem o usuário ubuntu, e o login direto como root fica desligado.
+      - padrao: '\.pub(\s|$)'
+        mensagem: O arquivo .pub é a chave pública, que já está no servidor. No -i vai a privada, sem o .pub.
+      - padrao: '^ssh\s+(-i\s+\S+\s+)?203\.0\.113\.10$'
+        mensagem: Sem o usuário, o SSH usa o seu nome do notebook, ana, que não existe na VM. Ponha ubuntu@ antes do IP.
+  - objetivo: Atualize a lista de pacotes do sistema.
+    prompt: "ubuntu@catalogo:~$"
+    aceita:
+      - '^sudo\s+apt(-get)?\s+update$'
+    saida: |-
+      Hit:1 http://ports.ubuntu.com/ubuntu-ports noble InRelease
+      Reading package lists... Done
+    erro_comum:
+      - padrao: '^apt(-get)?\s+update$'
+        mensagem: Mexer nos pacotes muda o sistema inteiro, e o usuário ubuntu sozinho não pode. Falta o sudo.
+      - padrao: '^sudo\s+apt(-get)?\s+upgrade'
+        mensagem: O upgrade instala as atualizações, mas antes o update precisa buscar a lista do que há de novo.
+  - objetivo: Instale o nginx e o certbot com o plugin do nginx (os pacotes `nginx`, `certbot` e `python3-certbot-nginx`).
+    prompt: "ubuntu@catalogo:~$"
+    aceita:
+      - '^sudo\s+apt(-get)?\s+install(?=.*\snginx(\s|$))(?=.*\scertbot(\s|$))(?=.*\spython3-certbot-nginx(\s|$))(\s+(-y|nginx|certbot|python3-certbot-nginx))+$'
+    saida: |-
+      Setting up nginx (1.24.0-2ubuntu7) ...
+      Setting up certbot (2.9.0-1) ...
+      Setting up python3-certbot-nginx (2.9.0-1) ...
+    erro_comum:
+      - padrao: '^apt(-get)?\s+install'
+        mensagem: Instalar um programa mexe no sistema. Falta o sudo.
+      - padrao: '^sudo\s+apt(-get)?\s+install'
+        mensagem: Faltou algum dos três pacotes, ou tem um nome a mais. São nginx, certbot e python3-certbot-nginx.
+  - objetivo: Clone o repositório `https://github.com/ana/catalogo.git` na sua pasta.
+    prompt: "ubuntu@catalogo:~$"
+    aceita:
+      - '^git\s+clone\s+https://github\.com/ana/catalogo(\.git)?$'
+    saida: |-
+      Cloning into 'catalogo'...
+      Receiving objects: 100% (214/214), done.
+    erro_comum:
+      - padrao: '^sudo\s+git'
+        mensagem: Para clonar na sua pasta, não precisa de sudo. Com ele, os arquivos ficam do root, e você não consegue mexer neles depois.
+  - objetivo: Entre na pasta do projeto que o clone criou.
+    prompt: "ubuntu@catalogo:~$"
+    aceita:
+      - '^cd\s+(~/)?catalogo/?$'
+    saida: ""
+  - objetivo: Crie o `.env` copiando o `.env.example`.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^cp\s+\.env\.example\s+\.env$'
+    saida: ""
+    erro_comum:
+      - padrao: '^mv\s'
+        mensagem: Com o mv, o .env.example some do projeto, e o git status vai mostrar que você apagou um arquivo. Copie com o cp.
+      - padrao: '^cp\s+\.env\s+\.env\.example$'
+        mensagem: A ordem do cp é de onde, depois para onde. O original é o .env.example.
+  - objetivo: Abra o `.env` num editor para trocar as senhas de exemplo por senhas novas e longas.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^(nano|vim?)\s+\.env$'
+    saida: (Você troca as senhas, salva com Ctrl+O e sai com Ctrl+X.)
+    erro_comum:
+      - padrao: '^sudo\s'
+        mensagem: O .env é seu, do usuário ubuntu. Não precisa de sudo para editar.
+      - padrao: '^cat\s'
+        mensagem: O cat só mostra o arquivo. Para editar, abra com o nano.
+  - objetivo: Suba o app em segundo plano, montando as imagens.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^sudo\s+docker\s+compose\s+up(?=.*\s(-d|--detach)(\s|$))(\s+(-d|--detach|--build))+$'
+    saida: |-
+      [+] Running 4/4
+       ✔ Network catalogo_default  Created
+       ✔ Container catalogo-db-1   Healthy
+       ✔ Container catalogo-api-1  Started
+       ✔ Container catalogo-web-1  Started
+    erro_comum:
+      - padrao: '^docker\s'
+        mensagem: Neste servidor, o docker precisa do sudo.
+      - padrao: 'docker-compose'
+        mensagem: O docker-compose, com hífen, é a versão antiga. A de hoje é docker compose, com espaço.
+      - padrao: '^sudo\s+docker\s+compose\s+up(\s+--build)?$'
+        mensagem: Sem o -d, o Compose prende o terminal, e o app cai quando você sair do SSH. Use o -d para rodar em segundo plano.
+  - objetivo: Confira, de dentro da VM, que a API responde na rota `/health` da porta 8000.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^curl\s+(-\w+\s+)*(http://)?(localhost|127\.0\.0\.1):8000/health$'
+    saida: '{"status":"ok","banco":"ok"}'
+    erro_comum:
+      - padrao: '203\.0\.113\.10|catalogo\.exemplo'
+        mensagem: Por fora, a 8000 não responde, e é isso mesmo que queremos. A API só escuta em 127.0.0.1. Teste por dentro, com localhost.
+      - padrao: '^curl\s+(-\w+\s+)*(http://)?(localhost|127\.0\.0\.1)(/health)?$'
+        mensagem: Sem a porta, o curl vai na 80, onde ainda não tem nada. A API está na 8000.
+  - objetivo: A configuração do nginx já está em `/etc/nginx/sites-available/catalogo`. Ative o site criando um link para ela em `/etc/nginx/sites-enabled/`.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^sudo\s+ln\s+-s\s+/etc/nginx/sites-available/catalogo\s+/etc/nginx/sites-enabled/?(catalogo)?$'
+    saida: ""
+    erro_comum:
+      - padrao: '^ln\s'
+        mensagem: A pasta /etc/nginx é do sistema. Falta o sudo.
+      - padrao: '^sudo\s+cp\s'
+        mensagem: Copiando, você fica com dois arquivos, e um dia edita um e esquece o outro. Com o link (ln -s), o sites-enabled aponta para o mesmo arquivo.
+      - padrao: '^sudo\s+ln\s+(?!-s)'
+        mensagem: Sem o -s, o ln cria um link do tipo errado. Use ln -s, como na seção do proxy reverso.
+  - objetivo: Teste a configuração do nginx antes de aplicar.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^sudo\s+nginx\s+-t$'
+    saida: |-
+      nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+      nginx: configuration file /etc/nginx/nginx.conf test is successful
+    erro_comum:
+      - padrao: 'systemctl\s+(reload|restart)'
+        mensagem: Antes de recarregar, teste. Se tiver um erro na configuração, o nginx -t mostra a linha, e o que está no ar continua funcionando.
+      - padrao: '^nginx\s+-t$'
+        mensagem: O nginx -t lê os certificados e arquivos do sistema. Falta o sudo.
+  - objetivo: Recarregue o nginx para ele usar a configuração nova.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^sudo\s+systemctl\s+(reload|restart)\s+nginx(\.service)?$'
+      - '^sudo\s+nginx\s+-s\s+reload$'
+    saida: ""
+    erro_comum:
+      - padrao: '^systemctl\s'
+        mensagem: Recarregar um serviço do sistema precisa do sudo.
+  - objetivo: Emita o certificado do domínio `catalogo.exemplo.com.br` com o certbot, usando o plugin do nginx.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^sudo\s+certbot(?=.*\s--nginx(\s|$))(?=.*\s-d\s+catalogo\.exemplo\.com\.br(\s|$))(\s+(--nginx|-d\s+catalogo\.exemplo\.com\.br))+$'
+    saida: |-
+      Requesting a certificate for catalogo.exemplo.com.br
+      Successfully received certificate.
+      Successfully deployed certificate for catalogo.exemplo.com.br
+      Congratulations! You have successfully enabled HTTPS on https://catalogo.exemplo.com.br
+    erro_comum:
+      - padrao: '^certbot'
+        mensagem: O certbot mexe na configuração do nginx e guarda o certificado em /etc. Falta o sudo.
+      - padrao: '^sudo\s+certbot(\s+--nginx)?$'
+        mensagem: Diga o domínio com o -d, para o certbot saber para qual nome pedir o certificado.
+      - padrao: '^sudo\s+certbot\s'
+        mensagem: "Confira o domínio e as opções: só --nginx e -d catalogo.exemplo.com.br."
+  - objetivo: Confira, do jeito que um visitante veria, que o site responde com HTTPS.
+    prompt: "ubuntu@catalogo:~/catalogo$"
+    aceita:
+      - '^curl\s+(-\w+\s+)*https://catalogo\.exemplo\.com\.br/?$'
+    saida: |-
+      HTTP/2 200
+      server: nginx
+      content-type: text/html
+
+      Site no ar com HTTPS.
+    erro_comum:
+      - padrao: 'http://catalogo'
+        mensagem: Pelo http, o nginx agora só responde com um redirecionamento para o https. Confira direto o https.
+      - padrao: 'localhost|127\.0\.0\.1'
+        mensagem: O visitante não está na VM. Use o endereço que ele usaria, com o domínio e o https.
+explicacao_pos: |
+  Esse é o caminho inteiro de um deploy numa VM:
+
+  ```
+  ssh ubuntu@203.0.113.10
+  sudo apt update
+  sudo apt install nginx certbot \
+    python3-certbot-nginx
+  git clone https://github.com/ana/catalogo.git
+  cd catalogo
+  cp .env.example .env
+  nano .env
+  sudo docker compose up -d --build
+  curl localhost:8000/health
+  sudo ln -s /etc/nginx/sites-available/catalogo \
+    /etc/nginx/sites-enabled/
+  sudo nginx -t
+  sudo systemctl reload nginx
+  sudo certbot --nginx -d catalogo.exemplo.com.br
+  curl -I https://catalogo.exemplo.com.br
+  ```
+
+  Repare onde entrou o `sudo`: só no que mexe no sistema (pacotes, Docker, nginx e certbot). Clonar e editar o `.env` na sua pasta é sem ele.

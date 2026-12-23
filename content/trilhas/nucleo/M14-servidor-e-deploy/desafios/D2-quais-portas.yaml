@@ -1,0 +1,21 @@
+id: nucleo.M14.D2
+titulo: Quais portas abrir?
+tipo: multipla_escolha
+depende_de: [nucleo.M14.D1]
+enunciado: |
+  Na VM, o nginx recebe os visitantes e repassa para o front (porta 8080) e para a API (8000), que rodam no Docker com o Postgres (5432). O site tem HTTPS, e você entra na VM por SSH.
+
+  Quais portas precisam ficar abertas para a internet? Marque todas.
+multiplas: true
+alternativas:
+  - {id: a, texto: "22"}
+  - {id: b, texto: "80"}
+  - {id: c, texto: "443"}
+  - {id: d, texto: "5432"}
+  - {id: e, texto: "8000"}
+  - {id: f, texto: "8080"}
+corretas: [a, b, c]
+explicacao_pos: |
+  A 22 é do SSH, e a 443, do HTTPS. A 80 fica aberta mesmo com HTTPS: ela só redireciona para a 443, e é por ela que o certbot prova que o domínio é seu, na emissão e em cada renovação.
+
+  A 8000 e a 8080 não precisam abrir, porque quem fala com elas é o nginx, de dentro da própria VM. E a 5432 do banco nunca abre para a internet.

@@ -1,0 +1,32 @@
+id: nucleo.M14.D4
+titulo: O proxy da API
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M14.D3]
+linguagem: texto
+inicial: D4-proxy-da-api/inicial.conf
+testes: D4-proxy-da-api/testes.js
+enunciado: |
+  Este é o arquivo `/etc/nginx/sites-available/catalogo` da VM. O front já está configurado no `location /`.
+
+  Complete com um bloco `location` que repassa os pedidos de `/api/` para a API, que está na porta 8000 da própria VM. As rotas da API não têm o `/api`: o pedido `/api/itens` precisa chegar nela como `/itens`.
+
+  Aqui o nginx não roda de verdade: os testes leem a sua configuração e conferem a estrutura e as regras.
+dica:
+  texto: |
+    Copie o bloco do front e mude o caminho do `location` e o endereço do `proxy_pass`.
+
+    Duas barras fazem diferença: a do fim de `/api/` e a do fim do endereço no `proxy_pass`. Veja a seção "A barra no fim do proxy_pass".
+  arquivo: D4-proxy-da-api/dica.conf
+explicacao_pos: |
+  ```nginx
+  location /api/ {
+      proxy_pass http://127.0.0.1:8000/;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+  }
+  ```
+
+  Com a barra no fim do `proxy_pass`, o nginx troca o `/api/` do começo do caminho por `/`. O nginx escolhe o `location` mais específico que casa com o caminho: `/api/itens` cai no `/api/`, e o resto cai no `/`.
+
+  Na VM, depois de editar, rode `sudo nginx -t` e `sudo systemctl reload nginx`.

@@ -15,6 +15,8 @@
  * - `python`: o Pyodide roda no iframe, e os testes são em Python (ver python/rodarPython.ts).
  * - `sql`: as consultas rodam num SQLite, pelo mesmo Pyodide, e os testes são em Python
  *   (ver sql/harnessSql.ts). O resultado de cada consulta aparece no console.
+ * - `texto`: um arquivo de configuração (nginx, YAML...). O texto do bixo não roda: os testes,
+ *   em JavaScript, leem o texto na variável `codigo` e conferem o que precisam.
  *
  * Formato do arquivo de testes:
  *
@@ -29,7 +31,7 @@
 import { documentoPython, entregarAtivos, PEDE_PYODIDE, PYODIDE_PRONTO } from './python/rodarPython'
 import { HARNESS_SQL } from './sql/harnessSql'
 
-export type LinguagemEditor = 'html' | 'js' | 'ts' | 'python' | 'sql'
+export type LinguagemEditor = 'html' | 'js' | 'ts' | 'python' | 'sql' | 'texto'
 
 /** As linguagens que rodam no Pyodide. */
 export const usaPyodide = (linguagem: LinguagemEditor) => linguagem === 'python' || linguagem === 'sql'
@@ -171,6 +173,11 @@ export function montarDocumento(
   if (linguagem === 'python') return documentoPython(codigo, testes, nonce, TIPO_MENSAGEM, NOME_ERRO_DO_CODIGO)
   if (linguagem === 'sql') return documentoPython(codigo, testes, nonce, TIPO_MENSAGEM, NOME_ERRO_DO_CODIGO, HARNESS_SQL)
   const fim = `<script>${protegerScript(executor(testes, nonce))}</script>\n`
+  if (linguagem === 'texto') {
+    // Vai como JSON: o texto do bixo nunca vira código na página.
+    const texto = `window.codigo = ${JSON.stringify(codigo)}`
+    return `${PAGINA_EM_BRANCO}\n<script>${protegerScript(preparo(null))}</script>\n<script>${protegerScript(texto)}</script>\n${fim}`
+  }
   // Em html, nada pode vir antes do <!doctype> do bixo (o navegador entraria no modo de compatibilidade).
   if (linguagem === 'html') return `${codigo}\n<script>${protegerScript(preparo(null))}</script>\n${fim}`
 

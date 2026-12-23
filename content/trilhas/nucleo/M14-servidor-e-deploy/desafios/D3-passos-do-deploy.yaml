@@ -1,0 +1,21 @@
+id: nucleo.M14.D3
+titulo: Os passos do deploy
+tipo: ordenar
+depende_de: [nucleo.M14.D2]
+enunciado: |
+  Ordene os passos para colocar o catálogo no ar numa VM nova. O domínio já aponta para o IP da VM.
+blocos:
+  - {id: a, texto: "Criar a VM no painel da Oracle, com a sua chave pública"}
+  - {id: b, texto: "Entrar na VM com ssh ubuntu@IP"}
+  - {id: c, texto: "Instalar o Docker, o nginx e o certbot com sudo apt install"}
+  - {id: d, texto: "Clonar o repositório e criar o .env com senhas novas"}
+  - {id: e, texto: "Subir o app com docker compose up -d e conferir o /health com curl"}
+  - {id: f, texto: "Configurar o proxy reverso no nginx, testar com nginx -t e recarregar"}
+  - {id: g, texto: "Emitir o certificado com certbot --nginx"}
+ordens_validas:
+  - [a, b, c, d, e, f, g]
+  - [a, b, d, c, e, f, g]
+explicacao_pos: |
+  Sem a VM e a chave, não há onde entrar. Instalar e clonar podem vir em qualquer ordem, mas os dois vêm antes de subir o app, que precisa do Docker e do código.
+
+  O nginx vem depois do app, para você conferir pelo IP que o site abre. E o certbot vem por último, porque edita a configuração do nginx que já existe, acrescentando o HTTPS.
