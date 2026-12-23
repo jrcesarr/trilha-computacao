@@ -1,7 +1,7 @@
 id: nucleo.M04.D1
 titulo: O que aparece no Console?
 tipo: associar
-enunciado: Associe cada trecho ao que ele mostra no Console.
+enunciado: Associe cada trecho ao que ele mostra no Console. Nos arrays, o Chrome também mostra o tamanho na frente, como `(3) [2, 4, 6]`.
 pares:
   - {esquerda: "console.log(1 === '1')", direita: "false"}
   - {esquerda: "console.log(1 == '1')", direita: "true"}

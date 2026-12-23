@@ -12,6 +12,7 @@ O bixo lê os módulos, resolve os desafios e acompanha o próprio progresso. O 
 | `backend/` | FastAPI + Pydantic + SQLAlchemy (Postgres do Supabase) |
 | `content/` | Texto dos módulos, desafios e dicionário, validados no CI |
 | `docs/decisoes/` | Registros curtos das decisões de arquitetura |
+| `docs/casos/` | Casos reais do projeto contados como material de treinamento |
 
 O conteúdo fica no Git e o estado (liberação, tentativas, progresso) fica no banco.
 
@@ -47,7 +48,7 @@ npm run dev                       # http://localhost:5173
 
 O `npm run dev` monta antes o React que roda dentro do editor dos desafios em TypeScript (`public/editor/runtime-react.js`, fora do Git).
 
-Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run definir-papel <seu-github> tl` e chame `PUT /tl/liberacoes/nucleo.M01` com `{"liberado_em": "<agora>"}` (a documentação da API fica em `http://localhost:8000/docs`).
+Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run definir-papel <seu-github> tl` e use o **Painel do TL** no menu do site.
 
 ## Comandos
 
@@ -63,6 +64,6 @@ Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run
 
 ## O que já existe e o que falta
 
-**Pronto no esqueleto:** formato do conteúdo e validador, módulo M01 de exemplo, banco com migrações, login com GitHub, correção no servidor de múltipla escolha, critique a resposta, ordenar, associar, encontre o problema e numérica, mapa de desafios, telas de Início, Trilhas, Módulo e Dicionário, API do painel do TL e CI.
+**Pronto no esqueleto:** formato do conteúdo e validador, módulo M01 de exemplo, banco com migrações, login com GitHub, correção no servidor de múltipla escolha, critique a resposta, ordenar, associar, encontre o problema e numérica, mapa de desafios, telas de Início, Trilhas, Módulo, Dicionário e painel do TL, e CI.
 
-**Próximos passos:** editor de código (Monaco, Pyodide, PGlite), simulador de terminal, desafios de repositório e código de verificação, dica com registro de uso, telas de Progresso, Perfil e painel do TL, e a hospedagem.
+**Próximos passos:** editor de código (Monaco, Pyodide, PGlite), simulador de terminal, desafios de repositório e código de verificação, dica com registro de uso, telas de Progresso e Perfil, e a hospedagem.

@@ -24,7 +24,6 @@ export function Dica({
         <button type="button" className="botao-fantasma" disabled={dica.isPending} onClick={() => dica.mutate()}>
           <Lightbulb aria-hidden className="size-4" /> {dica.isPending ? 'Abrindo…' : 'Ver dica'}
         </button>
-        <span className="text-sm text-apagado">Um exemplo parecido. Não conta contra você.</span>
         {dica.isError && (
           <p role="alert" className="w-full text-sm text-alerta">
             Não deu para abrir a dica. Tente de novo.

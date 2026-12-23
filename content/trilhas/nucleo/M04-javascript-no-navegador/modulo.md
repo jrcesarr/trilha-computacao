@@ -148,7 +148,7 @@ livros.some((l) => l.preco > 100)
 // 105, a soma dos preços
 livros.reduce((t, l) => t + l.preco, 0)
 // 3, e o próprio livros agora tem 3 itens
-livros.push(novo)
+livros.push({ titulo: 'Química', preco: 40 })
 ```
 
 `map` e `filter` **não alteram** o array original: eles devolvem um novo. Isso é bom, porque outra parte do código que usa o array original não leva susto. O `push` é o contrário: muda o array no lugar.
@@ -203,7 +203,7 @@ botao.addEventListener('click', () => {
 
 ## Assíncrono e fetch
 
-Buscar dados na rede demora: às vezes milissegundos, às vezes segundos. Se o JavaScript parasse esperando, a página inteira travaria: nem o scroll funcionaria. Por isso, o que demora devolve uma [[promise|Promise]], uma promessa de que o valor vai chegar, e o código segue.
+Buscar dados na rede demora: às vezes milissegundos, às vezes segundos. Se o JavaScript parasse esperando, a página inteira travaria: botões e campos parariam de responder. Por isso, o que demora devolve uma [[promise|Promise]], uma promessa de que o valor vai chegar, e o código segue.
 
 Com [[async-await|async e await]], você escreve como se fosse em sequência, e o navegador continua livre enquanto espera:
 
@@ -329,7 +329,7 @@ Guarde essa sensação. No M05, o React faz o "atualizar a tela" sozinho: você 
 ## Cuidado de segurança
 
 :::seguranca
-`innerHTML` com texto que veio do usuário ou de uma API deixa qualquer um injetar código na sua página. Isso é [[xss|XSS]]. Um comentário como `<img src=x onerror="...">` vira código rodando no navegador de todo mundo que abrir a página. Para mostrar texto, use `textContent`, que mostra o `<` como `<`.
+`innerHTML` com texto que veio do usuário ou de uma API deixa qualquer um injetar código na sua página. Isso é [[xss|XSS]]. Um comentário como `<img src=x onerror="...">` vira código rodando no navegador de todo mundo que abrir a página. Para mostrar texto, use `textContent`, que mostra o `<` como texto, sem virar tag.
 :::
 
 E nada que está no JavaScript do navegador é secreto. Qualquer pessoa abre o DevTools e lê o código inteiro, inclusive constantes e chaves. Chave de API fica no back.

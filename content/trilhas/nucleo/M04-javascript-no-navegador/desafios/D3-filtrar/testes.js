@@ -30,5 +30,8 @@ teste('Devolve um array vazio quando nenhuma tarefa tem o status', () => {
 teste('Não altera o array que recebeu', () => {
   const tarefas = TAREFAS()
   filtrarPorStatus(tarefas, 'feita')
-  esperar(tarefas.length === 3, 'Depois de filtrar, o array original ficou com outro tamanho. Use filter, que devolve um array novo.')
+  esperar(
+    iguais(tarefas, TAREFAS()),
+    'Depois de filtrar, o array original mudou. Use filter, que devolve um array novo e deixa o original como estava.',
+  )
 })

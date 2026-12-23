@@ -32,11 +32,12 @@ export function CodigoMarcavel({
             aria-pressed={marcada}
             aria-label={`Linha ${n}`}
             onClick={() => aoMudar(marcada ? marcadas.filter((x) => x !== n) : [...marcadas, n].sort((a, b) => a - b))}
-            className={`flex w-full gap-4 px-3 text-left whitespace-pre ${
-              marcada ? 'bg-alerta/25 outline-1 outline-alerta' : 'hover:bg-white/5'
+            // Marcar é escolher, não errar: destaque neutro com a barra à esquerda, como o item ativo do menu.
+            className={`flex w-full gap-4 px-3 text-left whitespace-pre disabled:cursor-default ${
+              marcada ? 'bg-front/15 shadow-[inset_3px_0_0_var(--color-front)]' : 'enabled:hover:bg-white/5'
             }`}
           >
-            <span className="w-6 flex-none text-right text-apagado select-none">{n}</span>
+            <span className={`w-6 flex-none text-right select-none ${marcada ? 'text-tinta' : 'text-apagado'}`}>{n}</span>
             <span className={corDaLinha(texto, linguagem)}>{texto || ' '}</span>
           </button>
         )

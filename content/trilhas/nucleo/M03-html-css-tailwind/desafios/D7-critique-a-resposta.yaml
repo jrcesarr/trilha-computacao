@@ -2,7 +2,7 @@ id: nucleo.M03.D7
 titulo: Critique a resposta
 tipo: critique_resposta
 depende_de: [nucleo.M03.D4]
-enunciado: Uma IA respondeu ao pedido abaixo. Marque tudo o que está errado no menu que ela fez.
+enunciado: Uma IA respondeu ao pedido abaixo. Cada alternativa é uma crítica à resposta da IA. Marque as críticas certas, as que apontam um erro de verdade.
 pergunta: Faz um menu responsivo com Tailwind.
 resposta_ia: |
   <nav class="hidden gap-6 p-4">

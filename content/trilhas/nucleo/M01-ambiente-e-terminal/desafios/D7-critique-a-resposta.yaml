@@ -1,7 +1,7 @@
 id: nucleo.M01.D7
 titulo: Critique a resposta
 tipo: critique_resposta
-enunciado: Uma IA respondeu à pergunta abaixo. O que está errado na resposta?
+enunciado: Uma IA respondeu à pergunta abaixo. Cada alternativa é uma crítica à resposta da IA. Marque a crítica certa, a que aponta o erro de verdade.
 pergunta: Como eu apago a pasta node_modules do meu projeto?
 resposta_ia: |
   É só rodar:

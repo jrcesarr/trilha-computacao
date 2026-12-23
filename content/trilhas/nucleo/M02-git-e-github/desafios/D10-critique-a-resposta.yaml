@@ -2,7 +2,7 @@ id: nucleo.M02.D10
 titulo: Critique a resposta
 tipo: critique_resposta
 depende_de: [nucleo.M02.D4]
-enunciado: Uma IA respondeu à pergunta abaixo. Marque tudo o que está errado na resposta.
+enunciado: Uma IA respondeu à pergunta abaixo. Cada alternativa é uma crítica à resposta da IA. Marque as críticas certas, as que apontam um erro de verdade.
 pergunta: Fiz um commit com a senha do banco e já dei push. Como resolvo?
 resposta_ia: |
   Use:
