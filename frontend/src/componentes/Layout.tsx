@@ -3,6 +3,7 @@ import { BookOpen, Gauge, House, LogOut, Route } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { useSessao } from '../auth/contexto'
 import { api } from '../lib/api'
+import { podeVerPainel } from '../lib/tl'
 import { Marca } from './Marca'
 
 const NAV = [
@@ -11,9 +12,7 @@ const NAV = [
   { para: '/dicionario', rotulo: 'Dicionário', Icone: BookOpen },
 ]
 
-const NAV_TL = { para: '/tl', rotulo: 'Painel do TL', Icone: Gauge }
-
-const PAPEL = { bixo: 'Bixo', monitor: 'Monitor', tl: 'Tech Lead' } as const
+const PAPEL = { bixo: 'Bixo', monitor: 'Monitor', gerente: 'Gerente', diretor: 'Diretor', tl: 'Tech Lead' } as const
 
 function classeLink({ isActive }: { isActive: boolean }) {
   return [
@@ -28,6 +27,8 @@ export function Layout() {
   const { sair } = useSessao()
   const eu = useQuery({ queryKey: ['eu'], queryFn: api.eu })
   const nome = eu.data?.nome || eu.data?.github || ''
+  const papel = eu.data?.papel
+  const painel = { para: '/tl', rotulo: papel === 'tl' ? 'Painel do TL' : 'Painel da turma', Icone: Gauge }
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[232px_minmax(0,1fr)]">
@@ -36,7 +37,7 @@ export function Layout() {
           <Marca />
         </div>
         <nav aria-label="Principal" className="flex gap-1 overflow-x-auto md:flex-col md:gap-0.5">
-          {[...NAV, ...(eu.data?.papel === 'tl' ? [NAV_TL] : [])].map(({ para, rotulo, Icone }) => (
+          {[...NAV, ...(podeVerPainel(papel) ? [painel] : [])].map(({ para, rotulo, Icone }) => (
             <NavLink key={para} to={para} end={para === '/'} className={classeLink}>
               <Icone aria-hidden className="size-[18px] flex-none" />
               {rotulo}
