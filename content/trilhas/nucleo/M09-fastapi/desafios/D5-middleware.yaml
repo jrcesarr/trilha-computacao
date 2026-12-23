@@ -1,0 +1,24 @@
+id: nucleo.M09.D5
+titulo: Um middleware de tempo de resposta
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M09.D3]
+repositorio_modelo: itajr-comp/trilha-fastapi-m9
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D5 middleware
+enunciado: |
+  No mesmo repositório, com a `main` atualizada:
+
+  1. Crie a branch `feat/tempo-de-resposta`.
+  2. Em `app/main.py`, escreva um middleware que mede quanto tempo cada requisição levou e adiciona o header `X-Tempo-Resposta`, com o tempo em milissegundos (por exemplo, `1.23ms`).
+  3. O header precisa aparecer em toda resposta, até nas de erro, como um 404.
+  4. Rode `uv run pytest tests/test_d5_middleware.py`, faça o commit e abra o PR.
+
+  Quando o job **D5 middleware** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Comece pelo exemplo da seção Middleware do módulo, e troque o nome do header.
+
+    Use `time.perf_counter()`, que é feito para medir intervalos, e multiplique a diferença por 1000 para ter milissegundos.
+explicacao_pos: |
+  O mesmo middleware vale para a rota que existe hoje e para as que você ainda vai criar, sem mexer nelas. É por isso que log, tempo de resposta e CORS ficam em middleware: são coisas de toda requisição, e não de uma rota.

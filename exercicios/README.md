@@ -7,6 +7,7 @@ Alguns desafios da trilha são feitos num repositório de verdade no GitHub. O c
 | `trilha-git-m2/` | M02 D5, primeiro PR | Criar o repositório público `trilha-git-m2` na organização e subir os arquivos da pasta. Em Settings > Branches, proteger a `main`. |
 | `trilha-git-m2-conflito/` | M02 D6, resolver conflito | Rodar `./criar.sh <org>` e seguir o que ele imprime. O repositório precisa ser marcado como template. |
 | `trilha-landing-m3/` | M03 D5, landing por PR | Criar o repositório público `trilha-landing-m3` com os arquivos da pasta e marcar como template. |
+| `trilha-fastapi-m9/` | M09 D3 a D6, API de tarefas | Criar o repositório público `trilha-fastapi-m9` com os arquivos da pasta (inclusive `.github/`) e marcar como template. Os nomes dos jobs em `.github/workflows/testes.yml` são os `job_do_ci` dos desafios: se mudar um, mude o outro. |
 
 O nome da organização aparece em `repositorio_modelo` nos desafios de repositório (`grep -rn repositorio_modelo content/`). Se a organização mudar, mude lá também.
 

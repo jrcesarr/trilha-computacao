@@ -144,7 +144,13 @@ export function PainelDesafio({
         )}
 
         {d.tipo === 'repositorio' && (
-          <Repositorio modelo={d.repositorio_modelo} verificacoes={d.verificacoes} url={r.url} aoMudar={(url) => mudar({ url })} />
+          <Repositorio
+            modelo={d.repositorio_modelo}
+            verificacoes={d.verificacoes}
+            jobDoCi={d.job_do_ci}
+            url={r.url}
+            aoMudar={(url) => mudar({ url })}
+          />
         )}
       </fieldset>
 

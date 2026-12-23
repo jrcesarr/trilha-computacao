@@ -1,0 +1,36 @@
+id: nucleo.M09.D1
+titulo: Caminho, query ou corpo?
+tipo: associar
+direita_repete: true
+enunciado: |
+  Para cada parâmetro destas rotas, diga de onde o FastAPI vai tirar o valor.
+
+  ```python
+  @app.get("/itens/{id}")
+  def ver_item(id: int, detalhes: bool = False): ...
+
+  @app.post("/pedidos")
+  def criar_pedido(
+      dados: PedidoCriar,
+      cupom: str | None = None,
+  ): ...
+
+  @app.get("/usuarios/{usuario_id}/pedidos")
+  def pedidos_do_usuario(
+      usuario_id: int,
+      pagina: int = 1,
+  ): ...
+  ```
+
+  O `PedidoCriar` é um modelo Pydantic.
+pares:
+  - {esquerda: "id, em ver_item", direita: "Caminho"}
+  - {esquerda: "detalhes, em ver_item", direita: "Query"}
+  - {esquerda: "dados, em criar_pedido", direita: "Corpo"}
+  - {esquerda: "cupom, em criar_pedido", direita: "Query"}
+  - {esquerda: "usuario_id, em pedidos_do_usuario", direita: "Caminho"}
+  - {esquerda: "pagina, em pedidos_do_usuario", direita: "Query"}
+explicacao_pos: |
+  A regra do FastAPI: se o nome aparece entre chaves no caminho, é de caminho. Se o tipo é um modelo Pydantic, é o corpo. O resto vira query.
+
+  Então `POST /pedidos?cupom=BIXO10` com o pedido em JSON no corpo chama `criar_pedido` com os dois. E `GET /usuarios/7/pedidos?pagina=2` chama `pedidos_do_usuario(usuario_id=7, pagina=2)`.

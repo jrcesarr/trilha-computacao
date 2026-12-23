@@ -1,0 +1,34 @@
+id: nucleo.M09.D8
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M09.D2]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Como faço uma rota para atualizar o perfil do usuário?
+resposta_ia: |
+  Receba os dados como dict e atualize o usuário:
+
+  @app.patch("/eu")
+  def atualizar_perfil(
+      dados: dict,
+      usuario=Depends(usuario_atual),
+  ):
+      usuario.update(dados)
+      banco.salvar(usuario)
+      return usuario
+analise:
+  alternativas:
+    - {id: a, texto: "Sem um modelo Pydantic, o cliente manda o campo que quiser, como {\"is_admin\": true}, e o update grava. Faltou um PerfilAtualizar só com os campos que a pessoa pode mudar"}
+    - {id: b, texto: "O método certo para atualizar é PUT, e não PATCH"}
+    - {id: c, texto: "O Depends deixa a rota mais lenta, porque roda a cada requisição"}
+    - {id: d, texto: "A resposta está certa: o dict aceita qualquer formato, e é mais flexível"}
+  corretas: [a]
+explicacao_pos: |
+  O `dict` desliga a validação: entra qualquer chave, com qualquer valor. Com um modelo, só passam os campos que ele tem:
+
+  ```python
+  class PerfilAtualizar(BaseModel):
+      nome: str | None = None
+      bio: str | None = None
+  ```
+
+  E repare no `return usuario`: sem `response_model`, a resposta ainda devolve a `senha_hash`. O PATCH, aliás, é o método certo para mudar só alguns campos.

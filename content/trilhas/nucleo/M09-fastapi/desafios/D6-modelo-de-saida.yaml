@@ -1,0 +1,22 @@
+id: nucleo.M09.D6
+titulo: A senha_hash não sai
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M09.D3]
+repositorio_modelo: itajr-comp/trilha-fastapi-m9
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D6 modelo de saída
+enunciado: |
+  No mesmo repositório, abra `http://localhost:8000/usuarios/1` com a API rodando. A resposta traz a `senha_hash` e o `is_admin` do usuário.
+
+  1. Crie a branch `fix/usuario-publico`.
+  2. Em `app/schemas/usuario.py`, crie o modelo `UsuarioPublico`, com o `id`, o `nome` e o `email`.
+  3. Em `app/routers/usuarios.py`, use esse modelo como `response_model` da rota.
+  4. Rode `uv run pytest tests/test_d6_usuario_publico.py`, faça o commit e abra o PR.
+
+  Quando o job **D6 modelo de saída** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    Você não precisa mudar o service nem o corpo da função. O `response_model` filtra o que sai: o FastAPI pega o dicionário que a função devolveu e deixa só os campos do modelo.
+explicacao_pos: |
+  Com o modelo de saída, um campo novo no banco não sai na resposta até alguém pôr ele no `UsuarioPublico`. Sem o modelo, é o contrário: todo campo novo vaza, até alguém lembrar de tirar.

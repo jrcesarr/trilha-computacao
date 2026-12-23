@@ -1,0 +1,24 @@
+id: nucleo.M09.D4
+titulo: Buscar tarefa, com 404
+tipo: repositorio
+dificuldade: media
+depende_de: [nucleo.M09.D3]
+repositorio_modelo: itajr-comp/trilha-fastapi-m9
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: "D4 GET /tarefas/{id}"
+enunciado: |
+  No mesmo repositório do D3, com o PR do D3 já na `main`:
+
+  1. Atualize a `main` com `git pull` e crie a branch `feat/buscar-tarefa`.
+  2. Em `app/routers/tarefas.py`, crie o `GET /tarefas/{id}`, que devolve a tarefa com aquele id.
+  3. Se a tarefa não existe, devolva 404 com `HTTPException`.
+  4. Rode `uv run pytest tests/test_d4_buscar_tarefa.py`, faça o commit e abra o PR.
+
+  Quando o job **D4 GET /tarefas/{id}** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    O `servico.buscar(id)` devolve a tarefa, ou `None` quando ela não existe. Confira o `None` antes de devolver.
+
+    O teste `test_id_que_nao_e_numero_da_422` passa sozinho se o parâmetro for `id: int`: o FastAPI recusa o `abc` antes de chamar a sua função.
+explicacao_pos: |
+  O service devolve `None` e não sabe nada de HTTP. Quem decide que "não existe" vira 404 é a rota. Se amanhã um script usar o mesmo service, ele trata o `None` do jeito dele.

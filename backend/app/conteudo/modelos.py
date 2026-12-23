@@ -245,6 +245,16 @@ class Repositorio(DesafioBase):
     tipo: Literal["repositorio"]
     repositorio_modelo: str
     verificacoes: list[Verificacao]
+    job_do_ci: str | None = Field(
+        default=None,
+        description="Com ci_verde: o nome do job do CI que precisa passar (um por desafio). Sem isto, todos.",
+    )
+
+    @model_validator(mode="after")
+    def _job_so_com_ci(self) -> Repositorio:
+        if self.job_do_ci and "ci_verde" not in self.verificacoes:
+            raise ValueError("job_do_ci só vale com a verificação ci_verde")
+        return self
 
 
 class CodigoVerificacao(DesafioBase):
