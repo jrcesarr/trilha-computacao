@@ -4,6 +4,7 @@ import { NavLink, Outlet } from 'react-router'
 import { useSessao } from '../auth/contexto'
 import { api } from '../lib/api'
 import { Marca } from './Marca'
+import { Rodape } from './Rodape'
 
 const NAV = [
   { para: '/', rotulo: 'Início', Icone: House },
@@ -60,9 +61,12 @@ export function Layout() {
           </button>
         </div>
       </aside>
-      <main className="w-full max-w-[1200px] px-[max(4vw,16px)] pt-7 pb-14">
-        <Outlet />
-      </main>
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <main className="w-full max-w-[1200px] flex-1 px-[max(4vw,16px)] pt-7 pb-14">
+          <Outlet />
+        </main>
+        <Rodape />
+      </div>
     </div>
   )
 }
