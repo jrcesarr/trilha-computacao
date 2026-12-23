@@ -1,0 +1,15 @@
+id: nucleo.M10.D9
+titulo: O botão só aparece para o admin
+tipo: multipla_escolha
+depende_de: [nucleo.M10.D7]
+enunciado: Um colega diz que não precisa conferir permissão no back, porque o botão de apagar só aparece para o admin. O que você responde?
+alternativas:
+  - {id: a, texto: "Concordo, desde que o front também confira o papel antes de chamar a API"}
+  - {id: b, texto: "Concordo, porque o token é assinado e o usuário não consegue mudar o papel dele"}
+  - {id: c, texto: "Qualquer pessoa logada chama o DELETE direto, pelo Console, pelo curl ou pelo Bruno, com o próprio token. Esconder o botão é experiência, e a permissão precisa ser conferida no back"}
+  - {id: d, texto: "Concordo, se o CORS estiver liberando só o domínio do front"}
+corretas: [c]
+explicacao_pos: |
+  O front roda no computador de quem usa, e essa pessoa controla tudo nele: o código, o Console, as requisições. A API não sabe se a requisição veio do botão ou não.
+
+  O token ser assinado garante quem a pessoa é, mas não impede que ela chame uma rota que o front escondeu. E o CORS não vale fora do navegador. A única regra que vale é a que a API confere.

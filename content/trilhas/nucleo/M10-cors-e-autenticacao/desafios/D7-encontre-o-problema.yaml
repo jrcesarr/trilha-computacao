@@ -1,0 +1,33 @@
+id: nucleo.M10.D7
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M10.D3]
+enunciado: Esta rota apaga um pedido. Ela pede login, mas tem uma falha grave. Marque a linha e escolha o motivo.
+linguagem: python
+codigo: |
+  @router.delete("/pedidos/{id}", status_code=204)
+  def apagar_pedido(
+      id: int,
+      usuario: Annotated[Usuario, Depends(usuario_atual)],
+  ):
+      pedido = servico.buscar(id)
+      if pedido is None:
+          raise HTTPException(404, "Pedido não encontrado")
+      servico.apagar(id)
+linhas_corretas: [9]
+motivo:
+  alternativas:
+    - {id: a, texto: "Não confere o dono: qualquer usuário logado apaga o pedido de qualquer outro, só trocando o id na URL"}
+    - {id: b, texto: "Deveria devolver 200, e não 204"}
+    - {id: c, texto: "O id deveria vir no corpo, e não na URL"}
+    - {id: d, texto: "Faltou conferir o token de novo dentro da função"}
+  corretas: [a]
+explicacao_pos: |
+  O `Depends(usuario_atual)` garante que alguém está logado (autenticação), mas a rota nunca usa o `usuario`. Falta a autorização, antes de apagar:
+
+  ```python
+  if pedido.usuario_id != usuario.id:
+      raise HTTPException(403, "Sem permissão")
+  ```
+
+  Essa falha tem nome: IDOR (referência direta insegura a objeto). Ela está entre as mais comuns em APIs, porque tudo funciona no teste com um usuário só.

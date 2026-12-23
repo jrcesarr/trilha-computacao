@@ -1,0 +1,28 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um job por desafio: no site, cada desafio confere só o seu.
+jobs:
+  d5:
+    name: D5 CORS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run pytest tests/test_d5_cors.py
+
+  d6:
+    name: D6 só o dono apaga
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run pytest tests/test_d6_apagar_so_o_dono.py

@@ -1,0 +1,52 @@
+id: nucleo.M10.D4
+titulo: O que tem dentro do JWT?
+tipo: multipla_escolha
+depende_de: [nucleo.M10.D3]
+enunciado: |
+  Este é um JWT de exemplo, assinado com uma chave de mentira:
+
+  ```
+  eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzZjZjMmE5ZS0wYjFkLTRjOGUtOWE1MS03ZDJlOGY0YjZjMTAiLCJlbWFpbCI6ImJpYUBjb21wLmRldiIsInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYXVkIjoiYXV0aGVudGljYXRlZCIsImlhdCI6MTc2NzIzMjgwMCwiZXhwIjoxNzY3MjM2NDAwfQ.vlU9ROFcO3_jIS8DxF6N1uIk13BxxMRS7Z0OyWDfKcc
+  ```
+
+  Decodifique na sua máquina e responda: de quem é o token, e quando ele expira (no horário de Brasília)?
+alternativas:
+  - {id: a, texto: "Da bia@comp.dev, e expira em 1º de janeiro de 2026, à meia-noite"}
+  - {id: b, texto: "Da bia@comp.dev, e expira em 31 de dezembro de 2025, às 23h"}
+  - {id: c, texto: "Do usuário authenticated, e expira em 1º de janeiro de 2026, à meia-noite"}
+  - {id: d, texto: "Não dá para saber sem a chave que assinou o token"}
+corretas: [a]
+dica:
+  texto: |
+    Com o `uv` do M08, num projeto com o `pyjwt` (`uv add pyjwt`):
+
+    ```python
+    import jwt
+    from datetime import datetime
+
+    dados = jwt.decode(
+        TOKEN,
+        options={"verify_signature": False},
+    )
+    print(dados)
+    print(datetime.fromtimestamp(dados["exp"]))
+    ```
+
+    O `fromtimestamp` mostra a data no fuso da sua máquina. O `role` e o `aud` valem `authenticated` para todo usuário logado: quem é a pessoa está no `sub` e no `email`.
+explicacao_pos: |
+  Os dados são:
+
+  ```json
+  {
+    "sub": "3f6c2a9e-0b1d-4c8e-9a51-7d2e8f4b6c10",
+    "email": "bia@comp.dev",
+    "role": "authenticated",
+    "aud": "authenticated",
+    "iat": 1767232800,
+    "exp": 1767236400
+  }
+  ```
+
+  O `exp` 1767236400 é 1º de janeiro de 2026, às 3h em UTC, que é meia-noite em Brasília. O `iat` (quando foi emitido) é uma hora antes: o token vale por uma hora.
+
+  Você leu tudo sem a chave. A chave só serve para conferir a assinatura, ou seja, se alguém mexeu no token. Por isso, nada secreto vai dentro de um JWT.

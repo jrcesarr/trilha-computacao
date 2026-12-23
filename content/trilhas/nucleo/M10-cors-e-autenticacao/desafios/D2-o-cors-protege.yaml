@@ -1,0 +1,18 @@
+id: nucleo.M10.D2
+titulo: O CORS protege contra isto?
+tipo: associar
+direita_repete: true
+enunciado: |
+  A API da Comp em `https://api.comp.dev` libera, pelo CORS, só a origem `https://comp.dev`. Para cada situação, o CORS impede ou não impede?
+pares:
+  - {esquerda: "Alguém chama a API pelo curl, com um token roubado", direita: "Não impede"}
+  - {esquerda: "Um site malicioso, aberto no navegador da vítima, tenta ler a resposta da API", direita: "Impede"}
+  - {esquerda: "Um servidor em Python de outra empresa chama a API", direita: "Não impede"}
+  - {esquerda: "Alguém usa o Bruno para mandar um DELETE na API", direita: "Não impede"}
+  - {esquerda: "Uma página em https://outro.dev, no navegador, faz um fetch com o header Authorization", direita: "Impede"}
+explicacao_pos: |
+  O CORS é uma regra do navegador, que protege quem está usando o navegador. O `curl`, o Bruno e outros servidores nem olham os headers de CORS.
+
+  No caso do `fetch` com `Authorization`, o navegador manda o preflight antes, a API não libera `https://outro.dev`, e a requisição de verdade nem sai.
+
+  Então, contra quem chama a API direto, a proteção é outra: conferir o token em toda rota (autenticação) e conferir se a pessoa pode fazer aquilo (autorização).
