@@ -1,0 +1,30 @@
+id: nucleo.M13.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M13.D2]
+enunciado: Este Dockerfile está numa pasta com `.env` e `.venv`, e não existe `.dockerignore`. Marque a linha com problema e escolha todos os motivos.
+linguagem: dockerfile
+codigo: |
+  FROM python:3.12-slim
+  COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
+  WORKDIR /app
+  COPY . .
+  RUN uv sync --frozen --no-dev
+  CMD ["sh", "iniciar.sh"]
+linhas_corretas: [4]
+motivo:
+  multiplas: true
+  alternativas:
+    - {id: a, texto: "Copia o .env, com os segredos, para dentro da imagem: quem tiver a imagem lê as senhas"}
+    - {id: b, texto: "Copia a .venv da máquina, que não serve no Linux do container e deixa a imagem enorme"}
+    - {id: c, texto: "Copia o código antes de instalar as dependências: mudar uma rota reinstala tudo"}
+    - {id: d, texto: "O COPY não funciona sem um WORKDIR antes"}
+  corretas: [a, b, c]
+explicacao_pos: |
+  São três problemas na mesma linha. Os dois primeiros se resolvem com um `.dockerignore` com `.env`, `.venv` e `.git`. O terceiro, copiando o `pyproject.toml` e o `uv.lock` primeiro:
+
+  ```dockerfile
+  COPY pyproject.toml uv.lock ./
+  RUN uv sync --frozen --no-dev --no-install-project
+  COPY . .
+  ```

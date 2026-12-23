@@ -1,0 +1,21 @@
+id: nucleo.M13.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M13.D4]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Meu container da API não acha o banco, que é outro serviço do Compose. Como conecto?
+resposta_ia: |
+  Use o localhost, porque o banco está na mesma máquina:
+
+  DATABASE_URL=postgresql+psycopg://postgres:senha@localhost:5432/app
+analise:
+  alternativas:
+    - {id: a, texto: "Dentro do container, localhost é o próprio container da API, onde não há banco. No Compose, o host é o nome do serviço, como db"}
+    - {id: b, texto: "Falta publicar a porta 5432 do banco para a API conseguir chegar nele"}
+    - {id: c, texto: "O certo é usar o IP da sua máquina no lugar de localhost"}
+    - {id: d, texto: "Está certo, e o erro deve ser a senha"}
+  corretas: [a]
+explicacao_pos: |
+  Cada container tem a própria rede, e o `localhost` de cada um é ele mesmo. O Compose cria uma rede interna em que os serviços se acham pelo nome: `postgresql+psycopg://postgres:senha@db:5432/app`.
+
+  Publicar a porta do banco (alternativa b) não ajuda a API, que já está na rede interna, e ainda deixa o banco aberto para fora.

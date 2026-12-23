@@ -1,0 +1,23 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  d5:
+    name: D5 compose sobe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # Um .env com um segredo de mentira: ele não pode acabar dentro da imagem.
+      - run: cp .env.example .env && echo "SEGREDO_DE_TESTE=nao-pode-ir-para-a-imagem" >> .env
+      - run: docker compose up -d --build
+      - run: python3 scripts/conferir.py
+      - if: failure()
+        run: docker compose ps -a && docker compose logs

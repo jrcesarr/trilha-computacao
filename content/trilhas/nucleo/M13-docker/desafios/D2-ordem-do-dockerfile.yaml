@@ -1,0 +1,18 @@
+id: nucleo.M13.D2
+titulo: A ordem que aproveita o cache
+tipo: ordenar
+depende_de: [nucleo.M13.D1]
+enunciado: Ordene as linhas do Dockerfile da API para que mudar uma rota não reinstale as dependências.
+blocos:
+  - {id: a, texto: "FROM python:3.12-slim"}
+  - {id: b, texto: "WORKDIR /app"}
+  - {id: c, texto: "COPY pyproject.toml uv.lock ./"}
+  - {id: d, texto: "RUN uv sync --frozen --no-dev --no-install-project"}
+  - {id: e, texto: "COPY . ."}
+  - {id: f, texto: "CMD [\"sh\", \"iniciar.sh\"]"}
+ordens_validas:
+  - [a, b, c, d, e, f]
+explicacao_pos: |
+  O `FROM` vem sempre primeiro, e o `WORKDIR` antes de copiar qualquer coisa. Depois, o que muda pouco (as dependências) antes do que muda muito (o código).
+
+  Com o `COPY . .` antes do `RUN uv sync`, qualquer mudança no código invalidaria o cache da instalação, e cada `docker build` levaria minutos em vez de segundos.

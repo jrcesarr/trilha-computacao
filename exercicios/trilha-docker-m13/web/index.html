@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Catálogo da Trilha</title>
+  </head>
+  <body>
+    <main>
+      <h1>Catálogo da Trilha</h1>
+      <p id="estado">Carregando os itens da API…</p>
+      <ul id="itens"></ul>
+    </main>
+    <script>
+      // A página roda no navegador: a API é localhost:8000, na sua máquina.
+      fetch('http://localhost:8000/itens')
+        .then((r) => r.json())
+        .then((itens) => {
+          document.getElementById('estado').textContent = `${itens.length} itens`
+          for (const item of itens) {
+            const li = document.createElement('li')
+            li.textContent = `${item.nome}, de ${item.dono}`
+            document.getElementById('itens').append(li)
+          }
+        })
+        .catch(() => {
+          document.getElementById('estado').textContent = 'A API não respondeu. Ela está rodando?'
+        })
+    </script>
+  </body>
+</html>

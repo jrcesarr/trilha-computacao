@@ -1,0 +1,14 @@
+id: nucleo.M13.D3
+titulo: O que cada comando faz
+tipo: associar
+depende_de: [nucleo.M13.D1]
+enunciado: Associe cada comando ao que ele faz.
+pares:
+  - {esquerda: "docker build -t catalogo .", direita: "Monta uma imagem a partir do Dockerfile"}
+  - {esquerda: "docker run -p 8000:8000 catalogo", direita: "Sobe um container de uma imagem"}
+  - {esquerda: "docker ps", direita: "Lista os containers rodando"}
+  - {esquerda: "docker logs -f api", direita: "Mostra o que o container imprimiu, ao vivo"}
+  - {esquerda: "docker exec -it api sh", direita: "Abre um terminal dentro de um container rodando"}
+  - {esquerda: "docker compose down", direita: "Para e apaga os containers do projeto"}
+explicacao_pos: |
+  Quando algo não funciona, a ordem costuma ser: `docker compose ps` (o container está rodando ou saiu?), `docker compose logs api` (qual foi o erro?) e, se precisar olhar dentro, `docker compose exec api sh`.
