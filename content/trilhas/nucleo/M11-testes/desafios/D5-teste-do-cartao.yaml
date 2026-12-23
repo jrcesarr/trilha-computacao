@@ -1,0 +1,24 @@
+id: nucleo.M11.D5
+titulo: Teste do botão de favoritar
+tipo: repositorio
+dificuldade: facil
+depende_de: [nucleo.M11.D3]
+repositorio_modelo: itajr-comp/trilha-testes-m11
+verificacoes: [pr_aberto, nao_da_main, ci_verde]
+job_do_ci: D5 teste do CartaoItem
+enunciado: |
+  No mesmo repositório, agora no front, na pasta `front/`:
+
+  1. Crie a branch `test/cartao-item` e rode `npm install` dentro de `front/`.
+  2. Em `front/src/CartaoItem.test.tsx`, escreva um teste que clica no botão **Favoritar** e confere que ele passa a mostrar **Favoritado**.
+  3. Confira com `npm run mutacao`, que roda o seu teste no componente certo e numa versão em que o clique não faz nada.
+  4. Faça o commit e abra o PR.
+
+  Quando o job **D5 teste do CartaoItem** passar, cole aqui o link do PR e faça o merge.
+dica:
+  texto: |
+    O teste que já está no arquivo mostra o `render` e o `screen`. Para clicar, use `await userEvent.click(...)`, e lembre de pôr `async` no `it`.
+
+    Ache o botão pelo papel e pelo texto: `screen.getByRole('button', { name: 'Favoritar' })`.
+explicacao_pos: |
+  O teste não olha o `useState` do componente: ele clica e confere o texto, como uma pessoa. Se amanhã o favorito passar a ser salvo no servidor, o teste continua valendo.

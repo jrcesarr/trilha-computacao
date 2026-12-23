@@ -759,3 +759,68 @@
   frase: 'O conjunto de regras sobre quem pode fazer o quê no sistema. Fica no back: esconder um botão no front não controla nada.'
   analogia: As chaves de cada sala e quem recebe cada uma.
   modulo: nucleo.M10
+- id: teste-automatizado
+  termo: Teste automatizado
+  frase: Um código que confere o seu código, rodando sozinho a cada mudança. Garante que os casos testados funcionam, e não que não existe bug.
+  analogia: 'O alarme do carro: você liga uma vez, e ele vigia sempre.'
+  modulo: nucleo.M11
+- id: assert
+  termo: Assert
+  frase: A linha do teste que confere o resultado. Se a condição for falsa, o teste falha e mostra o que veio e o que era esperado.
+  analogia: O gabarito da prova.
+  modulo: nucleo.M11
+- id: pytest
+  termo: pytest
+  frase: A ferramenta de testes do Python. Acha sozinha as funções que começam com test_ e mostra quais falharam.
+  analogia: O fiscal que passa de mesa em mesa recolhendo as provas.
+  modulo: nucleo.M11
+- id: vitest
+  termo: Vitest
+  frase: A ferramenta de testes do front, que usa a mesma configuração do Vite. Os testes usam describe, it e expect.
+  analogia: O pytest do front.
+  modulo: nucleo.M11
+- id: teste-unitario
+  termo: Teste unitário
+  frase: O teste de uma função ou de um componente sozinho. É o mais rápido, e quando falha, aponta o lugar exato.
+  analogia: Testar cada peça antes de montar o móvel.
+  modulo: nucleo.M11
+- id: teste-de-integracao
+  termo: Teste de integração
+  frase: O teste de partes de verdade trabalhando juntas, como a rota, o service e o banco. Pega o erro que só aparece na junção.
+  analogia: Conferir se a gaveta encaixa no móvel montado.
+  modulo: nucleo.M11
+- id: teste-ponta-a-ponta
+  termo: Teste ponta a ponta
+  frase: 'O teste do sistema inteiro, num navegador, como uma pessoa usaria. É o mais realista e o mais lento: use poucos, nos fluxos principais.'
+  analogia: O test drive do carro pronto.
+  modulo: nucleo.M11
+- id: testclient
+  termo: TestClient
+  frase: O cliente de testes do FastAPI, que faz requisições para o app sem subir o servidor.
+  analogia: Um cliente de mentira que pede no balcão, só para ver se a cozinha responde certo.
+  modulo: nucleo.M11
+- id: testing-library
+  termo: Testing Library
+  frase: 'A biblioteca que renderiza um componente nos testes e acha os elementos como uma pessoa: pelo texto e pelo papel, como botão ou título.'
+  analogia: Testar o controle remoto apertando os botões, e não abrindo o aparelho.
+  modulo: nucleo.M11
+- id: caso-de-borda
+  termo: Caso de borda
+  frase: 'Um valor no limite de uma regra, onde os bugs moram: lista vazia, zero, texto gigante, ou exatamente o valor de um limite.'
+  analogia: Testar a ponte com o peso máximo da placa, e não com uma bicicleta.
+  modulo: nucleo.M11
+- id: mock
+  termo: Mock
+  frase: Uma versão de mentira de algo que o teste não controla, como uma API externa, a data de hoje ou o login. Use pouco.
+  analogia: O dublê, que entra só na cena perigosa.
+  modulo: nucleo.M11
+- id: cobertura
+  termo: Cobertura
+  frase: Quanto do código rodou durante os testes. Aponta o que ninguém testou, mas 100% não quer dizer que os testes conferem alguma coisa.
+  analogia: Passar por todas as salas da casa não quer dizer que você conferiu se as luzes acendem.
+  modulo: nucleo.M11
+- id: teste-de-mutacao
+  termo: Teste de mutação
+  frase: Plantar um bug no código e ver se algum teste falha. Se todos passam com o código errado, falta teste.
+  analogia: Esconder uma moeda falsa no caixa para ver se o caixa percebe.
+  modulo: nucleo.M11

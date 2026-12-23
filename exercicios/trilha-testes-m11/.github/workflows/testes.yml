@@ -1,0 +1,46 @@
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Um job por desafio: no site, cada desafio confere só o seu.
+# Cada job roda os seus testes no código certo (precisam passar) e nas versões
+# com bug de mutantes/ (precisam falhar).
+jobs:
+  d3:
+    name: D3 testes do desconto
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run python scripts/mutacao.py app/desconto.py tests/test_desconto.py mutantes/d3
+
+  d4:
+    name: D4 testes do DELETE
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv run python scripts/mutacao.py app/routers/itens.py tests/test_apagar_item.py mutantes/d4
+
+  d5:
+    name: D5 teste do CartaoItem
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: front/package-lock.json
+      - run: npm ci
+      - run: npm run mutacao

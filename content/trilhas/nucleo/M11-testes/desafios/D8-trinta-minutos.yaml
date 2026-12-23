@@ -1,0 +1,15 @@
+id: nucleo.M11.D8
+titulo: Trinta minutos para testar
+tipo: multipla_escolha
+depende_de: [nucleo.M11.D6]
+enunciado: Você tem 30 minutos para testar uma feature de pagamento antes do prazo. O que você testa primeiro?
+alternativas:
+  - {id: a, texto: "Um teste ponta a ponta do fluxo inteiro, porque é o que mais se parece com o uso real"}
+  - {id: b, texto: "Os testes que deixam a cobertura em 100%, para o relatório ficar verde"}
+  - {id: c, texto: "As regras que mexem com dinheiro e acesso: o valor cobrado (com os casos de borda), quem pode pagar ou ver cada pedido, e o que acontece quando o pagamento falha"}
+  - {id: d, texto: "O componente da tela de pagamento, porque é o que o cliente vê"}
+corretas: [c]
+explicacao_pos: |
+  Com pouco tempo, teste onde um bug custa mais. Num pagamento, é cobrar o valor errado, deixar alguém ver ou pagar o pedido de outra pessoa, ou marcar como pago o que falhou. São testes unitários e de integração, rápidos de escrever, e cada um protege contra um prejuízo de verdade.
+
+  O ponta a ponta é valioso, mas leva mais de 30 minutos para ficar estável. A cobertura em 100% não diz se as regras estão certas. E a tela importa, mas um botão desalinhado custa menos que uma cobrança errada.
