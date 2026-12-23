@@ -2,10 +2,10 @@ import { ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { AviaoItaJr } from './AviaoItaJr'
 
-/* Quem toca a trilha: a liderança primeiro, depois os gerentes. */
+/* Quem toca a trilha: o Tech Lead primeiro, depois o diretor e os gerentes. */
 const EQUIPE = [
-  { apelido: 'Peter Pan', cargo: 'Diretor' },
   { apelido: 'Lhalho', cargo: 'Tech Lead' },
+  { apelido: 'Peter Pan', cargo: 'Diretor' },
   { apelido: 'Ecstasy', cargo: 'Gerente' },
   { apelido: 'Sheldon', cargo: 'Gerente' },
   { apelido: 'Artificial', cargo: 'Gerente' },
