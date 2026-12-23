@@ -1,0 +1,15 @@
+id: nucleo.M05.D1
+titulo: Os arquivos do projeto
+tipo: associar
+enunciado: Você rodou `npm create vite@latest` com o template React + TypeScript. Associe cada arquivo ou pasta ao seu papel.
+pares:
+  - {esquerda: "index.html", direita: "A página que o navegador abre, com a div onde o React desenha"}
+  - {esquerda: "src/main.tsx", direita: "O ponto de entrada: liga o React à div e renderiza o App"}
+  - {esquerda: "src/App.tsx", direita: "O componente principal, por onde você começa a editar"}
+  - {esquerda: "package.json", direita: "O nome do projeto, os scripts (dev, build) e a lista de dependências"}
+  - {esquerda: "node_modules/", direita: "O código das dependências, baixado pelo npm install. Nunca vai para o Git"}
+  - {esquerda: "vite.config.ts", direita: "A configuração do Vite, como os plugins"}
+explicacao_pos: |
+  O caminho de uma página: o navegador abre o `index.html`, que carrega o `main.tsx`, que renderiza o `App` dentro da `div#root`. O resto da aplicação são componentes que o `App` usa.
+
+  O `node_modules` pode ter centenas de MB e é recriado por qualquer um com `npm install`, a partir do `package.json`. Por isso ele fica no `.gitignore`.

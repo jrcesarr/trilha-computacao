@@ -8,6 +8,10 @@
  * - `html`: o código do bixo é a página inteira, e os testes vêm num script no fim.
  * - `js`: a página é fixa (a do desafio, ou uma em branco), e o código do bixo roda num script
  *   próprio, entre o preparo e os testes. Erro no código vira um resultado reprovado, com a linha.
+ * - `ts` (TypeScript com React): o compilador roda aqui, fora do iframe (ts/compilarTs.ts), e
+ *   confere os tipos. O código e os testes vão para o iframe já em JavaScript (CommonJS), com o
+ *   React de public/editor/runtime-react.js. Os testes ganham renderizar(), clicar(), digitar()
+ *   e texto().
  *
  * Formato do arquivo de testes:
  *
@@ -19,7 +23,7 @@
  * iguais(a, b) (compara arrays e objetos pelo conteúdo) e mostrar(valor) (para mensagens).
  */
 
-export type LinguagemEditor = 'html' | 'js'
+export type LinguagemEditor = 'html' | 'js' | 'ts'
 
 export interface ResultadoTeste {
   nome: string
@@ -35,6 +39,7 @@ export interface Execucao {
 
 export const TIPO_MENSAGEM = 'trilha-testes'
 export const NOME_ERRO_DO_CODIGO = 'Seu código roda sem erro'
+export const NOME_ERRO_DE_TIPO = 'O TypeScript não aponta nenhum erro'
 const TEMPO_LIMITE_MS = 5000
 const PAGINA_EM_BRANCO = '<!doctype html>\n<html lang="pt-BR">\n<head><meta charset="utf-8" /></head>\n<body></body>\n</html>'
 
@@ -71,7 +76,7 @@ function preparo(linhaDoCodigo: number | null): string {
 })()`
 }
 
-function executor(testes: string, nonce: string): string {
+function executor(testes: string, nonce: string, antes: ResultadoTeste[] = []): string {
   return `
 (() => {
   const testes = []
@@ -81,7 +86,7 @@ function executor(testes: string, nonce: string): string {
     '*',
   )
   window.addEventListener('load', async () => {
-    const resultados = []
+    const resultados = ${JSON.stringify(antes)}
     if (window.__trilha.erros.length) {
       resultados.push({ nome: ${JSON.stringify(NOME_ERRO_DO_CODIGO)}, passou: false, erro: window.__trilha.erros[0] })
     }
@@ -104,13 +109,52 @@ ${testes}
 })()`
 }
 
+/** O código já compilado de um desafio em TS (o compilador roda fora do iframe). */
+export interface CodigoTs {
+  js: string
+  jsTestes: string
+  errosDeTipo: string[]
+  /** Endereço do site, de onde o iframe carrega o React. */
+  origem: string
+}
+
+function documentoTs(c: CodigoTs, nonce: string, pagina: string | null): string {
+  const antes: ResultadoTeste[] = [
+    { nome: NOME_ERRO_DE_TIPO, passou: c.errosDeTipo.length === 0, erro: c.errosDeTipo.join('\n') || undefined },
+  ]
+  // Os módulos compilados usam require e exports (CommonJS). O require entrega o React e o código do bixo.
+  const modulos = `
+window.__trilha.modulos = Object.assign({}, window.__trilhaReact.modulos)
+window.require = (nome) => {
+  if (nome in window.__trilha.modulos) return window.__trilha.modulos[nome]
+  throw new Error('Este módulo não existe aqui: ' + nome)
+}
+Object.assign(window, window.__trilhaReact.ajudantes)
+window.__trilha.modulos['./desafio'] = {}`
+  const embrulhar = (js: string, exportsDe: string) => `(function (exports, require) {\n${js}\n})(${exportsDe}, window.require)`
+  return [
+    pagina ?? PAGINA_EM_BRANCO,
+    `<script src="${c.origem}/editor/runtime-react.js"></script>`,
+    `<script>${protegerScript(preparo(null))}</script>`,
+    `<script>${protegerScript(modulos)}</script>`,
+    `<script>${protegerScript(embrulhar(c.js, "window.__trilha.modulos['./desafio']"))}</script>`,
+    `<script>${protegerScript(executor(embrulhar(c.jsTestes, '{}'), nonce, antes))}</script>`,
+    '',
+  ].join('\n')
+}
+
 export function montarDocumento(
   codigo: string,
   testes: string,
   nonce: string,
   linguagem: LinguagemEditor = 'html',
   pagina: string | null = null,
+  ts: CodigoTs | null = null,
 ): string {
+  if (linguagem === 'ts') {
+    if (!ts) throw new Error('em ts, o código precisa vir compilado')
+    return documentoTs(ts, nonce, pagina)
+  }
   const fim = `<script>${protegerScript(executor(testes, nonce))}</script>\n`
   // Em html, nada pode vir antes do <!doctype> do bixo (o navegador entraria no modo de compatibilidade).
   if (linguagem === 'html') return `${codigo}\n<script>${protegerScript(preparo(null))}</script>\n${fim}`
@@ -123,7 +167,7 @@ export function montarDocumento(
 }
 
 /** Carrega o código com os testes no iframe e espera o resultado. */
-export function rodarTestes(
+export async function rodarTestes(
   iframe: HTMLIFrameElement,
   codigo: string,
   testes: string,
@@ -131,6 +175,17 @@ export function rodarTestes(
   pagina: string | null = null,
 ): Promise<Execucao> {
   const nonce = crypto.randomUUID()
+  let compilado: CodigoTs | null = null
+  if (linguagem === 'ts') {
+    const { compilar } = await import('./ts/compilarTs')
+    const c = compilar(codigo, testes)
+    compilado = {
+      js: c.js,
+      jsTestes: c.jsTestes,
+      errosDeTipo: c.erros.map((e) => `Linha ${e.linha}: ${e.mensagem}`),
+      origem: window.location.origin,
+    }
+  }
   return new Promise((resolver) => {
     const terminar = (e: Execucao) => {
       window.removeEventListener('message', aoReceber)
@@ -154,6 +209,6 @@ export function rodarTestes(
       TEMPO_LIMITE_MS,
     )
     window.addEventListener('message', aoReceber)
-    iframe.srcdoc = montarDocumento(codigo, testes, nonce, linguagem, pagina)
+    iframe.srcdoc = montarDocumento(codigo, testes, nonce, linguagem, pagina, compilado)
   })
 }

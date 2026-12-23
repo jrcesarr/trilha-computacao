@@ -340,3 +340,72 @@
   frase: A aba do DevTools onde aparecem os erros e o que o código escreve com console.log, e onde dá para rodar JavaScript na hora.
   analogia: O painel do carro, que acende a luz quando algo dá errado.
   modulo: nucleo.M04
+- id: react
+  termo: React
+  frase: Uma biblioteca para montar a tela a partir dos dados. Você descreve como a tela fica, e ele atualiza o que mudou.
+  analogia: 'Um painel de placar ligado ao jogo. Ninguém apaga e reescreve os números: mudou o placar, o painel acompanha.'
+  modulo: nucleo.M05
+- id: componente
+  termo: Componente
+  frase: Uma função que devolve um pedaço da tela, como um cartão ou um menu, e que pode ser usada várias vezes.
+  analogia: Uma peça de Lego com formato próprio, que você encaixa onde quiser.
+  modulo: nucleo.M05
+- id: jsx
+  termo: JSX
+  frase: O jeito de escrever a tela dentro do JavaScript, com uma sintaxe parecida com HTML, como <h1>{nome}</h1>.
+  analogia: HTML com janelas para o JavaScript. As chaves são as janelas.
+  confunde_com:
+    - {termo: HTML, diferenca: "JSX vira chamadas de JavaScript. Por isso é className, e não class, e toda tag precisa fechar."}
+  modulo: nucleo.M05
+- id: props
+  termo: Props
+  frase: Os dados que um componente pai passa para o filho, como atributos. O filho só lê, nunca altera.
+  analogia: O pedido entregue ao cozinheiro. Ele prepara do jeito pedido, mas não reescreve o pedido.
+  confunde_com:
+    - {termo: Estado, diferenca: "As props vêm de fora e o componente não muda. O estado é do próprio componente, que muda com o set."}
+  modulo: nucleo.M05
+- id: estado
+  termo: Estado
+  frase: Um dado do componente que muda enquanto a tela está aberta e aparece nela. Trocar o estado faz o componente renderizar de novo.
+  analogia: O placar do jogo. Quando muda, todo mundo que olha vê o número novo.
+  modulo: nucleo.M05
+- id: renderizacao
+  termo: Renderização
+  frase: Quando o React chama o componente para saber como a tela deve ficar, compara com a anterior e muda só a diferença.
+  analogia: Tirar uma foto nova e comparar com a antiga para saber o que repintar.
+  modulo: nucleo.M05
+- id: key
+  termo: key
+  frase: Uma identificação estável de cada item de uma lista no React, como o id do dado, para ele saber qual item é qual entre renderizações.
+  analogia: O número da poltrona no cinema. Se as pessoas trocam de lugar, é pelo número que se sabe quem é quem.
+  modulo: nucleo.M05
+- id: vite
+  termo: Vite
+  frase: A ferramenta que cria, roda (npm run dev) e empacota (npm run build) projetos de front, como os de React.
+  analogia: A bancada de trabalho, com as ferramentas já arrumadas.
+  modulo: nucleo.M05
+- id: package-json
+  termo: package.json
+  frase: O arquivo com o nome do projeto, os scripts (dev, build, test) e a lista de dependências com as versões.
+  analogia: A lista de ingredientes da receita, com a marca e o tamanho de cada um.
+  modulo: nucleo.M05
+- id: node-modules
+  termo: node_modules
+  frase: A pasta com o código das dependências, baixado pelo npm install. É grande, recriável e fica fora do Git.
+  analogia: A despensa abastecida a partir da lista de compras. Quem tem a lista enche a sua.
+  modulo: nucleo.M05
+- id: typescript
+  termo: TypeScript
+  frase: JavaScript com tipos. O editor confere se os valores batem com os tipos e avisa do erro antes de rodar.
+  analogia: O corretor ortográfico do código. Sublinha o erro enquanto você escreve.
+  modulo: nucleo.M05
+- id: union
+  termo: Union
+  frase: Um tipo que aceita uma entre algumas opções, como 'pendente' | 'feita'. Qualquer outro valor é erro.
+  analogia: Uma pergunta de múltipla escolha. Só vale marcar uma das alternativas dadas.
+  modulo: nucleo.M05
+- id: inferencia
+  termo: Inferência
+  frase: Quando o TypeScript descobre o tipo sozinho, pelo valor. Em const n = 0, ele já sabe que n é number.
+  analogia: Ver alguém de jaleco no laboratório e deduzir que trabalha ali, sem precisar de crachá.
+  modulo: nucleo.M05

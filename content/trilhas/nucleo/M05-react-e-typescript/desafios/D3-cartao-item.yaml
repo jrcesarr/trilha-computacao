@@ -1,0 +1,44 @@
+id: nucleo.M05.D3
+titulo: O componente CartaoItem
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M05.D2]
+linguagem: ts
+inicial: D3-cartao/inicial.tsx
+testes: D3-cartao/testes.tsx
+enunciado: |
+  Crie o componente `CartaoItem` com as props tipadas: `nome` (texto), `preco` (número) e `favorito` (opcional).
+
+  - O nome aparece num `<h3>`.
+  - O preço aparece como `R$ 2,50`, com vírgula e dois centavos.
+  - Só quando `favorito` for verdadeiro, aparece `★ Favorito`.
+
+  O TypeScript confere os tipos antes dos testes: props sem tipo dão erro.
+dica:
+  texto: |
+    Declare um `type` para as props, com `?` no campo opcional, e receba as props desestruturadas. Para mostrar algo só às vezes, `condicao && <p>...</p>`. Veja um cartão parecido.
+
+    Para o preço, `toFixed(2)` dá dois centavos, e `replace('.', ',')` troca o ponto.
+  arquivo: D3-cartao/dica.tsx
+explicacao_pos: |
+  ```tsx
+  type Props = {
+    nome: string
+    preco: number
+    favorito?: boolean
+  }
+
+  export function CartaoItem(
+    { nome, preco, favorito }: Props,
+  ) {
+    return (
+      <article>
+        <h3>{nome}</h3>
+        <p>R$ {preco.toFixed(2).replace('.', ',')}</p>
+        {favorito && <p>★ Favorito</p>}
+      </article>
+    )
+  }
+  ```
+
+  Com o `type`, o editor avisa na hora se alguém usar `<CartaoItem preco="2,50" />`, antes de rodar.

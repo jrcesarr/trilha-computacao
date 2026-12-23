@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { montarDocumento } from './rodarTestes'
+import { montarDocumento, NOME_ERRO_DE_TIPO } from './rodarTestes'
 
 describe('montarDocumento', () => {
   it('em html, põe o código do bixo primeiro (antes dele, o navegador sairia do modo padrão)', () => {
@@ -29,5 +29,24 @@ describe('montarDocumento', () => {
 
   it('em js sem página, usa uma página em branco', () => {
     expect(montarDocumento('x', '', 'n', 'js').startsWith('<!doctype html>')).toBe(true)
+  })
+
+  it('em ts, carrega o React do próprio site e entrega o código do bixo aos testes pelo require', () => {
+    const ts = { js: 'exports.Oi = 1', jsTestes: "teste('a', () => {})", errosDeTipo: [], origem: 'https://trilha.test' }
+    const doc = montarDocumento('', '', 'n', 'ts', null, ts)
+    expect(doc).toContain('<script src="https://trilha.test/editor/runtime-react.js"></script>')
+    expect(doc).toContain("window.__trilha.modulos['./desafio']")
+    expect(doc.indexOf('exports.Oi = 1')).toBeLessThan(doc.indexOf("teste('a'"))
+    expect(doc).toContain(`"nome":"${NOME_ERRO_DE_TIPO}","passou":true`)
+  })
+
+  it('em ts, um erro de tipo vira um teste que falha, com a lista de erros', () => {
+    const ts = { js: '', jsTestes: '', errosDeTipo: ['Linha 2: erro'], origem: '' }
+    const doc = montarDocumento('', '', 'n', 'ts', null, ts)
+    expect(doc).toContain('"passou":false,"erro":"Linha 2: erro"')
+  })
+
+  it('em ts, não aceita código sem compilar', () => {
+    expect(() => montarDocumento('x', '', 'n', 'ts')).toThrow()
   })
 })

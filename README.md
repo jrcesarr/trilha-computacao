@@ -46,6 +46,8 @@ npm install
 npm run dev                       # http://localhost:5173
 ```
 
+O `npm run dev` monta antes o React que roda dentro do editor dos desafios em TypeScript (`public/editor/runtime-react.js`, fora do Git).
+
 Para liberar o M01 e ver os desafios, entre uma vez no site, vire TL com `uv run definir-papel <seu-github> tl` e use o **Painel do TL** no menu do site.
 
 ## Comandos

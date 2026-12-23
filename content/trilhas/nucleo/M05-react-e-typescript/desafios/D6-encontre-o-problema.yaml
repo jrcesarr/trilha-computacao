@@ -1,0 +1,23 @@
+id: nucleo.M05.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M05.D2]
+enunciado: Clicar em Adicionar não muda nada na tela, mesmo o item indo para o array. Marque a linha e escolha o motivo.
+linguagem: tsx
+codigo: |
+  const [lista, setLista] = useState<string[]>([])
+
+  function adicionar(novo: string) {
+    lista.push(novo)
+    setLista(lista)
+  }
+linhas_corretas: [4]
+motivo:
+  alternativas:
+    - {id: a, texto: "O push altera o array do estado. Para o React, o setLista recebe o mesmo array, então nada mudou e ele não redesenha"}
+    - {id: b, texto: "Faltou o await antes do setLista"}
+    - {id: c, texto: "O useState não aceita arrays, só números e textos"}
+    - {id: d, texto: "O setLista deveria vir antes do push"}
+  corretas: [a]
+explicacao_pos: |
+  O React compara o valor novo com o antigo pela referência: é o mesmo array, então nada mudou. O certo é criar um array novo: `setLista([...lista, novo])`.

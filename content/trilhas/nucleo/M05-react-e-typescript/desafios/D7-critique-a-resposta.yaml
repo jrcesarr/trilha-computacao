@@ -1,0 +1,24 @@
+id: nucleo.M05.D7
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M05.D5]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Faz um componente de lista de tarefas em React, em que dá para apagar qualquer tarefa.
+resposta_ia: |
+  {tarefas.map((tarefa, index) => (
+    <li key={index}>
+      <input type="checkbox" /> {tarefa.titulo}
+      <button onClick={() => apagar(index)}>
+      Apagar
+    </button>
+    </li>
+  ))}
+analise:
+  alternativas:
+    - {id: a, texto: "Com o índice como key, apagar uma tarefa do meio faz o React reaproveitar as linhas erradas: o checkbox marcado passa para a tarefa de baixo"}
+    - {id: b, texto: "Faltou o type=\"button\" no botão, então a lista não funciona"}
+    - {id: c, texto: "O map não pode ser usado dentro do JSX"}
+    - {id: d, texto: "A key é opcional, então tanto faz o valor"}
+  corretas: [a]
+explicacao_pos: |
+  A `key` diz ao React qual linha é qual entre um desenho e outro. Com o índice, depois de apagar a tarefa 2, a tarefa 3 vira "índice 2", e o React acha que ela é a mesma linha de antes, com o checkbox que estava marcado. O certo é uma key estável, que vem do dado: `key={tarefa.id}`.

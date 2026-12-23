@@ -1,0 +1,20 @@
+id: nucleo.M05.D4
+titulo: Três erros de tipo
+tipo: editor_codigo
+depende_de: [nucleo.M05.D3]
+linguagem: ts
+inicial: D4-tipos/inicial.tsx
+testes: D4-tipos/testes.tsx
+enunciado: |
+  O TypeScript aponta três erros neste componente. Corrija os três, sem apagar nenhuma tarefa e sem usar `any`.
+
+  A lista tem que mostrar "Ler o M05 (1) · Feita" e "Fazer o D4 (2) · Pendente".
+dica:
+  texto: Leia cada erro com calma, começando pela linha que ele aponta. Veja como ler um erro de tipo num exemplo.
+  arquivo: D4-tipos/dica.txt
+explicacao_pos: |
+  - `rotulo` guarda um texto, então o tipo é `string` (ou nenhuma anotação: o TypeScript infere).
+  - `quantidade="1"` passa o texto "1". Número vai entre chaves: `quantidade={1}`.
+  - `status="andamento"` não está na union `'pendente' | 'feita'`. A tarefa ainda não foi feita, então é `"pendente"`.
+
+  Os três erros apareceriam no VS Code enquanto você digita, antes de rodar qualquer coisa. Em JavaScript puro, o segundo e o terceiro só apareceriam como bug na tela.
