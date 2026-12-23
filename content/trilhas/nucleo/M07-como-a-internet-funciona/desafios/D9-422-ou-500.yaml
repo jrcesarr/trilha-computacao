@@ -1,0 +1,15 @@
+id: nucleo.M07.D9
+titulo: Por que 422 e não 500?
+tipo: multipla_escolha
+depende_de: [nucleo.M07.D3]
+enunciado: Um formulário manda dados inválidos para a API. Por que é melhor o back responder 422 com a lista dos campos inválidos do que 500 com a mensagem "erro"?
+alternativas:
+  - {id: a, texto: "Porque o 422 é mais rápido de devolver"}
+  - {id: b, texto: "Porque o erro é de quem pediu, não do servidor. O 422 com os campos deixa o front mostrar o erro do lado de cada campo, e o 500 faz parecer que a API quebrou"}
+  - {id: c, texto: "Porque o 500 desconecta o usuário"}
+  - {id: d, texto: "Tanto faz: o front mostra \"Deu erro\" nos dois casos"}
+corretas: [b]
+explicacao_pos: |
+  O status diz de quem é o erro. 4xx é do cliente, e ele pode corrigir: "a idade precisa ser um número". 5xx é do servidor, e quem usa não tem o que fazer além de tentar depois.
+
+  Para quem cuida da API, a diferença também importa: 500 dispara alerta e alguém vai investigar um bug que não existe. O FastAPI já devolve 422 com os campos sozinho, como você vai ver no M09.

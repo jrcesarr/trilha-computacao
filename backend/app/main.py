@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .config import config
-from .rotas import desafios, dicionario, eu, modulos, tl, trilhas
+from .rotas import desafios, dicionario, eu, exercicios, modulos, tl, trilhas
 
 
 def criar_app() -> FastAPI:
@@ -21,7 +21,7 @@ def criar_app() -> FastAPI:
     def saude() -> dict[str, str]:
         return {"status": "ok"}
 
-    for modulo in (eu, trilhas, modulos, desafios, dicionario, tl):
+    for modulo in (eu, trilhas, modulos, desafios, dicionario, tl, exercicios):
         app.include_router(modulo.router)
 
     return app

@@ -22,6 +22,7 @@ CAMPOS_DE_GABARITO = {
     "linhas_corretas",
     "linhas_obrigatorias",
     "minimo_linhas",
+    "minimo_certos",
     "valor",
     "tolerancia",
     "nomes_testes",
@@ -61,6 +62,16 @@ def test_associar():
     assert corrigir("associar", d, {"pares": certo}).correta
     trocado = dict(certo, pwd=certo["ls"], ls=certo["pwd"])
     assert not corrigir("associar", d, {"pares": trocado}).correta
+
+
+def test_associar_com_minimo_de_certos():
+    pares = [{"esquerda": str(i), "direita": "par" if i % 2 == 0 else "ímpar"} for i in range(4)]
+    d = {"pares": pares, "direita_repete": True, "minimo_certos": 3}
+    certo = {p["esquerda"]: p["direita"] for p in pares}
+    assert corrigir("associar", d, {"pares": certo}).correta
+    assert corrigir("associar", d, {"pares": dict(certo, **{"0": "ímpar"})}).correta  # 3 de 4
+    assert not corrigir("associar", d, {"pares": dict(certo, **{"0": "ímpar", "1": "par"})}).correta
+    assert not corrigir("associar", d, {"pares": {k: v for k, v in certo.items() if k != "3"}}).correta
 
 
 def test_multiplas_exige_o_conjunto_exato():

@@ -1,0 +1,20 @@
+id: nucleo.M07.D8
+titulo: Critique a resposta
+tipo: critique_resposta
+depende_de: [nucleo.M07.D3]
+enunciado: Uma IA respondeu ao pedido abaixo. O que está errado na resposta?
+pergunta: Que status devolvo quando o usuário tenta ver um pedido de outra pessoa?
+resposta_ia: |
+  Devolva 401 Unauthorized, porque o usuário não está
+  autorizado a ver aquele pedido.
+analise:
+  alternativas:
+    - {id: a, texto: "O usuário está logado, então não é 401. Ele não tem permissão: o certo é 403, ou 404 para não revelar que o pedido existe"}
+    - {id: b, texto: "O certo é 400, porque o pedido veio errado"}
+    - {id: c, texto: "O certo é 500, porque o servidor recusou"}
+    - {id: d, texto: "A resposta está certa: Unauthorized quer dizer não autorizado"}
+  corretas: [a]
+explicacao_pos: |
+  O nome "Unauthorized" engana, mas o 401 quer dizer "não autenticado": falta saber quem é. Aqui o servidor sabe quem é, e a pessoa só não pode, então é 403.
+
+  Muitas APIs devolvem 404 nesse caso: assim, quem tenta números de pedido aleatórios nem descobre quais existem.

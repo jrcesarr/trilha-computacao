@@ -15,6 +15,12 @@ vi.mock('./editor/rodarTestes', () => ({
   }),
 }))
 
+vi.mock('../lib/api', async (original) => ({
+  ...(await original<typeof import('../lib/api')>()),
+  URL_API: 'https://api.trilha.test',
+  api: { eu: vi.fn().mockResolvedValue({ id: 'u', nome: 'Ana', github: 'ana', papel: 'bixo' }) },
+}))
+
 const comum = {
   titulo: 'Um desafio',
   obrigatorio: true,
@@ -40,6 +46,21 @@ function montar(desafio: Desafio, r = resultado()) {
 }
 
 describe('PainelDesafio', () => {
+  it('código de verificação mostra o comando com a API e o GitHub de quem está vendo, e envia o código', async () => {
+    const { enviar } = montar({
+      ...comum,
+      id: 'nucleo.M07.D5',
+      tipo: 'codigo_verificacao',
+      como_obter: '```bash\ncurl -i "{api}/exercicios/http?github={github}"\n```',
+    })
+    expect(await screen.findByText('curl -i "https://api.trilha.test/exercicios/http?github=ana"')).toBeInTheDocument()
+    const enviarBotao = screen.getByRole('button', { name: 'Enviar resposta' })
+    expect(enviarBotao).toBeDisabled()
+    await userEvent.type(screen.getByLabelText('O código que você recebeu'), ' abcd-efgh ')
+    await userEvent.click(enviarBotao)
+    expect(enviar).toHaveBeenCalledWith('nucleo.M07.D5', { codigo: 'abcd-efgh' })
+  })
+
   it('múltipla escolha envia a alternativa e mostra a explicação no acerto', async () => {
     const { enviar, aoCorrigir } = montar({
       ...comum,

@@ -112,7 +112,10 @@ def corrigir(tipo: str, gabarito: dict[str, Any], resposta: Any) -> Resultado:
         case "associar":
             r = _ler(_Pares, resposta)
             certo = {p["esquerda"]: p["direita"] for p in gabarito["pares"]}
-            return Resultado(r.pares == certo)
+            if set(r.pares) != set(certo):
+                return Resultado(False)
+            certos = sum(r.pares[k] == v for k, v in certo.items())
+            return Resultado(certos >= (gabarito.get("minimo_certos") or len(certo)))
         case "encontre_problema":
             r = _ler(_LinhasEMotivo, resposta)
             partes = {"linhas": _linhas_certas(r.linhas, gabarito)}
