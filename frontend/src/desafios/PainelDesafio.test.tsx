@@ -145,6 +145,30 @@ describe('PainelDesafio', () => {
     expect(screen.queryByText('Acertou!')).toBeNull()
   })
 
+  const encontre: Desafio = { ...comum, id: 'd', tipo: 'encontre_problema', codigo: 'import x\nKEY = "sk"\n', linguagem: 'python', motivo: null }
+
+  it('depois do acerto, a resposta trava', async () => {
+    montar(encontre)
+    await userEvent.click(screen.getByRole('button', { name: 'Linha 2' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+
+    expect(await screen.findByText('Acertou!')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Linha 1' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Linha 2' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Enviar resposta' })).toBeDisabled()
+  })
+
+  it('depois do erro, dá para mudar a resposta e tentar de novo', async () => {
+    montar(encontre, resultado({ correta: false, partes: { linhas: false }, explicacao_pos: null }))
+    await userEvent.click(screen.getByRole('button', { name: 'Linha 1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Enviar resposta' }))
+
+    expect(await screen.findByText(/Tente de novo/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Linha 2' }))
+    expect(screen.getByRole('button', { name: 'Linha 2' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'Enviar resposta' })).toBeEnabled()
+  })
+
   it('repositório envia o link e mostra o que falta', async () => {
     const { enviar } = montar(
       {
