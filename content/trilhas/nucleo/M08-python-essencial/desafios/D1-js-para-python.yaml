@@ -1,0 +1,16 @@
+id: nucleo.M08.D1
+titulo: De JS para Python
+tipo: associar
+enunciado: Associe cada trecho de JavaScript à tradução em Python.
+pares:
+  - {esquerda: "const ativo = true", direita: "ativo = True"}
+  - {esquerda: "if (x === null) {}", direita: "if x is None:"}
+  - {esquerda: "lista.push(item)", direita: "lista.append(item)"}
+  - {esquerda: "lista.length", direita: "len(lista)"}
+  - {esquerda: "precos.map((p) => p * 2)", direita: "[p * 2 for p in precos]"}
+  - {esquerda: "`Olá, ${nome}`", direita: "f\"Olá, {nome}\""}
+  - {esquerda: "a && !b", direita: "a and not b"}
+explicacao_pos: |
+  Para comparar com `None`, o Python usa `is` (`x is None`), e não `==`. Funciona com `==` também, mas o `is` é o jeito que todo código Python usa, e o editor avisa quando não é.
+
+  A list comprehension (`[p * 2 for p in precos]`) faz o papel do `map`. Com um `if` no fim, faz também o do `filter`.

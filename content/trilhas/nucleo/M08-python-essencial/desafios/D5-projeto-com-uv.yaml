@@ -1,0 +1,14 @@
+id: nucleo.M08.D5
+titulo: Um projeto com uv
+tipo: ordenar
+depende_de: [nucleo.M08.D1]
+enunciado: Ordene os comandos para criar o projeto `resumo`, adicionar o `httpx` e rodar o `main.py`.
+blocos:
+  - {id: a, texto: "uv init resumo"}
+  - {id: b, texto: "cd resumo"}
+  - {id: c, texto: "uv add httpx"}
+  - {id: d, texto: "uv run main.py"}
+ordens_validas:
+  - [a, b, c, d]
+explicacao_pos: |
+  O `uv init` cria a pasta com o `pyproject.toml` e um `main.py` de exemplo. Os outros comandos precisam rodar **dentro** dela. O `uv add` instala o pacote no `.venv` e anota no `pyproject.toml` e no `uv.lock`. O `uv run` roda com essas dependências.

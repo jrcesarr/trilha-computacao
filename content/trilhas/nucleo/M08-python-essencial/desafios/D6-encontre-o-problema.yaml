@@ -1,0 +1,31 @@
+id: nucleo.M08.D6
+titulo: Encontre o problema
+tipo: encontre_problema
+depende_de: [nucleo.M08.D3]
+enunciado: Cada chamada devia devolver uma lista só com o item novo. Mas a segunda chamada devolve `["caneta", "café"]`. Marque a linha e escolha o motivo.
+linguagem: python
+codigo: |
+  def adicionar(item: str, lista: list[str] = []) -> list[str]:
+      lista.append(item)
+      return lista
+
+  print(adicionar("caneta"))  # ['caneta']
+  print(adicionar("café"))    # ['caneta', 'café'] ?!
+linhas_corretas: [1]
+motivo:
+  alternativas:
+    - {id: a, texto: "O valor padrão [] é criado uma vez só, quando a função é definida. Toda chamada sem lista usa e altera essa mesma lista"}
+    - {id: b, texto: "O append devolve uma lista nova a cada chamada"}
+    - {id: c, texto: "O type hint list[str] faz a lista ser compartilhada"}
+    - {id: d, texto: "Faltou o return antes do append"}
+  corretas: [a]
+explicacao_pos: |
+  Em Python, o valor padrão é avaliado uma vez, na definição da função. Com algo que muda (lista, dicionário), todas as chamadas dividem o mesmo objeto. O jeito certo:
+
+  ```python
+  def adicionar(item, lista=None):
+      if lista is None:
+          lista = []
+      lista.append(item)
+      return lista
+  ```

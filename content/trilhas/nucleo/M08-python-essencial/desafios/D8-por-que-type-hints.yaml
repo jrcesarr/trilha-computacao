@@ -1,0 +1,15 @@
+id: nucleo.M08.D8
+titulo: Por que type hints?
+tipo: multipla_escolha
+depende_de: [nucleo.M08.D3]
+enunciado: Type hints não mudam o que o Python executa. Então por que a Comp usa em todo lugar?
+alternativas:
+  - {id: a, texto: "Porque deixam o código mais rápido"}
+  - {id: b, texto: "Porque o editor avisa dos erros antes de rodar, quem lê entende a função sem abrir o corpo, e o FastAPI e o Pydantic usam os hints para validar os dados da API"}
+  - {id: c, texto: "Porque o Python dá erro ao rodar uma função sem hints"}
+  - {id: d, texto: "Porque impedem que alguém chame a função com o tipo errado"}
+corretas: [b]
+explicacao_pos: |
+  Os hints são para as pessoas e as ferramentas. O editor (e o CI, com um verificador de tipos) acha o erro antes de rodar, e quem lê `def buscar(id: int) -> Item | None` já sabe o que entra e o que sai.
+
+  A alternativa d é a armadilha: sozinho, o Python não impede nada. Quem transforma o hint em validação de verdade é o Pydantic, como você vai ver no M09.

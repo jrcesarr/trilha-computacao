@@ -1,0 +1,27 @@
+id: nucleo.M08.D3
+titulo: total_do_carrinho em Python
+tipo: editor_codigo
+dificuldade: media
+depende_de: [nucleo.M08.D1]
+linguagem: python
+inicial: D3-carrinho/inicial.py
+testes: D3-carrinho/testes.py
+enunciado: |
+  Escreva `total_do_carrinho(itens)`, a mesma função do M04, agora em Python. Cada item é um dicionário com `preco` e `quantidade`, e a função devolve a soma de preço vezes quantidade.
+
+  Um carrinho vazio dá `0`. O Python roda aqui mesmo, no navegador: a primeira vez demora alguns segundos para carregar.
+dica:
+  texto: |
+    Dá para fazer com um `for` e uma variável que acumula, como no M04. Ou, em uma linha, com `sum()` e uma expressão no estilo da list comprehension. Veja uma função parecida.
+  arquivo: D3-carrinho/dica.py
+explicacao_pos: |
+  ```python
+  def total_do_carrinho(
+      itens: list[dict],
+  ) -> float:
+      return sum(
+          i["preco"] * i["quantidade"] for i in itens
+      )
+  ```
+
+  O `sum` de nada é `0`, então o carrinho vazio sai certo sem um `if`. Com o `for` e um acumulador também está certo: o importante é o resultado e o código fácil de ler.

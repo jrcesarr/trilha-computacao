@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "npm run runtime && vite",
     "build": "npm run runtime && tsc -b && vite build",
-    "runtime": "vite build --config vite.runtime.config.ts --logLevel warn",
+    "runtime": "vite build --config vite.runtime.config.ts --logLevel warn && node scripts/copiar-pyodide.mjs",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
@@ -40,6 +40,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
+    "pyodide": "^314.0.8",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",

@@ -174,3 +174,13 @@ def test_associar_direita_repetida_so_com_a_marcacao(copia):
 
     _editar_yaml(arq, direita_repete=True)
     assert carregar(copia).erros == []
+
+
+def test_nomes_dos_testes_em_python():
+    from app.conteudo.carregar import nomes_dos_testes
+
+    testes = (
+        '@teste("Soma os preços")\ndef _():\n    assert True\n\n'
+        "@teste('Lista vazia dá 0')\ndef _():\n    pass\n"
+    )
+    assert nomes_dos_testes(testes) == ["Soma os preços", "Lista vazia dá 0"]
