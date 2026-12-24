@@ -11,7 +11,7 @@ vi.mock('../lib/api', () => ({
   api: { eu: vi.fn(), tl: { turma: vi.fn(), modulos: vi.fn(), definirLiberacao: vi.fn() } },
 }))
 
-const TL: Perfil = { id: 'u1', nome: 'Cesinha', github: 'cesinha', papel: 'tl' }
+const TL: Perfil = { id: 'u1', nome: 'Cesinha', github: 'cesinha', papel: 'tl', criado_em: '2027-03-01T12:00:00Z' }
 
 function modulo(extra: Partial<ModuloTL> = {}): ModuloTL {
   return {
