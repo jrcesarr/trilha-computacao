@@ -45,18 +45,34 @@ export function Letreiro({ texto, className }: { texto: string; className?: stri
 }
 
 /** O painel de partidas da estação: o que dá para fazer agora e o que abre em breve. */
-export function Partidas({ modulos, atual }: { modulos: ModuloResumo[]; atual?: Modulo }) {
+export function Partidas({
+  modulos,
+  atual,
+  carregando = false,
+}: {
+  modulos: ModuloResumo[]
+  atual?: Modulo
+  /** Enquanto os desafios do módulo atual chegam: sem isso o painel montaria, cresceria e giraria duas vezes. */
+  carregando?: boolean
+}) {
   const linhas = montarPartidas(modulos, atual)
   return (
     <section className="rounded-[20px] border border-white/10 bg-[#080a24] p-[18px] pb-2" aria-labelledby="partidas">
       <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2.5">
         <h2 id="partidas" className="flex items-center gap-2.5 text-xl font-bold">
-          <i aria-hidden className="size-2.5 animate-pulse rounded-full bg-dados" />
+          <i aria-hidden className="size-2.5 rounded-full motion-safe:animate-pulse bg-dados" />
           Próximas partidas
         </h2>
         <span className="font-mono text-[12.5px] text-apagado">disponíveis agora</span>
       </div>
-      {linhas.length ? (
+      {carregando ? (
+        <div role="status" className="grid gap-2 pb-2.5">
+          <span className="sr-only">Carregando as partidas</span>
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-12 animate-pulse rounded-lg bg-white/5" />
+          ))}
+        </div>
+      ) : linhas.length ? (
         <>
           <div
             aria-hidden

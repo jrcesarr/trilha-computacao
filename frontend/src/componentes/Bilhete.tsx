@@ -8,7 +8,17 @@ const DIA_MES = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-dig
  * O bilhete da semana: um furo para cada dia com alguma tentativa.
  * No canhoto, quanto da trilha (em desafios obrigatórios) já foi feito.
  */
-export function Bilhete({ atividade, feitos, total }: { atividade?: Atividade; feitos: number; total: number }) {
+export function Bilhete({
+  atividade,
+  erro = false,
+  feitos,
+  total,
+}: {
+  atividade?: Atividade
+  erro?: boolean
+  feitos: number
+  total: number
+}) {
   const semana = atividade && semanaAtual(atividade)
   const pct = total ? Math.round((feitos / total) * 100) : 0
   const ativos = semana?.dias.filter((d) => d.tentativas > 0).length ?? 0
@@ -53,6 +63,11 @@ export function Bilhete({ atividade, feitos, total }: { atividade?: Atividade; f
           })}
         </ol>
 
+        {erro && (
+          <p role="alert" className="mt-3 text-[13px] font-semibold text-[#a3302f]">
+            Não deu para carregar a atividade da semana.
+          </p>
+        )}
         <p className="mt-3.5 text-[13px] text-[#3d3c5e]">
           <b>{feitos}</b> desafios no total
           {atividade && (

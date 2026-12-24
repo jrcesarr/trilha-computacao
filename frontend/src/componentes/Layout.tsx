@@ -70,7 +70,7 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="sem-barra sticky top-0 z-10 flex flex-col gap-0.5 border-b border-linha bg-lateral px-3 py-3 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:py-5 [&>*]:flex-none">
+      <aside className="sticky top-0 z-10 flex flex-col gap-0.5 border-b border-linha bg-lateral px-3 py-3 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:py-5 [&>*]:flex-none">
         <div className="px-2 pb-3 md:pb-[18px]">
           <Marca />
         </div>

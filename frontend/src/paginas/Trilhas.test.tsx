@@ -70,4 +70,24 @@ describe('Trilhas', () => {
     expect(lista).toHaveTextContent('D2 disponível')
     expect(api.modulo).toHaveBeenCalledWith('nucleo.M01')
   })
+
+  it('abre a trilha do módulo em andamento', async () => {
+    const extra: Trilha = {
+      id: 'extra',
+      nome: 'Extra',
+      descricao: 'Uma trilha a mais.',
+      modulos: [{ ...TRILHAS[0].modulos[0], id: 'extra.M01', titulo: 'Grafos', obrigatorios_concluidos: 1 }],
+    }
+    const nucleoFeito: Trilha = {
+      ...TRILHAS[0],
+      modulos: TRILHAS[0].modulos.map((m) => ({ ...m, concluido: true, obrigatorios_concluidos: m.obrigatorios })),
+    }
+    vi.mocked(api.trilhas).mockResolvedValue([nucleoFeito, extra])
+    vi.mocked(api.modulo).mockResolvedValue({ id: 'extra.M01', desafios: [] } as unknown as Modulo)
+    renderizar(<Trilhas />)
+
+    expect(await screen.findByRole('heading', { name: 'Extra' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Extra' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Ambiente e terminal')).toBeNull()
+  })
 })

@@ -90,8 +90,13 @@ export function Inicio() {
       )}
 
       <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
-        <Partidas modulos={todos} atual={moduloAtual.data} />
-        <Bilhete atividade={atividade.data} feitos={t.desafiosConcluidos} total={t.desafios} />
+        <Partidas modulos={todos} atual={moduloAtual.data} carregando={!!proximo && moduloAtual.isPending} />
+        <Bilhete
+          atividade={atividade.data}
+          erro={atividade.isError}
+          feitos={t.desafiosConcluidos}
+          total={t.desafios}
+        />
       </div>
 
       {outras.map((tr) => (

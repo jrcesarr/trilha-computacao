@@ -55,6 +55,7 @@ export function Modulo() {
     if (r.correta) {
       qc.invalidateQueries({ queryKey: ['modulo', id] })
       qc.invalidateQueries({ queryKey: ['trilhas'] })
+      qc.invalidateQueries({ queryKey: ['atividade'] })
     }
   }
 

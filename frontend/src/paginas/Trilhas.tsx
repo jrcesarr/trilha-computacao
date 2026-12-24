@@ -81,7 +81,7 @@ function LinhaModulo({ m, atual, ultimo, desafios }: { m: ModuloResumo; atual: b
   const conteudo = (
     <>
       <Estacao m={m} atual={atual} cor={area.cor} />
-      <span className="min-w-0">
+      <div className="min-w-0">
         <span className="flex flex-wrap items-baseline gap-x-2.5">
           <span className="font-mono text-[13px] font-semibold" style={{ color: area.cor }}>
             {codigoDoModulo(m.id)}
@@ -92,15 +92,14 @@ function LinhaModulo({ m, atual, ultimo, desafios }: { m: ModuloResumo; atual: b
         </span>
         <span className="mt-0.5 block text-[13.5px] text-apagado">
           {area.nome} · {duracao(m.duracao_min)} · {m.obrigatorios_concluidos} de {m.obrigatorios} desafios
-          <span className="sr-only"> · {m.semana}</span>
         </span>
         {atual && desafios && (
-          <span className="mt-3 flex flex-wrap items-center gap-3.5">
+          <div className="mt-3 flex flex-wrap items-center gap-3.5">
             <ChipsDesafios desafios={desafios} />
             <span className="text-sm font-semibold text-white underline underline-offset-3">Continuar →</span>
-          </span>
+          </div>
         )}
-      </span>
+      </div>
       <span className="flex items-center gap-3">
         <span className="hidden font-mono text-[13px] text-suave sm:inline">
           {m.obrigatorios_concluidos}/{m.obrigatorios}
@@ -128,7 +127,7 @@ function LinhaModulo({ m, atual, ultimo, desafios }: { m: ModuloResumo; atual: b
 
 export function Trilhas() {
   const trilhas = useQuery({ queryKey: ['trilhas'], queryFn: api.trilhas })
-  const [escolhida, setEscolhida] = useState(0)
+  const [escolhida, setEscolhida] = useState<string>()
   const proximo = trilhas.data ? proximoModulo(trilhas.data) : null
   const moduloAtual = useQuery({
     queryKey: ['modulo', proximo?.id],
@@ -139,19 +138,23 @@ export function Trilhas() {
   if (trilhas.isPending) return <Carregando />
   if (trilhas.isError) return <Falha erro={trilhas.error} />
 
-  const t = trilhas.data[Math.min(escolhida, trilhas.data.length - 1)]
+  // Sem escolha, abre a trilha do módulo em andamento (a mesma que o Início destaca).
+  const t =
+    trilhas.data.find((tr) => tr.id === escolhida) ??
+    trilhas.data.find((tr) => tr.modulos.some((m) => m.id === proximo?.id)) ??
+    trilhas.data[0]
 
   return (
     <>
       <Cabecalho titulo="Trilhas" sub="Os módulos abrem ao longo do treinamento. A ordem é uma sugestão.">
         {trilhas.data.length > 1 && (
           <div role="group" aria-label="Escolher trilha" className="inline-flex overflow-hidden rounded-xl border border-linha-2 bg-lateral">
-            {trilhas.data.map((tr, i) => (
+            {trilhas.data.map((tr) => (
               <button
                 key={tr.id}
                 type="button"
                 aria-pressed={tr === t}
-                onClick={() => setEscolhida(i)}
+                onClick={() => setEscolhida(tr.id)}
                 className={`min-h-10 px-3.5 text-sm ${tr === t ? 'bg-cartao text-white' : 'text-suave hover:text-white'}`}
               >
                 {tr.nome}
@@ -181,7 +184,7 @@ export function Trilhas() {
               return (
                 <Fragment key={m.id}>
                   {novaSemana && (
-                    <li aria-hidden className="relative pt-6 pb-2 pl-[82px]">
+                    <li className="relative pt-6 pb-2 pl-[82px]">
                       <Trilho cor={AREAS[areaDoModulo(m.id)].cor} apagado={!aberto(m)} de={i ? '0' : '24px'} />
                       <p className="sobrelinha text-xs">{m.semana}</p>
                     </li>

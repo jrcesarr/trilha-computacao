@@ -25,9 +25,8 @@ function Numero({ titulo, valor, nota, cor }: { titulo: string; valor: string; n
   )
 }
 
-/** Uma linha por área: as estações dela, cheias quando concluídas, brancas quando começadas. */
-function LinhaDaArea({ area, modulos }: { area: Area; modulos: ModuloResumo[] }) {
-  const { nome, cor } = AREAS[area]
+/** Uma linha: as estações dela, cheias quando concluídas, brancas quando começadas. */
+function LinhaDaArea({ nome, cor, modulos }: { nome: string; cor: string; modulos: ModuloResumo[] }) {
   const feitos = modulos.reduce((s, m) => s + m.obrigatorios_concluidos, 0)
   const total = modulos.reduce((s, m) => s + m.obrigatorios, 0)
   const ultimo = modulos.findLastIndex((m) => m.obrigatorios_concluidos > 0)
@@ -79,8 +78,7 @@ function MapaDeCalor({ dias, hoje }: { dias: DiaAtividade[]; hoje: string }) {
         ))}
       </div>
       <div
-        role="img"
-        aria-label={`${ativos} dias com atividade nas últimas 6 semanas`}
+        aria-hidden
         className="mt-1.5 grid grid-cols-7 gap-1.5"
       >
         {dias.map((d) => {
@@ -101,6 +99,22 @@ function MapaDeCalor({ dias, hoje }: { dias: DiaAtividade[]; hoje: string }) {
           )
         })}
       </div>
+      {/* O mesmo conteúdo em texto, para quem não vê as cores. */}
+      <ul className="sr-only">
+        <li>{ativos} dias com atividade nas últimas 6 semanas.</li>
+        {Array.from({ length: dias.length / 7 }, (_, s) => {
+          const semana = dias.slice(s * 7, s * 7 + 7).filter((d) => d.data <= hoje)
+          const t = semana.reduce((n, d) => n + d.tentativas, 0)
+          const c = semana.reduce((n, d) => n + d.concluidos, 0)
+          const comAtividade = semana.filter((d) => d.tentativas > 0).length
+          return (
+            <li key={s}>
+              Semana de {DIA_MES.format(new Date(dias[s * 7].data))}: {t} tentativas em {comAtividade} dias, {c}{' '}
+              concluídos.
+            </li>
+          )
+        })}
+      </ul>
       <div aria-hidden className="mt-3 flex items-center justify-end gap-1.5 text-xs text-apagado">
         menos
         {COR_NIVEL.map((c) => (
@@ -122,7 +136,10 @@ export function Progresso() {
 
   const t = totais(trilhas.data)
   const a = atividade.data
-  const modulos = trilhas.data.flatMap((tr) => tr.modulos)
+  // A trilha principal vira uma linha por área; cada trilha extra vira uma linha só, para não
+  // misturar módulos de trilhas diferentes que caem na mesma área.
+  const [principal, ...extras] = trilhas.data
+  const modulos = principal?.modulos ?? []
   const areas = (Object.keys(AREAS) as Area[]).filter((ar) => modulos.some((m) => areaDoModulo(m.id) === ar))
 
   return (
@@ -144,7 +161,7 @@ export function Progresso() {
         <Numero
           titulo="Dicas abertas"
           valor={String(a.dicas_abertas)}
-          nota={`em ${a.concluidos} ${a.concluidos === 1 ? 'desafio concluído' : 'desafios concluídos'}`}
+          nota={`no total, com ${a.concluidos} ${a.concluidos === 1 ? 'desafio concluído' : 'desafios concluídos'}`}
         />
         <Numero
           titulo="Dias seguidos"
@@ -161,7 +178,15 @@ export function Progresso() {
           </h2>
           <ul className="mt-[18px] grid gap-5">
             {areas.map((ar) => (
-              <LinhaDaArea key={ar} area={ar} modulos={modulos.filter((m) => areaDoModulo(m.id) === ar)} />
+              <LinhaDaArea
+                key={ar}
+                nome={AREAS[ar].nome}
+                cor={AREAS[ar].cor}
+                modulos={modulos.filter((m) => areaDoModulo(m.id) === ar)}
+              />
+            ))}
+            {extras.map((tr) => (
+              <LinhaDaArea key={tr.id} nome={`Trilha ${tr.nome}`} cor="var(--color-suave)" modulos={tr.modulos} />
             ))}
           </ul>
         </section>

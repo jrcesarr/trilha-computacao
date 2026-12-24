@@ -11,19 +11,28 @@ const X0 = 40
 const X1 = 890 // a curva da volta passa daqui até ~960
 const Y_CIMA = 80
 const Y_BAIXO = 215
+// Até 10 estações por fileira; com mais, a linha volta por baixo. Hoje a maior trilha tem 20
+// paradas (18 módulos e 2 entregáveis). Passando de 20, as estações só ficam mais juntas.
 const MAX_POR_FILEIRA = 10
+// Numa fileira só, com poucos módulos, as estações não se espalham até as pontas.
+const PASSO_MAX = 110
 
 const entregavel = (id: string) => codigoDoModulo(id).startsWith('E')
 
-/** Onde fica cada estação: até 10 numa fileira; passando disso, a linha volta por baixo. */
-function posicoes(n: number): { pontos: [number, number][]; altura: number; porFileira: number } {
-  const duas = n > MAX_POR_FILEIRA
-  const porFileira = duas ? Math.ceil(n / 2) : n
-  const passo = porFileira > 1 ? (X1 - X0) / (porFileira - 1) : 0
-  const pontos = Array.from({ length: n }, (_, i): [number, number] =>
-    i < porFileira ? [X0 + i * passo, Y_CIMA] : [X1 - (i - porFileira) * passo, Y_BAIXO],
-  )
-  return { pontos, altura: duas ? 280 : 150, porFileira }
+/** Onde fica cada estação. Em duas fileiras, a de cima vai até X1 e a de baixo volta. */
+function posicoes(n: number): { pontos: [number, number][]; altura: number } {
+  if (n > MAX_POR_FILEIRA) {
+    const porFileira = Math.ceil(n / 2)
+    const passo = (X1 - X0) / (porFileira - 1)
+    const pontos = Array.from({ length: n }, (_, i): [number, number] =>
+      i < porFileira ? [X0 + i * passo, Y_CIMA] : [X1 - (i - porFileira) * passo, Y_BAIXO],
+    )
+    return { pontos, altura: 280 }
+  }
+  // Uma fileira só: passo limitado e a linha centralizada no desenho.
+  const passo = n > 1 ? Math.min((LARGURA - 2 * X0) / (n - 1), PASSO_MAX) : 0
+  const inicio = (LARGURA - passo * (n - 1)) / 2
+  return { pontos: Array.from({ length: n }, (_, i): [number, number] => [inicio + i * passo, Y_CIMA]), altura: 150 }
 }
 
 /** Trecho entre duas estações: reto, ou a curva da volta quando muda de fileira. */
@@ -50,9 +59,10 @@ export function MapaDaLinha({ modulos, atual }: { modulos: ModuloResumo[]; atual
 
   return (
     <div>
-      {/* No celular a linha rola de lado. Do md para cima ela cabe, e o balão pode sair do cartão. */}
-      <div className="-mx-2 overflow-x-auto px-2 pt-2 md:overflow-visible">
-        <div className="relative min-w-[600px] md:min-w-0">
+      {/* Em telas menores a linha rola de lado (e o rolamento corta o que vaza: o balão abre para dentro).
+          Do lg para cima ela cabe no cartão. */}
+      <div className={`-mx-2 overflow-x-auto px-2 pt-2 lg:overflow-visible ${altura < 200 ? 'pb-28 lg:pb-0' : ''}`}>
+        <div className="relative min-w-[600px] lg:min-w-0">
           <svg
             viewBox={`0 0 ${LARGURA} ${altura}`}
             role="img"
@@ -167,6 +177,8 @@ function Balao({ m, ponto, altura }: { m: ModuloResumo; ponto: [number, number];
   const fracao = ponto[0] / LARGURA
   // Perto das bordas, o balão abre para dentro para não sair do cartão.
   const desloca = fracao < 0.15 ? '-12%' : fracao > 0.85 ? '-88%' : '-50%'
+  // Fileira de cima: o balão desce, sobre o espaço entre as fileiras. Fileira de baixo: sobe.
+  const vertical = ponto[1] === Y_CIMA ? '24px' : 'calc(-100% - 24px)'
   return (
     <div
       role="tooltip"
@@ -174,7 +186,7 @@ function Balao({ m, ponto, altura }: { m: ModuloResumo; ponto: [number, number];
       style={{
         left: `${fracao * 100}%`,
         top: `${(ponto[1] / altura) * 100}%`,
-        transform: `translate(${desloca}, calc(-100% - 24px))`,
+        transform: `translate(${desloca}, ${vertical})`,
       }}
     >
       <div className="flex items-center gap-2">
