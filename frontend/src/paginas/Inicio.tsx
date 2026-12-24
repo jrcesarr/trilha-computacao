@@ -1,127 +1,111 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router'
-import { LinhaDaTrilha } from '../componentes/LinhaDaTrilha'
-import { Barra, Cabecalho, Carregando, Falha, SeloModulo } from '../componentes/pecas'
+import { Bilhete } from '../componentes/Bilhete'
+import { LegendaAreas, MapaDaLinha } from '../componentes/MapaDaLinha'
+import { Partidas } from '../componentes/Partidas'
+import { Carregando, Falha } from '../componentes/pecas'
 import { api } from '../lib/api'
-import { AREAS, areaDoModulo, codigoDoModulo } from '../lib/areas'
-import { dataHora, duracao, proximasPartidas, proximoModulo, totais } from '../lib/progresso'
+import { codigoDoModulo } from '../lib/areas'
+import { proximoModulo, totais } from '../lib/progresso'
 
 export function Inicio() {
   const eu = useQuery({ queryKey: ['eu'], queryFn: api.eu })
   const trilhas = useQuery({ queryKey: ['trilhas'], queryFn: api.trilhas })
+  const atividade = useQuery({ queryKey: ['atividade'], queryFn: api.atividade })
+  const proximo = trilhas.data ? proximoModulo(trilhas.data) : null
+  const moduloAtual = useQuery({
+    queryKey: ['modulo', proximo?.id],
+    queryFn: () => api.modulo(proximo!.id),
+    enabled: !!proximo,
+  })
 
   if (trilhas.isPending) return <Carregando />
   if (trilhas.isError) return <Falha erro={trilhas.error} />
 
-  const proximo = proximoModulo(trilhas.data)
-  const partidas = proximasPartidas(trilhas.data)
   const t = totais(trilhas.data)
+  const todos = trilhas.data.flatMap((tr) => tr.modulos)
+  const principal = trilhas.data.find((tr) => tr.modulos.some((m) => m.id === proximo?.id)) ?? trilhas.data[0]
+  const outras = trilhas.data.filter((tr) => tr !== principal)
   const primeiroNome = eu.data?.nome.split(' ')[0]
+  const codigo = proximo && codigoDoModulo(proximo.id)
+  const faltam = proximo ? proximo.obrigatorios - proximo.obrigatorios_concluidos : 0
 
   return (
-    <>
-      <Cabecalho titulo={primeiroNome ? `Oi, ${primeiroNome}` : 'Início'} sub="Seu ponto na trilha e o que vem por aí." />
+    <div className="grid gap-[18px]">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="sobrelinha">
+            Linha {principal?.nome ?? 'da trilha'}
+            {proximo && ` · ${proximo.semana}`}
+          </p>
+          <h1 className="mt-2.5 text-[clamp(32px,4.6vw,52px)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+            {primeiroNome ? `Oi, ${primeiroNome}.` : 'Oi.'}
+            {proximo && ` Bora ${proximo.obrigatorios_concluidos ? 'fechar' : 'começar'} o ${codigo}?`}
+          </h1>
+        </div>
+        <span className="chip bg-menta/15 text-[#6ff3c8]">
+          {t.modulosConcluidos} de {t.modulos} módulos concluídos
+        </span>
+      </header>
 
-      <div className="grid gap-4 lg:grid-cols-6">
-        <section className="cartao lg:col-span-4" aria-labelledby="continuar">
-          {proximo ? (
-            <>
-              <span className="chip">
-                <i aria-hidden className="size-2 rounded-full bg-menta" /> Continue de onde parou
+      {principal && (
+        <section
+          aria-labelledby="linha-principal"
+          className="rounded-[22px] border border-white/15 bg-fundo-fundo p-[22px] pb-[18px] shadow-[inset_0_1px_0_#ffffff1a,0_24px_50px_-30px_#000]"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="chip border border-linha-2 bg-transparent">
+                <i aria-hidden className="size-2 rounded-full bg-menta" /> Trilha {principal.nome}
               </span>
-              <div className="mt-4 flex items-center gap-4">
-                <SeloModulo moduloId={proximo.id} />
-                <div className="min-w-0">
-                  <h2 id="continuar" className="text-[clamp(22px,2.6vw,30px)] leading-tight font-bold">
-                    {proximo.titulo}
-                  </h2>
-                  <p className="text-sm text-apagado">
-                    {AREAS[areaDoModulo(proximo.id)].nome} · {proximo.semana} · {duracao(proximo.duracao_min)}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-5 flex items-center gap-3">
-                <div className="flex-1">
-                  <Barra
-                    valor={proximo.obrigatorios_concluidos}
-                    total={proximo.obrigatorios}
-                    cor={AREAS[areaDoModulo(proximo.id)].cor}
-                    rotulo={`Progresso em ${codigoDoModulo(proximo.id)}`}
-                  />
-                </div>
-                <span className="text-sm text-suave">
-                  {proximo.obrigatorios_concluidos} de {proximo.obrigatorios} desafios
-                </span>
-              </div>
-              <Link to={`/modulos/${proximo.id}`} className="botao-primario mt-5">
-                {proximo.obrigatorios_concluidos ? 'Continuar' : 'Começar'} <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2 id="continuar" className="text-2xl font-bold">
-                Nada liberado para fazer agora
+              <h2 id="linha-principal" className="mt-3 text-[clamp(22px,2.6vw,30px)] leading-tight font-bold text-balance">
+                {proximo
+                  ? faltam === 1
+                    ? `Falta 1 desafio para fechar o ${codigo}.`
+                    : `Faltam ${faltam} desafios para fechar o ${codigo}.`
+                  : t.modulosConcluidos && t.modulosConcluidos === t.modulos
+                    ? 'Você concluiu todos os módulos. Parabéns!'
+                    : 'Nada liberado para fazer agora.'}
               </h2>
-              <p className="mt-2 text-suave">
-                {t.modulosConcluidos && t.modulosConcluidos === t.modulos
-                  ? 'Você concluiu todos os módulos. Parabéns!'
-                  : 'Quando o próximo módulo abrir, ele aparece aqui.'}
-              </p>
-            </>
-          )}
+              {proximo && <p className="mt-1 text-suave">{proximo.titulo}</p>}
+            </div>
+            <div className="flex flex-wrap gap-2.5">
+              {proximo && (
+                <Link to={`/modulos/${proximo.id}`} className="botao-primario">
+                  {proximo.obrigatorios_concluidos ? 'Continuar' : 'Começar'} o {codigo}
+                  <ArrowRight aria-hidden className="size-4" />
+                </Link>
+              )}
+              <Link to="/trilhas" className="botao-fantasma">
+                Ver a trilha
+              </Link>
+            </div>
+          </div>
+          <div className="mt-3">
+            <MapaDaLinha modulos={principal.modulos} atual={proximo?.id} />
+          </div>
+          <LegendaAreas modulos={principal.modulos} />
         </section>
+      )}
 
-        <section className="cartao flex flex-col justify-center lg:col-span-2" aria-labelledby="resumo">
-          <h2 id="resumo" className="text-sm font-normal text-suave">
-            Desafios obrigatórios
-          </h2>
-          <p className="my-1.5 font-display text-[clamp(30px,3.6vw,38px)] leading-none font-bold">
-            {t.desafiosConcluidos}
-            <span className="text-xl text-apagado"> / {t.desafios}</span>
-          </p>
-          <Barra valor={t.desafiosConcluidos} total={t.desafios} rotulo="Desafios obrigatórios concluídos" />
-          <p className="mt-3 text-sm text-suave">
-            {t.modulosConcluidos} de {t.modulos} módulos concluídos
-          </p>
-        </section>
-
-        {trilhas.data.map((trilha) => (
-          <section key={trilha.id} className="cartao lg:col-span-6" aria-labelledby={`linha-${trilha.id}`}>
-            <h2 id={`linha-${trilha.id}`} className="text-[21px] font-bold">
-              Linha {trilha.nome}
-            </h2>
-            <ul className="mt-2 mb-3 flex flex-wrap gap-x-3.5 gap-y-1.5 text-[13px] text-suave">
-              {Object.values(AREAS).map((a) => (
-                <li key={a.nome} className="inline-flex items-center gap-1.5">
-                  <i aria-hidden className="size-2.5 rounded-[3px]" style={{ background: a.cor }} />
-                  {a.nome}
-                </li>
-              ))}
-            </ul>
-            <LinhaDaTrilha modulos={trilha.modulos} atual={proximo?.id} />
-          </section>
-        ))}
-
-        <section className="cartao bg-lateral lg:col-span-6" aria-labelledby="partidas">
-          <h2 id="partidas" className="text-[21px] font-bold">
-            Próximas partidas
-          </h2>
-          {partidas.length ? (
-            <ol className="mt-3 divide-y divide-linha font-mono text-sm">
-              {partidas.map((m) => (
-                <li key={m.id} className="grid grid-cols-[64px_minmax(0,1fr)_auto] items-center gap-3 py-2.5">
-                  <span style={{ color: AREAS[areaDoModulo(m.id)].cor }}>{codigoDoModulo(m.id)}</span>
-                  <span className="truncate font-sans text-tinta">{m.titulo}</span>
-                  <span className="text-dados">{dataHora(m.liberado_em!)}</span>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="mt-2 text-suave">Nenhum módulo agendado por enquanto.</p>
-          )}
-        </section>
+      <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+        <Partidas modulos={todos} atual={moduloAtual.data} />
+        <Bilhete atividade={atividade.data} feitos={t.desafiosConcluidos} total={t.desafios} />
       </div>
-    </>
+
+      {outras.map((tr) => (
+        <section key={tr.id} className="cartao bg-cartao-2" aria-labelledby={`linha-${tr.id}`}>
+          <h2 id={`linha-${tr.id}`} className="text-[21px] font-bold">
+            Linha {tr.nome}
+          </h2>
+          <p className="mt-1 text-sm text-suave">{tr.descricao}</p>
+          <div className="mt-3">
+            <MapaDaLinha modulos={tr.modulos} />
+          </div>
+          <LegendaAreas modulos={tr.modulos} />
+        </section>
+      ))}
+    </div>
   )
 }

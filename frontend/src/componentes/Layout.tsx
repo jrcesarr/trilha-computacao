@@ -1,19 +1,56 @@
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Gauge, House, LogOut, Route } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { BookOpen, ChartColumn, Gauge, House, IdCard, LogOut, Route } from 'lucide-react'
+import { Link, NavLink, Outlet } from 'react-router'
 import { useSessao } from '../auth/contexto'
 import { api } from '../lib/api'
-import { podeVerPainel } from '../lib/tl'
+import { AREAS, areaDoModulo, codigoDoModulo } from '../lib/areas'
+import { proximoModulo } from '../lib/progresso'
+import { NOME_PAPEL, podeVerPainel } from '../lib/tl'
 import { Marca } from './Marca'
 import { Rodape } from './Rodape'
 
 const NAV = [
   { para: '/', rotulo: 'Início', Icone: House },
   { para: '/trilhas', rotulo: 'Trilhas', Icone: Route },
+  { para: '/progresso', rotulo: 'Progresso', Icone: ChartColumn },
   { para: '/dicionario', rotulo: 'Dicionário', Icone: BookOpen },
+  { para: '/perfil', rotulo: 'Perfil', Icone: IdCard },
 ]
 
-const PAPEL = { bixo: 'Bixo', monitor: 'Monitor', gerente: 'Gerente', diretor: 'Diretor', tl: 'Tech Lead' } as const
+/** Na lateral: o módulo em andamento, com um traço por desafio obrigatório. */
+function VoceEstaAqui() {
+  const trilhas = useQuery({ queryKey: ['trilhas'], queryFn: api.trilhas })
+  const m = trilhas.data && proximoModulo(trilhas.data)
+  if (!m) return null
+  const cor = AREAS[areaDoModulo(m.id)].cor
+  return (
+    <Link
+      to={`/modulos/${m.id}`}
+      className="mt-4 mb-2.5 hidden gap-2 rounded-[14px] border border-white/15 bg-fundo-fundo p-3 transition-colors hover:border-white/30 md:grid"
+    >
+      <span className="sobrelinha text-[11.5px] tracking-[0.08em]">Você está aqui</span>
+      <span className="flex items-center gap-2.5">
+        <span className="rounded-md px-1.5 py-0.5 font-mono text-[13px] font-bold text-fundo" style={{ background: cor }}>
+          {codigoDoModulo(m.id)}
+        </span>
+        <span className="min-w-0 truncate text-sm font-semibold">{m.titulo}</span>
+      </span>
+      <span
+        className="flex gap-1"
+        role="img"
+        aria-label={`${m.obrigatorios_concluidos} de ${m.obrigatorios} desafios obrigatórios`}
+      >
+        {Array.from({ length: m.obrigatorios }, (_, i) => (
+          <i
+            key={i}
+            className="h-1.5 flex-1 rounded-full"
+            style={{ background: i < m.obrigatorios_concluidos ? cor : '#ffffff1f' }}
+          />
+        ))}
+      </span>
+    </Link>
+  )
+}
 
 function classeLink({ isActive }: { isActive: boolean }) {
   return [
@@ -33,11 +70,11 @@ export function Layout() {
 
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="sticky top-0 z-10 flex flex-col gap-0.5 border-b border-linha bg-lateral px-3 py-3 md:h-dvh md:border-r md:border-b-0 md:py-5">
+      <aside className="sem-barra sticky top-0 z-10 flex flex-col gap-0.5 border-b border-linha bg-lateral px-3 py-3 md:h-dvh md:overflow-y-auto md:border-r md:border-b-0 md:py-5 [&>*]:flex-none">
         <div className="px-2 pb-3 md:pb-[18px]">
           <Marca />
         </div>
-        <nav aria-label="Principal" className="flex gap-1 overflow-x-auto md:flex-col md:gap-0.5">
+        <nav aria-label="Principal" className="sem-barra flex gap-1 overflow-x-auto md:flex-col md:gap-0.5">
           {[...NAV, ...(podeVerPainel(papel) ? [painel] : [])].map(({ para, rotulo, Icone }) => (
             <NavLink key={para} to={para} end={para === '/'} className={classeLink}>
               <Icone aria-hidden className="size-[18px] flex-none" />
@@ -45,17 +82,19 @@ export function Layout() {
             </NavLink>
           ))}
         </nav>
-        <div className="mt-auto hidden items-center gap-2.5 rounded-xl border border-linha p-2.5 md:flex">
+        <div className="mt-auto" />
+        <VoceEstaAqui />
+        <div className="hidden items-center gap-2.5 rounded-xl border border-linha p-2.5 md:flex">
           <span
             aria-hidden
             className="grid size-9 flex-none place-items-center rounded-full bg-dados text-sm font-bold text-fundo"
           >
             {nome.slice(0, 1).toUpperCase()}
           </span>
-          <span className="min-w-0 flex-1 text-sm">
+          <Link to="/perfil" className="min-w-0 flex-1 text-sm hover:text-white">
             <span className="block truncate font-semibold">{nome}</span>
-            <small className="block text-[12.5px] text-apagado">{eu.data && PAPEL[eu.data.papel]}</small>
-          </span>
+            <small className="block text-[12.5px] text-apagado">{eu.data && NOME_PAPEL[eu.data.papel]}</small>
+          </Link>
           <button type="button" onClick={sair} className="rounded-lg p-2 text-suave hover:bg-white/10" title="Sair">
             <LogOut aria-hidden className="size-4" />
             <span className="sr-only">Sair</span>

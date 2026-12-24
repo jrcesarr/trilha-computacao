@@ -39,3 +39,11 @@ export function amanhaAsOito(agora = new Date()): Date {
   d.setHours(8, 0, 0, 0)
   return d
 }
+
+export const NOME_PAPEL: Record<Papel, string> = {
+  bixo: 'Bixo',
+  monitor: 'Monitor',
+  gerente: 'Gerente',
+  diretor: 'Diretor',
+  tl: 'Tech Lead',
+}

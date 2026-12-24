@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { Barra, Cabecalho, Carregando, ChipStatus, Falha, SeloModulo } from '../componentes/pecas'
 import { PainelDesafio } from '../desafios/PainelDesafio'
 import { api, ErroApi } from '../lib/api'
@@ -15,6 +15,8 @@ export function Modulo() {
   const qc = useQueryClient()
   const modulo = useQuery({ queryKey: ['modulo', id], queryFn: () => api.modulo(id) })
   const [escolhido, setEscolhido] = useState<string>()
+  // O painel de partidas do Início manda o desafio na URL (?desafio=...).
+  const [busca] = useSearchParams()
 
   if (modulo.isPending) return <Carregando />
   if (modulo.isError) {
@@ -36,8 +38,9 @@ export function Modulo() {
   const obrigatorios = m.desafios.filter((d) => d.desafio.obrigatorio)
   const feitos = obrigatorios.filter((d) => d.estado === 'concluido').length
   // Sem escolha, abre o primeiro disponível.
+  const pedido = m.desafios.find((d) => d.desafio.id === busca.get('desafio'))?.desafio.id
   const selecionado =
-    escolhido ?? m.desafios.find((d) => d.estado === 'disponivel')?.desafio.id ?? m.desafios[0]?.desafio.id
+    escolhido ?? pedido ?? m.desafios.find((d) => d.estado === 'disponivel')?.desafio.id ?? m.desafios[0]?.desafio.id
   const atual = m.desafios.find((d) => d.desafio.id === selecionado)
 
   function aoCorrigir(r: TentativaResultado) {

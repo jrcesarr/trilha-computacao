@@ -9,6 +9,26 @@ export interface Perfil {
   nome: string
   github: string
   papel: Papel
+  criado_em: string
+}
+
+/** Um dia de atividade (data em AAAA-MM-DD, no horário de Brasília). */
+export interface DiaAtividade {
+  data: string
+  tentativas: number
+  concluidos: number
+}
+
+export interface Atividade {
+  hoje: string
+  /** Seis semanas, de segunda a domingo; a última é a de hoje. */
+  dias: DiaAtividade[]
+  concluidos: number
+  /** Tentativas até acertar, por desafio concluído. */
+  media_tentativas: number | null
+  dicas_abertas: number
+  dias_seguidos: number
+  melhor_sequencia: number
 }
 
 export interface ModuloResumo {

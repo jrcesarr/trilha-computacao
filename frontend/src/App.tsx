@@ -10,6 +10,8 @@ import { Entrar } from './paginas/Entrar'
 import { Inicio } from './paginas/Inicio'
 import { Modulo } from './paginas/Modulo'
 import { PainelTL } from './paginas/PainelTL'
+import { Perfil } from './paginas/Perfil'
+import { Progresso } from './paginas/Progresso'
 import { Trilhas } from './paginas/Trilhas'
 
 const cliente = new QueryClient({
@@ -30,7 +32,9 @@ const roteador = createBrowserRouter([
           { index: true, element: <Inicio /> },
           { path: 'trilhas', element: <Trilhas /> },
           { path: 'modulos/:id', element: <Modulo /> },
+          { path: 'progresso', element: <Progresso /> },
           { path: 'dicionario', element: <Dicionario /> },
+          { path: 'perfil', element: <Perfil /> },
           { path: 'tl', element: <PainelTL /> },
         ], }],
   },

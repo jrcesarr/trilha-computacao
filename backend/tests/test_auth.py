@@ -36,7 +36,9 @@ def test_token_invalido_da_401(cliente, token_ruim):
 def test_primeira_visita_cria_perfil_de_bixo(cliente, sessao):
     r = cliente.get("/eu", headers=cabecalho("u-ana", "ana"))
     assert r.status_code == 200
-    assert r.json() == {"id": "u-ana", "nome": "Ana", "github": "ana", "papel": "bixo"}
+    perfil = r.json()
+    assert perfil.pop("criado_em")
+    assert perfil == {"id": "u-ana", "nome": "Ana", "github": "ana", "papel": "bixo"}
     assert sessao.get(Perfil, "u-ana").papel == "bixo"
 
     # Segunda visita reaproveita o perfil.

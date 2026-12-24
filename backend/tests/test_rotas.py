@@ -341,3 +341,23 @@ def test_concluintes_do_modulo(api):
     for sufixo, resposta in respostas.items():
         tentar(api, f"{M01}.{sufixo}", resposta)
     assert api.get("/tl/modulos", headers=TL).json()[0]["concluiram"] == 1
+
+
+def test_atividade_do_dia(api):
+    liberar(api)
+    vazio = api.get("/eu/atividade", headers=ANA).json()
+    assert len(vazio["dias"]) == 42
+    assert vazio["concluidos"] == 0
+
+    tentar(api, f"{M01}.D1", {"escolhidas": ["a"]})
+    tentar(api, f"{M01}.D1", {"escolhidas": ["b"]})
+    a = api.get("/eu/atividade", headers=ANA).json()
+    hoje = next(d for d in a["dias"] if d["data"] == a["hoje"])
+    assert (hoje["tentativas"], hoje["concluidos"]) == (2, 1)
+    assert a["concluidos"] == 1
+    assert a["media_tentativas"] == 2.0
+    assert a["dias_seguidos"] == 1
+
+
+def test_eu_mostra_quando_entrou(api):
+    assert api.get("/eu", headers=ANA).json()["criado_em"]

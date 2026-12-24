@@ -42,6 +42,24 @@
 @layer base {
   html {
     color-scheme: dark;
+    /* Barras de rolagem finas e na cor do site, no lugar da cinza do sistema. */
+    scrollbar-width: thin;
+    scrollbar-color: #ffffff38 transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 99px;
+    background: #ffffff38 padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ffffff66 padding-box;
   }
   body {
     @apply bg-fundo text-tinta font-sans antialiased;
@@ -78,6 +96,31 @@
 
 @utility botao-fantasma {
   @apply botao border border-linha-2 text-tinta;
+}
+
+/* Rolagem sem barra visível, para faixas curtas como o menu no celular. */
+@utility sem-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Sobrelinha em mono, acima dos títulos ("Linha Núcleo · 1º bim · S6"). */
+@utility sobrelinha {
+  @apply font-mono text-[12.5px] font-medium tracking-[0.1em] text-apagado uppercase;
+}
+
+@keyframes pulso {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(2);
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
